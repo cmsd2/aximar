@@ -1,5 +1,29 @@
 [
   {
+    "name": "animate",
+    "signatures": [
+      "animate(object, [param, lo, hi])",
+      "animate(object, [param, lo, hi, n])"
+    ],
+    "description": "Animates a draw object over a parameter. Use it inside ax_draw2d or ax_draw3d in place of the object: it is drawn at n values of param from lo to hi (60 by default), and the plot gets a play button and a slider. Playback options: fps, transition_duration, slider_label.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(animate(explicit(sin(k*x), x, -%pi, %pi), [k, 0.5, 3, 40]))$",
+        "description": "A wave changing frequency"
+      },
+      {
+        "input": "ax_draw3d(animate(explicit(sin(k*x)*cos(y), x, -%pi, %pi, y, -%pi, %pi), [k, 0.5, 2.0]))$",
+        "description": "An animated surface"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "ax_draw3d"
+    ],
+    "search_keywords": "animate animation play frames slider tween parameter movie"
+  },
+  {
     "name": "ax_bar",
     "signatures": [
       "ax_bar(categories, values)",
@@ -109,7 +133,7 @@
     "signatures": [
       "ax_draw2d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, implicit) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_box, ax_violin, ax_pie, ax_error_bar, ax_vector_field, ax_streamline). Renders as interactive charts with pan, zoom, and hover. Style options: color, line_width, dash, marker_symbol, marker_size, fill, opacity, name, colorscale, showscale, nbins, ncontours, bar_width, boxpoints, boxmean, hole, ngrid, arrow_scale, normalize, initial_points, t_range, dt. Layout options: title, xlabel, ylabel, xrange, yrange, grid, showlegend, aspect_ratio, width, height, bar_mode. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
+    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, lines, implicit, label, vector, polygon, rectangle, ellipse, hline, vline) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_box, ax_violin, ax_pie, ax_error_bar, ax_vector_field, ax_streamline, ax_graph), and animate(...) for animations. Renders as interactive charts with pan, zoom, and hover. Default size is 700x450 pixels; use width=auto, height=auto or autosize=true for responsive sizing, and theme=\"dark\" or diagram=true to restyle.",
     "category": "Plotting",
     "examples": [
       {
@@ -171,14 +195,14 @@
       "ax_polar",
       "draw2d"
     ],
-    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram box violin pie error statistics vector streamline"
+    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram box violin pie error statistics vector streamline label arrow vector polygon rectangle ellipse shape animate graph diagram theme"
   },
   {
     "name": "ax_draw3d",
     "signatures": [
       "ax_draw3d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts draw package objects (explicit, parametric, points, implicit, parametric_surface) and Aximar objects (ax_contour3d, ax_vector_field3d). Renders as rotatable, zoomable 3D charts. Style options: color, opacity, colorscale, marker_size, marker_symbol, name, nticks, ngrid, normalize. Layout options: title, xlabel, ylabel, zlabel, xrange, yrange, zrange, showlegend, width, height. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
+    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts explicit surfaces, points, lines, parametric curves and surfaces, implicit surfaces, ax_contour3d, ax_vector_field3d, ax_graph and animate(...). Drag to rotate, scroll to zoom. Default size is 700x450 pixels; use width=auto or autosize=true for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
@@ -216,7 +240,7 @@
       "ax_polar",
       "draw3d"
     ],
-    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate parametric implicit contour vector cone isosurface helix sphere torus"
+    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate parametric implicit contour vector cone isosurface helix sphere torus lines animate graph diagram theme"
   },
   {
     "name": "ax_error_bar",
@@ -241,6 +265,31 @@
       "points"
     ],
     "search_keywords": "error bar errorbar uncertainty measurement scatter"
+  },
+  {
+    "name": "ax_graph",
+    "signatures": [
+      "ax_graph(positions, edges)",
+      "ax_graph(g)",
+      "ax_graph(g, positions)"
+    ],
+    "description": "A graph: points joined by edges. Use inside ax_draw2d or ax_draw3d. Takes a list of positions and a list of [i, j] or [i, j, class] edges, or a graph from the graphs package. Edges of one class share a colour and legend entry; a plot of graphs alone hides its axes. Options: edge_colors, edge_names, vertex_color, vertex_labels.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(ax_graph([[0, 0], [1, 0], [1, 1], [0, 1]], [[1, 2], [2, 3], [3, 4], [4, 1]], vertex_labels = [\"A\", \"B\", \"C\", \"D\"]))$",
+        "description": "A square with labelled corners"
+      },
+      {
+        "input": "load(graphs)$ ax_draw2d(ax_graph(petersen_graph()))$",
+        "description": "A graph from the graphs package"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "ax_draw3d"
+    ],
+    "search_keywords": "graph network vertex vertices edge edges node cayley adjacency"
   },
   {
     "name": "ax_heatmap",
