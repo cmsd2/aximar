@@ -10,7 +10,7 @@ import { baseConfig } from "../components/settings/settings-test-kit";
 const config = baseConfig as unknown as AppConfig;
 
 function targets(): ConfigTargets {
-  return { setTheme: vi.fn(), setCellStyle: vi.fn(), setAutocompleteMode: vi.fn(), setShowSuggestions: vi.fn(), setVariablesOpen: vi.fn() };
+  return { setTheme: vi.fn(), setCellStyle: vi.fn(), setAutocompleteMode: vi.fn(), setShowSuggestions: vi.fn(), setKeptTabs: vi.fn(), setVariablesOpen: vi.fn() };
 }
 
 describe("applying config to the window", () => {
@@ -47,6 +47,12 @@ describe("applying config to the window", () => {
     const t = targets();
     applyConfig({ show_suggestions: false }, config, t);
     expect(t.setShowSuggestions).toHaveBeenCalledWith(false);
+  });
+
+  it("passes the number of tabs kept ready on", () => {
+    const t = targets();
+    applyConfig({ kept_tabs: 8 }, config, t);
+    expect(t.setKeptTabs).toHaveBeenCalledWith(8);
   });
 
   it("leaves alone what didn't change", () => {

@@ -2427,10 +2427,20 @@ msgstr ""
 msgid "Suggested next steps"
 msgstr ""
 
+#. Settings, Notebook section: hint under Tabs kept ready. MB is megabytes
+#: src/components/settings/NotebookSection.tsx
+msgid "Switching to one of your most recently used tabs shows it at once; other tabs draw their cells and charts again. Each tab kept uses memory, tens of MB for one full of charts."
+msgstr ""
+
 #. Command palette: list entry that opens the list of math symbols, such as Greek letters
 #. screen: dialogs--command-palette-open
 #: src/components/CommandPalette.tsx
 msgid "Symbols"
+msgstr ""
+
+#. Settings: the label of the menu that chooses how many recently used notebook tabs stay drawn, so switching back to one is instant
+#: src/components/settings/NotebookSection.tsx
+msgid "Tabs kept ready"
 msgstr ""
 
 #. Settings, AI assistants section: hint under MCP listen address

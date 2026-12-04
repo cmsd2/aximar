@@ -7,6 +7,7 @@ import rehypeKatex from "rehype-katex";
 import { remarkDisplayMath } from "../lib/remark-display-math";
 import type { Cell as CellType } from "../types/notebook";
 import { getActiveTabState, useActiveTab, useNotebookStore } from "../store/notebookStore";
+import { useTabScope } from "../store/tabScope";
 import { afterRun, gapBeside, goTo } from "../lib/cell-caret";
 import { useFindStore } from "../store/findStore";
 import { nbDeleteCell } from "../lib/notebook-commands";
@@ -31,12 +32,13 @@ export function MarkdownCell({ cell, selectBracket }: MarkdownCellProps) {
   // opens it for editing with the cursor there
   const cursorAt = useRef<number | null>(null);
   const pendingMove = useActiveTab().pendingCursorMove;
+  const { visible } = useTabScope();
   useEffect(() => {
-    if (!pendingMove || pendingMove.cellId !== cell.id) return;
+    if (!visible || !pendingMove || pendingMove.cellId !== cell.id) return;
     cursorAt.current = pendingMove.pos;
     useNotebookStore.getState().clearPendingCursorMove();
     setEditing(true);
-  }, [pendingMove, cell.id]);
+  }, [visible, pendingMove, cell.id]);
 
   useEffect(() => {
     if (editing && textareaRef.current) {

@@ -23,6 +23,7 @@ import { changeBetween } from "../lib/text-change";
 import { undoOrRedo } from "../commands/registry";
 import { useNotebookStore, getActiveTabState } from "../store/notebookStore";
 import { useFindStore } from "../store/findStore";
+import { useTabScope } from "../store/tabScope";
 
 /** The placeholder of an empty code cell, in the window's language */
 function placeholderExtension() {
@@ -86,6 +87,12 @@ export function useCodeMirrorEditor({
   useEffect(() => { onFocusNextRef.current = onFocusNext; }, [onFocusNext]);
   useEffect(() => { onSetActiveRef.current = onSetActive; }, [onSetActive]);
   useEffect(() => { onViewDocsRef.current = onViewDocs; }, [onViewDocs]);
+
+  // Cursor moves and find navigation are for the notebook on screen.  A
+  // hidden one may hold a cell with the same id (a file open in two tabs)
+  const { visible } = useTabScope();
+  const visibleRef = useRef(visible);
+  useEffect(() => { visibleRef.current = visible; }, [visible]);
 
   // Create editor on mount
   useEffect(() => {
@@ -282,7 +289,7 @@ export function useCodeMirrorEditor({
 
       // Apply pending cursor move (e.g. from command palette insert)
       const move = getActiveTabState().pendingCursorMove;
-      if (move && move.cellId === cellId) {
+      if (visibleRef.current && move && move.cellId === cellId) {
         const pos = Math.min(move.pos, view.state.doc.length);
         view.focus();
         view.dispatch({
@@ -302,7 +309,7 @@ export function useCodeMirrorEditor({
 
       // Apply pending find navigation
       const nav = useFindStore.getState().navigateTo;
-      if (nav && nav.cellId === cellId) {
+      if (visibleRef.current && nav && nav.cellId === cellId) {
         view.focus();
         view.dispatch({
           selection: { anchor: nav.start, head: nav.end },
@@ -318,7 +325,7 @@ export function useCodeMirrorEditor({
   useEffect(() => {
     return useFindStore.subscribe((state) => {
       const nav = state.navigateTo;
-      if (!nav || nav.cellId !== cellId) return;
+      if (!visibleRef.current || !nav || nav.cellId !== cellId) return;
       const view = viewRef.current;
       if (!view) return;
       view.focus();
@@ -336,7 +343,7 @@ export function useCodeMirrorEditor({
     return useNotebookStore.subscribe(() => {
       const move = getActiveTabState().pendingCursorMove;
       const view = viewRef.current;
-      if (!move || move.cellId !== cellId || !view) return;
+      if (!visibleRef.current || !move || move.cellId !== cellId || !view) return;
       view.focus();
       view.dispatch({ selection: { anchor: Math.min(move.pos, view.state.doc.length) }, scrollIntoView: true });
       useNotebookStore.getState().clearPendingCursorMove();

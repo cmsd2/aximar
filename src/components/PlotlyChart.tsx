@@ -8,6 +8,7 @@ import {
 } from "../lib/reactive-client";
 import { keepEveryLinePoint, type Figure } from "../lib/plotly-animation";
 import { drawSettings, hasFixedSize, themeColors } from "../lib/plotly-layout";
+import { useTabScope } from "../store/tabScope";
 
 interface PlotlyChartProps {
   plotData: string;
@@ -82,7 +83,8 @@ export function PlotlyChart({ plotData }: PlotlyChartProps) {
     // dimensions, so we need to tell Plotly to re-fit.
     const el = containerRef.current;
     const resizePlot = () => {
-      if (!el) return;
+      // A chart in a hidden tab has no size to fit; it fits when shown
+      if (!el || el.getClientRects().length === 0) return;
       // Use matchMedia to get the actual container width under print layout
       const isPrint = window.matchMedia("print").matches;
       if (isPrint) {
@@ -117,6 +119,21 @@ export function PlotlyChart({ plotData }: PlotlyChartProps) {
       }
     };
   }, [spec]);
+
+  // A chart drawn, or a window resized, while its tab was hidden has the
+  // wrong size, so fit it to its container when the tab shows again
+  const { visible } = useTabScope();
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    const shown = visible && !wasVisible.current;
+    wasVisible.current = visible;
+    const el = containerRef.current as (HTMLDivElement & { _fullLayout?: unknown }) | null;
+    if (!shown || !el?._fullLayout || hasFixedSize(spec?.layout as Record<string, unknown> | undefined)) return;
+    // resize returns a promise, though its type says void
+    Promise.resolve()
+      .then(() => Plotly.Plots.resize(el))
+      .catch((err: unknown) => console.warn("[PlotlyChart] Failed to resize plot", err));
+  }, [visible, spec]);
 
   if (!spec) {
     return (
