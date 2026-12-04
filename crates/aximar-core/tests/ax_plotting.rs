@@ -183,6 +183,19 @@ fn test_ax_draw2d_implicit_grid_orientation() {
 
 #[test]
 #[ignore]
+fn test_ax_draw2d_piecewise_explicit() {
+    // An if-expression is decided at each sample point; it used to be
+    // written as null, so the curve didn't draw.
+    let (stdout, _) =
+        run_maxima("ax_draw2d(nticks=3, explicit(if x > 0 then x else -x, x, -1, 1));");
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    assert_eq!(spec["data"][0]["y"], serde_json::json!([1.0, 0.0, 1.0]));
+}
+
+#[test]
+#[ignore]
 fn test_ax_draw2d_multiple_traces() {
     let (stdout, _) = run_maxima(
         r#"ax_draw2d(color="red", explicit(sin(x), x, -%pi, %pi), color="blue", explicit(cos(x), x, -%pi, %pi));"#,

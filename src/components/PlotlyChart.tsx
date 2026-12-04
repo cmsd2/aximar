@@ -6,7 +6,8 @@ import {
   type ReactiveBlock,
   type ReactiveSignalMeta,
 } from "../lib/reactive-client";
-import { fixAxesForFrames, keepEveryLinePoint, type Figure } from "../lib/plotly-animation";
+import { keepEveryLinePoint, type Figure } from "../lib/plotly-animation";
+import { drawSettings, hasFixedSize, themeColors } from "../lib/plotly-layout";
 
 interface PlotlyChartProps {
   plotData: string;
@@ -40,43 +41,13 @@ export function PlotlyChart({ plotData }: PlotlyChartProps) {
     setRenderError(null);
 
     // Animations: steady axes, and every point of each line (see
-    // plotly-animation.ts)
+    // plotly-animation.ts).  Margins, theme colours and sizing come from
+    // drawSettings, which the reactive redraw below also uses.
     const figure = keepEveryLinePoint(spec as Figure) as PlotlySpec;
-    const figureLayout = fixAxesForFrames(figure) as Partial<Plotly.Layout> | undefined;
-
-    const computedStyle = getComputedStyle(document.documentElement);
-    const textColor = computedStyle.getPropertyValue("--text-primary").trim() || "#e0e0e0";
-    const gridColor = computedStyle.getPropertyValue("--border-color").trim() || "#333";
-
-    // If the spec provides explicit width/height, use fixed sizing;
-    // otherwise let Plotly auto-size to the container.
-    const hasFixedSize = spec.layout?.width || spec.layout?.height;
-
-    const layout: Partial<Plotly.Layout> = {
-      ...figureLayout,
-      autosize: !hasFixedSize,
-      margin: { l: 50, r: 30, t: 40, b: 50 },
-      paper_bgcolor: "transparent",
-      plot_bgcolor: "transparent",
-      font: { color: textColor },
-      xaxis: {
-        ...(figureLayout?.xaxis as object),
-        gridcolor: gridColor,
-        zerolinecolor: gridColor,
-      },
-      yaxis: {
-        ...(figureLayout?.yaxis as object),
-        gridcolor: gridColor,
-        zerolinecolor: gridColor,
-      },
-    };
-
-    const config: Partial<Plotly.Config> = {
-      responsive: !hasFixedSize,
-      displayModeBar: true,
-      displaylogo: false,
-      modeBarButtonsToRemove: ["sendDataToCloud", "toImage", "lasso2d", "select2d"],
-    };
+    const settings = drawSettings(figure as Figure, themeColors());
+    const layout = settings.layout as Partial<Plotly.Layout>;
+    const config = settings.config as Partial<Plotly.Config>;
+    const fixedSize = hasFixedSize(spec.layout as Record<string, unknown> | undefined);
 
     // Track cancellation so a resolving/rejecting Plotly promise can't touch
     // a container that was torn down (cell re-run, unmount) or set error state
@@ -120,7 +91,7 @@ export function PlotlyChart({ plotData }: PlotlyChartProps) {
         Plotly.relayout(el, { width: rect.width, height: Math.min(rect.height || 400, 500) });
       } else {
         // Restore autosize for screen
-        if (hasFixedSize) {
+        if (fixedSize) {
           Plotly.relayout(el, {
             width: spec.layout?.width ?? undefined,
             height: spec.layout?.height ?? undefined,
@@ -229,16 +200,15 @@ function ReactiveControls({ containerRef, reactive }: ReactiveControlsProps) {
           }
           if (result.plot_data && containerRef.current) {
             try {
-              const next = JSON.parse(result.plot_data) as PlotlySpec;
-              const layoutPatch: Partial<Plotly.Layout> = next.layout ?? {};
+              // Draw the new figure exactly as the first render did, so
+              // the margins, colours and sizing don't change
+              const next = keepEveryLinePoint(JSON.parse(result.plot_data) as Figure) as PlotlySpec;
+              const settings = drawSettings(next as Figure, themeColors());
               await Plotly.react(
                 containerRef.current,
                 next.data,
-                {
-                  ...layoutPatch,
-                  paper_bgcolor: "transparent",
-                  plot_bgcolor: "transparent",
-                },
+                settings.layout as Partial<Plotly.Layout>,
+                settings.config as Partial<Plotly.Config>,
               );
             } catch {
               console.warn("[PlotlyChart] Failed to parse replot response");

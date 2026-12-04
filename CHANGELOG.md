@@ -7,6 +7,19 @@ see the `v*` releases on GitHub.
 
 ## [Unreleased]
 
+### aximar-core
+
+- **Bundled ax-plots re-synced to 0.3.0**, plus the fixes on its master
+  since then. Adds `ax_graph`, which draws points joined by edges and hides
+  the axes of a plot holding only graphs; animations play without jumps.
+  Plots whose values hold an `if`, such as a piecewise `explicit` or
+  `pdf_poisson(i, m)` with a slider for `m`, now draw instead of leaving
+  empty curves and bars. `ax_bar` and `ax_histogram` report a value that
+  isn't a number instead of drawing nothing there. A variable of yours
+  named like one of the package's internal variables (`a`, `n`, `h`, ...) or
+  an option (`title`, ...) no longer changes a plot. See the
+  [ax-plots changelog](https://github.com/cmsd2/ax-plots/blob/master/CHANGELOG.md).
+
 ## [0.7.0] — 2026-11-28
 
 ### aximar-mcp and maxima-dap

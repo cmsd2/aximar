@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { PlotViewer } from "../components/PlotViewer";
 import type { SyncCell } from "../lib/notebook-commands";
+import { setStoryAnswers } from "../../.storybook/tauri-mock";
 import plotSvg from "./fixtures/plot2d.svg?raw";
 import { StoryNotebook } from "./notebook";
 import { seedNotebook } from "./store";
@@ -26,18 +27,28 @@ const figure = (a: number, k: number) => ({
 });
 
 const plotly = JSON.stringify(figure(1, 1));
-const reactive = JSON.stringify({
-  ...figure(1.5, 2),
-  _reactive: {
-    view_id: "v1",
-    signals: [
-      { name: "a", lo: 0, hi: 3, value: 1.5, kind: "slider" },
-      { name: "k", lo: 1, hi: 5, value: 2, kind: "number" },
-      { name: "shift", lo: 0, hi: 1, value: 0, kind: "checkbox" },
-      { name: "n", lo: 1, hi: 8, value: 4, kind: "dropdown", choices: [1, 2, 4, 8] },
-    ],
-  },
-});
+const reactiveBlock = {
+  view_id: "v1",
+  signals: [
+    { name: "a", lo: 0, hi: 3, value: 1.5, kind: "slider" },
+    { name: "k", lo: 1, hi: 5, value: 2, kind: "number" },
+    { name: "shift", lo: 0, hi: 1, value: 0, kind: "checkbox" },
+    { name: "n", lo: 1, hi: 8, value: 4, kind: "dropdown", choices: [1, 2, 4, 8] },
+  ],
+};
+const reactive = JSON.stringify({ ...figure(1.5, 2), _reactive: reactiveBlock });
+
+/** Redraws the reactive story's figure with a control's new value, as the
+    kernel does after set_signal_and_replot */
+function replotAnswers() {
+  const values: Record<string, number> = { a: 1.5, k: 2 };
+  return {
+    set_signal_and_replot: ({ name, value }: { name: string; value: number }) => {
+      values[name] = value;
+      return { ...output, plot_data: JSON.stringify({ ...figure(values.a, values.k), _reactive: reactiveBlock }) };
+    },
+  };
+}
 
 /** A plot2d result: gnuplot's SVG, as an image */
 export const SvgPlot: StoryObj = {
@@ -82,6 +93,7 @@ export const PlotlyPlot: StoryObj = {
 /** A chart with reactive controls: a slider, a number field, a checkbox and a choice */
 export const ReactiveControls: StoryObj = {
   loaders: [
+    async () => setStoryAnswers(replotAnswers()),
     async () =>
       seedNotebook([
         {
