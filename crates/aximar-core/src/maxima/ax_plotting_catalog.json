@@ -374,10 +374,13 @@
   {
     "name": "ax_plot2d",
     "signatures": [
-      "ax_plot2d(expr, [var, min, max], options)",
-      "ax_plot2d([expr_1, ..., expr_n], [var, min, max], options)"
+      "ax_plot2d(expr, [var, lo, hi])",
+      "ax_plot2d([expr_1, ..., expr_n], [var, lo, hi])",
+      "ax_plot2d(ys, xs)",
+      "ax_plot2d([ys_1, ..., ys_n], xs)",
+      "ax_plot2d(expr, [var, lo, hi], ys, xs, ...)"
     ],
-    "description": "Plot one or more expressions as interactive Plotly.js charts. A convenience wrapper around ax_draw2d that automatically creates explicit() objects from expressions. Supports Plotly-native style options (color, dash, marker_symbol, etc.) and layout options (title, xlabel, ylabel, xrange, yrange, width, height, aspect_ratio, etc.). Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
+    "description": "Plot expressions and/or data as interactive Plotly.js line charts. A convenience wrapper around ax_draw2d that takes (y, x) pairs: an expression or list of expressions with a range [var, lo, hi], or a list or ndarray of values with its x data. Supports Plotly-native style options (color, dash, marker_symbol, etc.) and layout options (title, xlabel, ylabel, xrange, yrange, width, height, aspect_ratio, etc.). Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
@@ -391,6 +394,10 @@
       {
         "input": "ax_plot2d(x^2, [x, -3, 3], title=\"Parabola\", color=\"red\")$",
         "description": null
+      },
+      {
+        "input": "ax_plot2d([1, 4, 9, 16], [1, 2, 3, 4])$",
+        "description": "Data: y values, then x values"
       }
     ],
     "see_also": [
@@ -399,13 +406,13 @@
       "ax_polar",
       "plot2d"
     ],
-    "search_keywords": "plot chart graph 2d function curve interactive plotly"
+    "search_keywords": "plot chart graph 2d function curve interactive plotly data list values"
   },
   {
     "name": "ax_polar",
     "signatures": [
-      "ax_polar(expr, [var, min, max], options)",
-      "ax_polar([expr_1, ..., expr_n], [var, min, max], options)"
+      "ax_polar(expr, [θ, lo, hi], options)",
+      "ax_polar([expr_1, ..., expr_n], [θ, lo, hi], options)"
     ],
     "description": "Plot r(θ) curves in polar coordinates as interactive Plotly.js charts. Standalone function (like ax_plot2d). Samples the radial expression along the angular range and renders as a scatterpolar trace. Supports style options: color, line_width, dash, name. Layout options: title, showlegend, width, height. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
