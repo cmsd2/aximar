@@ -82,6 +82,10 @@ fn default_print_font_size() -> u32 {
     12
 }
 
+fn default_kept_tabs() -> u32 {
+    4
+}
+
 fn default_print_margin_top() -> u32 {
     15
 }
@@ -142,6 +146,10 @@ struct AppConfig {
     /// students write their own Maxima (issue #44).
     #[serde(default = "default_show_suggestions")]
     show_suggestions: bool,
+    /// How many recently used notebook tabs stay drawn, hidden, so switching
+    /// back to one is instant (src/components/NotebookStack.tsx)
+    #[serde(default = "default_kept_tabs")]
+    kept_tabs: u32,
     /// Linux: the system's title bar and menu bar, rather than the page's
     /// title bar with the tabs in it.  Read at startup (commands/window.rs).
     #[serde(default)]
@@ -198,6 +206,7 @@ impl Default for AppConfig {
             print_font_size: default_print_font_size(),
             autocomplete_mode: AutocompleteMode::default(),
             show_suggestions: default_show_suggestions(),
+            kept_tabs: default_kept_tabs(),
             system_title_bar: false,
             markdown_font: MarkdownFont::default(),
             markdown_indent: MarkdownIndent::default(),
@@ -237,6 +246,14 @@ impl AppConfig {
                 default_print_font_size()
             ));
             self.print_font_size = default_print_font_size();
+        }
+        if !(1..=16).contains(&self.kept_tabs) {
+            warnings.push(format!(
+                "Invalid kept_tabs {}, reset to {}",
+                self.kept_tabs,
+                default_kept_tabs()
+            ));
+            self.kept_tabs = default_kept_tabs();
         }
         if self.eval_timeout == 0 || self.eval_timeout > 600 {
             warnings.push(format!(
@@ -319,6 +336,7 @@ pub struct PublicConfig {
     pub cell_style: CellStyle,
     pub autocomplete_mode: AutocompleteMode,
     pub show_suggestions: bool,
+    pub kept_tabs: u32,
     pub system_title_bar: bool,
     pub markdown_font: MarkdownFont,
     pub markdown_indent: MarkdownIndent,
@@ -373,6 +391,7 @@ pub struct ConfigUpdate {
     pub cell_style: Option<CellStyle>,
     pub autocomplete_mode: Option<AutocompleteMode>,
     pub show_suggestions: Option<bool>,
+    pub kept_tabs: Option<u32>,
     pub system_title_bar: Option<bool>,
     pub markdown_font: Option<MarkdownFont>,
     pub markdown_indent: Option<MarkdownIndent>,
@@ -519,6 +538,7 @@ pub async fn get_config(app: tauri::AppHandle) -> Result<ConfigResponse, AppErro
             cell_style: config.cell_style,
             autocomplete_mode: config.autocomplete_mode,
             show_suggestions: config.show_suggestions,
+            kept_tabs: config.kept_tabs,
             system_title_bar: config.system_title_bar,
             markdown_font: config.markdown_font,
             markdown_indent: config.markdown_indent,
@@ -584,6 +604,9 @@ pub async fn set_config(app: tauri::AppHandle, updates: ConfigUpdate) -> Result<
     }
     if let Some(show_suggestions) = updates.show_suggestions {
         config.show_suggestions = show_suggestions;
+    }
+    if let Some(kept_tabs) = updates.kept_tabs {
+        config.kept_tabs = kept_tabs;
     }
     if let Some(system_title_bar) = updates.system_title_bar {
         config.system_title_bar = system_title_bar;
@@ -897,6 +920,25 @@ mod tests {
         assert_eq!(config.font_size, default_font_size());
         assert!(warnings.is_empty());
         assert!(config_for_update(parse_config_file(path(), None)).is_ok());
+    }
+
+    #[test]
+    fn kept_tabs_defaults_to_four_and_resets_when_out_of_range() {
+        let (config, _) = config_or_defaults(parse_config_file(path(), Some("{}")));
+        assert_eq!(config.kept_tabs, 4);
+        let (config, warnings) =
+            config_or_defaults(parse_config_file(path(), Some(r#"{"kept_tabs": 8}"#)));
+        assert_eq!(config.kept_tabs, 8);
+        assert!(warnings.is_empty());
+        for bad in [0, 17] {
+            let file = format!(r#"{{"kept_tabs": {bad}}}"#);
+            let (config, warnings) = config_or_defaults(parse_config_file(path(), Some(&file)));
+            assert_eq!(config.kept_tabs, 4);
+            assert_eq!(
+                warnings,
+                vec![format!("Invalid kept_tabs {bad}, reset to 4")]
+            );
+        }
     }
 
     #[test]

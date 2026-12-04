@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { useActiveTab, useNotebookStore } from "../store/notebookStore";
+import { useTabScope } from "../store/tabScope";
 import { Cell } from "./Cell";
 import { MarkdownCell } from "./MarkdownCell";
 import { selectHowOf } from "../lib/selection-utils";
@@ -22,6 +23,7 @@ interface NotebookProps {
 export function Notebook({ onViewDocs }: NotebookProps) {
   const { t, i18n } = useLingui();
   const tab = useActiveTab();
+  const { visible } = useTabScope();
   const cells = tab.cells;
   const selectedCellIds = tab.selectedCellIds;
   const selectCell = useNotebookStore((s) => s.selectCell);
@@ -81,6 +83,7 @@ export function Notebook({ onViewDocs }: NotebookProps) {
 
   // Escape key clears selection
   useEffect(() => {
+    if (!visible) return;
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape" && selectedCellIds.length > 0) {
         clearSelection();
@@ -88,10 +91,25 @@ export function Notebook({ onViewDocs }: NotebookProps) {
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [selectedCellIds.length, clearSelection]);
+  }, [visible, selectedCellIds.length, clearSelection]);
+
+  // A hidden view (another tab is active) can lose its scroll position, so
+  // put it back when the view shows again
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollTop = useRef(0);
+  useLayoutEffect(() => {
+    if (visible && scrollRef.current) scrollRef.current.scrollTop = scrollTop.current;
+  }, [visible]);
 
   return (
-    <div className={`notebook${cells.length === 0 ? " empty" : ""}`} onClick={handleNotebookClick}>
+    <div
+      ref={scrollRef}
+      className={`notebook${cells.length === 0 ? " empty" : ""}${visible ? "" : " notebook-hidden"}`}
+      onClick={handleNotebookClick}
+      onScroll={(e) => {
+        if (visible) scrollTop.current = e.currentTarget.scrollTop;
+      }}
+    >
       <TrustBanner />
       <CellGap after={null} />
       {cells.map((cell) => {

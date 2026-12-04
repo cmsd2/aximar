@@ -6,6 +6,7 @@ import type { FindMatch } from "../store/findStore";
 import { findMatches, replaceAllMatches } from "../lib/find-replace";
 import { PanelHeader } from "./ui/PanelHeader";
 import { IconChevronDown, IconChevronUp, IconLetterCase, IconReplace } from "./ui/icons";
+import { cellElement } from "../lib/cell-element";
 
 export function FindBar() {
   const { t } = useLingui();
@@ -64,7 +65,7 @@ export function FindBar() {
     });
     // Scroll cell into view
     requestAnimationFrame(() => {
-      const cellEl = document.querySelector(`[data-cell-id="${match.cellId}"]`);
+      const cellEl = cellElement(match.cellId);
       const container = cellEl?.closest(".cell");
       container?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });

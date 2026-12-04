@@ -3,6 +3,7 @@ import type { Cell } from "../types/notebook";
 import type { SessionStatus } from "../types/maxima";
 import { nextSelection, type SelectHow } from "../lib/selection-utils";
 import { fromBackend, hasPendingSync } from "../lib/dirty-inputs";
+import { useTabScope } from "./tabScope";
 
 export type Theme = "auto" | "light" | "paper" | "dark" | "night";
 export type CellStyle = "card" | "bracket";
@@ -79,6 +80,8 @@ interface NotebookState {
   autocompleteMode: AutocompleteMode;
   /** Suggestion chips under results; Settings can turn them off */
   showSuggestions: boolean;
+  /** How many recently used notebook tabs stay drawn (NotebookStack.tsx) */
+  keptTabs: number;
 
   // --- Tab lifecycle ---
   addTab: (id: string, title?: string) => void;
@@ -100,6 +103,7 @@ interface NotebookState {
   setCellStyle: (style: CellStyle) => void;
   setAutocompleteMode: (mode: AutocompleteMode) => void;
   setShowSuggestions: (show: boolean) => void;
+  setKeptTabs: (count: number) => void;
   setActiveCellId: (id: string | null) => void;
   setSelectedCellIds: (ids: string[]) => void;
   clearSelection: () => void;
@@ -159,6 +163,7 @@ export const useNotebookStore = create<NotebookState>((set) => ({
   cellStyle: "card",
   autocompleteMode: "active-hint",
   showSuggestions: true,
+  keptTabs: 4,
 
   // --- Tab lifecycle ---
 
@@ -259,6 +264,7 @@ export const useNotebookStore = create<NotebookState>((set) => ({
   setAutocompleteMode: (autocompleteMode: AutocompleteMode) =>
     set({ autocompleteMode }),
   setShowSuggestions: (showSuggestions: boolean) => set({ showSuggestions }),
+  setKeptTabs: (keptTabs: number) => set({ keptTabs }),
 
   setActiveCellId: (id: string | null) =>
     set((state) => {
@@ -454,10 +460,15 @@ export function useActiveAnyTab(): Tab | null {
   });
 }
 
-/** Return the active notebook tab, or a stable empty tab. Non-notebook tabs return EMPTY_TAB. */
+/**
+ * Return the notebook tab: inside a notebook view the tab it shows, which
+ * may be hidden (tabScope.ts), elsewhere the active tab.  Returns a stable
+ * empty tab when there is none or it isn't a notebook.
+ */
 export function useActiveTab(): NotebookTab {
+  const { tabId } = useTabScope();
   return useNotebookStore((s) => {
-    const id = s.activeNotebookId;
+    const id = tabId ?? s.activeNotebookId;
     if (!id) return EMPTY_TAB;
     const tab = s.notebooks[id];
     if (!tab || tab.type !== "notebook") return EMPTY_TAB;

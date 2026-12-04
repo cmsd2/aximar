@@ -1,6 +1,7 @@
 import Plotly from "plotly.js-dist-min";
 import type { Cell } from "../types/notebook";
 import { markdownToLatex } from "./markdown-to-latex";
+import { cellElement } from "./cell-element";
 
 export interface ExportOptions {
   includeCode: boolean;
@@ -129,7 +130,7 @@ async function renderPlotlyToPng(
 ): Promise<Uint8Array | null> {
   try {
     // First try to find an existing rendered chart in the DOM
-    const inputEl = document.querySelector(`[data-cell-id="${cellId}"]`);
+    const inputEl = cellElement(cellId);
     const cellEl = inputEl?.closest(".cell");
     const existingPlot = cellEl?.querySelector(".plotly-output") as HTMLElement | null;
 

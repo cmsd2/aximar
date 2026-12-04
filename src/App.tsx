@@ -6,7 +6,7 @@ import { confirmClose } from "./lib/unsaved-changes";
 import { TabBar } from "./components/TabBar";
 import { Toolbar } from "./components/Toolbar";
 import { VariablePanel } from "./components/VariablePanel";
-import { Notebook } from "./components/Notebook";
+import { NotebookStack } from "./components/NotebookStack";
 import { CommandPalette } from "./components/CommandPalette";
 import { TemplateChooser } from "./components/TemplateChooser";
 import { SettingsModal } from "./components/SettingsModal";
@@ -94,6 +94,7 @@ function App() {
           setCellStyle: store.setCellStyle,
           setAutocompleteMode: store.setAutocompleteMode,
           setShowSuggestions: store.setShowSuggestions,
+          setKeptTabs: store.setKeptTabs,
           setVariablesOpen,
         });
         void activateLanguage(cfg.language);
@@ -273,7 +274,8 @@ function App() {
       {isNotebookTab && <FindBar />}
       {isNotebookTab && <VariablePanel open={variablesOpen} />}
       <div className="main-content">
-        {isNotebookTab && <Notebook onViewDocs={openDocsFor} />}
+        {/* Hidden while a plot tab is active, and kept mounted */}
+        <NotebookStack onViewDocs={openDocsFor} />
         {activeAnyTab?.type === "plot" && (
           <PlotViewer plotData={activeAnyTab.plotData} />
         )}

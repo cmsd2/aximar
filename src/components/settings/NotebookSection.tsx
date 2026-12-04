@@ -9,6 +9,7 @@ import { Select } from "../ui/Select";
 import type { SectionProps } from "./types";
 
 const FONT_SIZES = [12, 13, 14, 15, 16];
+const KEPT_TABS = [1, 2, 3, 4, 6, 8, 12, 16];
 
 const CELL_STYLES: { value: CellStyle; label: Label }[] = [
   {
@@ -159,6 +160,28 @@ export function NotebookSection({ config, update }: SectionProps) {
             options={MARKDOWN_INDENTS}
             value={config.markdown_indent}
             onChange={(markdown_indent) => update({ markdown_indent })}
+          />
+        )}
+      </FieldRow>
+
+      <FieldRow
+        divided
+        label={t({
+          message: "Tabs kept ready",
+          comment: "Settings: the label of the menu that chooses how many recently used notebook tabs stay drawn, so switching back to one is instant",
+        })}
+        hint={t({
+          message: "Switching to one of your most recently used tabs shows it at once; other tabs draw their cells and charts again. Each tab kept uses memory, tens of MB for one full of charts.",
+          comment: "Settings, Notebook section: hint under Tabs kept ready. MB is megabytes",
+        })}
+      >
+        {({ id, describedBy }) => (
+          <Select
+            id={id}
+            describedBy={describedBy}
+            value={config.kept_tabs}
+            options={KEPT_TABS.map((n) => ({ value: n, label: String(n) }))}
+            onChange={(kept_tabs) => update({ kept_tabs })}
           />
         )}
       </FieldRow>

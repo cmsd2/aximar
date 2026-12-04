@@ -10,6 +10,7 @@ import { openFilePath } from "../lib/notebooks-client";
 import { markDirty, cleanup } from "../lib/dirty-inputs";
 import type { CellOutput, CellStatus, CellType } from "../types/notebook";
 import type { SessionStatus } from "../types/maxima";
+import { cellElement } from "../lib/cell-element";
 
 /** Returns true when this window is the primary (first) window. */
 function isMainWindow(): boolean {
@@ -140,7 +141,7 @@ export interface NotebookStateEvent {
  * Retries briefly to handle the case where React hasn't rendered the cell yet.
  */
 function focusCellEditor(cellId: string, retries = 3) {
-  const container = document.querySelector(`[data-cell-id="${cellId}"]`);
+  const container = cellElement(cellId);
   const cmContent = container?.querySelector<HTMLElement>(".cm-content");
   if (cmContent) {
     cmContent.focus();
