@@ -83,6 +83,38 @@ export const DRAW_OBJECTS_2D: Completion[] = [
     apply: snippet("ax_streamline(${1:Fx}, ${2:Fy}, ${3:x}, ${4:xlo}, ${5:xhi}, ${6:y}, ${7:ylo}, ${8:yhi})"),
     boost: 1,
   },
+  {
+    label: "ax_box",
+    detail: "ax_box(data) or ax_box(data, category)",
+    info: "Box plot (quartiles, outliers)",
+    type: "function",
+    apply: snippet("ax_box(${1:data})"),
+    boost: 0,
+  },
+  {
+    label: "ax_violin",
+    detail: "ax_violin(data) or ax_violin(data, category)",
+    info: "Violin plot (distribution shape)",
+    type: "function",
+    apply: snippet("ax_violin(${1:data})"),
+    boost: 0,
+  },
+  {
+    label: "ax_pie",
+    detail: "ax_pie(values, labels)",
+    info: "Pie / donut chart",
+    type: "function",
+    apply: snippet("ax_pie(${1:values}, ${2:labels})"),
+    boost: 0,
+  },
+  {
+    label: "ax_error_bar",
+    detail: "ax_error_bar(xs, ys, y_errors)",
+    info: "Scatter with error bars",
+    type: "function",
+    apply: snippet("ax_error_bar(${1:xs}, ${2:ys}, ${3:y_errors})"),
+    boost: 0,
+  },
 ];
 
 export const DRAW_OBJECTS_3D: Completion[] = [
@@ -95,12 +127,52 @@ export const DRAW_OBJECTS_3D: Completion[] = [
     boost: 10,
   },
   {
+    label: "parametric",
+    detail: "parametric(x(t), y(t), z(t), t, tlo, thi)",
+    info: "A 3D parametric curve",
+    type: "function",
+    apply: snippet("parametric(${1:xexpr}, ${2:yexpr}, ${3:zexpr}, ${4:t}, ${5:tlo}, ${6:thi})"),
+    boost: 9,
+  },
+  {
     label: "points",
     detail: "points(data)",
     info: "3D scatter points [[x1,y1,z1],...]",
     type: "function",
     apply: snippet("points(${1:data})"),
-    boost: 9,
+    boost: 8,
+  },
+  {
+    label: "parametric_surface",
+    detail: "parametric_surface(x(u,v), y(u,v), z(u,v), u, ulo, uhi, v, vlo, vhi)",
+    info: "A parametric surface (spheres, tori, etc.)",
+    type: "function",
+    apply: snippet("parametric_surface(${1:xexpr}, ${2:yexpr}, ${3:zexpr}, ${4:u}, ${5:ulo}, ${6:uhi}, ${7:v}, ${8:vlo}, ${9:vhi})"),
+    boost: 7,
+  },
+  {
+    label: "implicit",
+    detail: "implicit(eqn, x, xlo, xhi, y, ylo, yhi, z, zlo, zhi)",
+    info: "An implicit surface f(x,y,z) = 0",
+    type: "function",
+    apply: snippet("implicit(${1:eqn}, ${2:x}, ${3:xlo}, ${4:xhi}, ${5:y}, ${6:ylo}, ${7:yhi}, ${8:z}, ${9:zlo}, ${10:zhi})"),
+    boost: 6,
+  },
+  {
+    label: "ax_contour3d",
+    detail: "ax_contour3d(expr, xvar, xlo, xhi, yvar, ylo, yhi)",
+    info: "Surface z = f(x,y) with projected contour lines",
+    type: "function",
+    apply: snippet("ax_contour3d(${1:expr}, ${2:x}, ${3:xlo}, ${4:xhi}, ${5:y}, ${6:ylo}, ${7:yhi})"),
+    boost: 5,
+  },
+  {
+    label: "ax_vector_field3d",
+    detail: "ax_vector_field3d(Fx, Fy, Fz, x, xlo, xhi, y, ylo, yhi, z, zlo, zhi)",
+    info: "3D vector field rendered as cones",
+    type: "function",
+    apply: snippet("ax_vector_field3d(${1:Fx}, ${2:Fy}, ${3:Fz}, ${4:x}, ${5:xlo}, ${6:xhi}, ${7:y}, ${8:ylo}, ${9:yhi}, ${10:z}, ${11:zlo}, ${12:zhi})"),
+    boost: 4,
   },
 ];
 
@@ -126,6 +198,9 @@ export const STYLE_OPTIONS: Completion[] = [
   { label: "initial_points", detail: "Streamline start points [[x0,y0],...]", type: "property", apply: "initial_points=" },
   { label: "t_range", detail: "Integration time span [t0, tf]", type: "property", apply: "t_range=" },
   { label: "dt", detail: "RK4 step size", type: "property", apply: "dt=" },
+  { label: "boxpoints", detail: "\"all\", \"outliers\", or false", type: "property", apply: "boxpoints=" },
+  { label: "boxmean", detail: "true, \"sd\", or false", type: "property", apply: "boxmean=" },
+  { label: "hole", detail: "Donut hole fraction (0–1)", type: "property", apply: "hole=" },
 ];
 
 export const LAYOUT_OPTIONS_2D: Completion[] = [
@@ -137,8 +212,8 @@ export const LAYOUT_OPTIONS_2D: Completion[] = [
   { label: "grid", detail: "Show grid (true/false)", type: "property", apply: "grid=" },
   { label: "showlegend", detail: "Show legend (true/false)", type: "property", apply: "showlegend=" },
   { label: "aspect_ratio", detail: "Lock aspect ratio", type: "property", apply: "aspect_ratio=" },
-  { label: "width", detail: "Fixed width in pixels", type: "property", apply: "width=" },
-  { label: "height", detail: "Fixed height in pixels", type: "property", apply: "height=" },
+  { label: "width", detail: "Width in pixels (default: 700, auto = fill container)", type: "property", apply: "width=" },
+  { label: "height", detail: "Height in pixels (default: 450, auto = fill container)", type: "property", apply: "height=" },
   { label: "bar_mode", detail: "\"group\", \"stack\", \"overlay\"", type: "property", apply: "bar_mode=", boost: -1 },
 ];
 
@@ -151,15 +226,15 @@ export const LAYOUT_OPTIONS_3D: Completion[] = [
   { label: "yrange", detail: "Y axis range", type: "property", apply: "yrange=" },
   { label: "zrange", detail: "Z axis range", type: "property", apply: "zrange=" },
   { label: "showlegend", detail: "Show legend (true/false)", type: "property", apply: "showlegend=" },
-  { label: "width", detail: "Fixed width in pixels", type: "property", apply: "width=" },
-  { label: "height", detail: "Fixed height in pixels", type: "property", apply: "height=" },
+  { label: "width", detail: "Width in pixels (default: 700, auto = fill container)", type: "property", apply: "width=" },
+  { label: "height", detail: "Height in pixels (default: 450, auto = fill container)", type: "property", apply: "height=" },
 ];
 
 export const LAYOUT_OPTIONS_POLAR: Completion[] = [
   { label: "title", detail: "Plot title", type: "property", apply: "title=", boost: 10 },
   { label: "showlegend", detail: "Show legend (true/false)", type: "property", apply: "showlegend=" },
-  { label: "width", detail: "Fixed width in pixels", type: "property", apply: "width=" },
-  { label: "height", detail: "Fixed height in pixels", type: "property", apply: "height=" },
+  { label: "width", detail: "Width in pixels (default: 700, auto = fill container)", type: "property", apply: "width=" },
+  { label: "height", detail: "Height in pixels (default: 450, auto = fill container)", type: "property", apply: "height=" },
 ];
 
 export const DRAW_CONTEXT_FUNCTIONS: Record<string, { objects: Completion[]; layout: Completion[] }> = {

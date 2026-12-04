@@ -28,6 +28,35 @@
     "search_keywords": "bar chart barplot barchart category column"
   },
   {
+    "name": "ax_box",
+    "signatures": [
+      "ax_box(data)",
+      "ax_box(data, category)"
+    ],
+    "description": "Box plot (box-and-whisker). Use inside ax_draw2d. Shows median, quartiles, and outliers. Pass a category string as the second argument for grouped box plots. Supports boxpoints, boxmean, and color options.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(ax_box(makelist(random(100)/10.0, i, 1, 50)))$",
+        "description": null
+      },
+      {
+        "input": "ax_draw2d(ax_box(data1, \"Control\"), ax_box(data2, \"Treatment\"))$",
+        "description": "Grouped box plots"
+      },
+      {
+        "input": "ax_draw2d(boxpoints=\"all\", boxmean=\"sd\", ax_box(data))$",
+        "description": "Show all points and mean±SD"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "ax_violin",
+      "ax_histogram"
+    ],
+    "search_keywords": "box plot boxplot whisker quartile median outlier statistics"
+  },
+  {
     "name": "ax_contour",
     "signatures": [
       "ax_contour(expr, xvar, xlo, xhi, yvar, ylo, yhi)"
@@ -52,11 +81,35 @@
     "search_keywords": "contour plot level curve topographic filled"
   },
   {
+    "name": "ax_contour3d",
+    "signatures": [
+      "ax_contour3d(expr, xvar, xlo, xhi, yvar, ylo, yhi)"
+    ],
+    "description": "3D surface z = f(x,y) with projected contour lines. Use inside ax_draw3d. Renders a Plotly surface trace with contour.z projection enabled. Supports colorscale and ncontours options.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw3d(ax_contour3d(x^2 - y^2, x, -2, 2, y, -2, 2))$",
+        "description": "Saddle with contours"
+      },
+      {
+        "input": "ax_draw3d(ax_contour3d(sin(x)*cos(y), x, -%pi, %pi, y, -%pi, %pi), colorscale=\"Viridis\")$",
+        "description": null
+      }
+    ],
+    "see_also": [
+      "ax_draw3d",
+      "ax_contour",
+      "explicit"
+    ],
+    "search_keywords": "contour 3d surface level curve projection"
+  },
+  {
     "name": "ax_draw2d",
     "signatures": [
       "ax_draw2d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, implicit) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_vector_field, ax_streamline). Renders as interactive charts with pan, zoom, and hover. Style options: color, line_width, dash, marker_symbol, marker_size, fill, opacity, name, colorscale, showscale, nbins, ncontours, bar_width, ngrid, arrow_scale, normalize, initial_points, t_range, dt. Layout options: title, xlabel, ylabel, xrange, yrange, grid, showlegend, aspect_ratio, width, height, bar_mode.",
+    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, implicit) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_box, ax_violin, ax_pie, ax_error_bar, ax_vector_field, ax_streamline). Renders as interactive charts with pan, zoom, and hover. Style options: color, line_width, dash, marker_symbol, marker_size, fill, opacity, name, colorscale, showscale, nbins, ncontours, bar_width, boxpoints, boxmean, hole, ngrid, arrow_scale, normalize, initial_points, t_range, dt. Layout options: title, xlabel, ylabel, xrange, yrange, grid, showlegend, aspect_ratio, width, height, bar_mode. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
@@ -98,6 +151,18 @@
       {
         "input": "ax_draw2d(color=\"#cccccc\", ax_vector_field(-y, x, x, -3, 3, y, -3, 3), color=\"red\", ax_streamline(-y, x, x, -3, 3, y, -3, 3), aspect_ratio=true, title=\"Phase Portrait\")$",
         "description": "Phase portrait"
+      },
+      {
+        "input": "ax_draw2d(ax_box(makelist(random(100)/10.0, i, 1, 50)), title=\"Box Plot\")$",
+        "description": "Box plot"
+      },
+      {
+        "input": "ax_draw2d(ax_pie([40, 30, 20, 10], [\"A\", \"B\", \"C\", \"D\"]))$",
+        "description": "Pie chart"
+      },
+      {
+        "input": "ax_draw2d(ax_error_bar([1,2,3,4], [2.1,3.9,6.2,7.8], [0.3,0.5,0.2,0.4]))$",
+        "description": "Error bars"
       }
     ],
     "see_also": [
@@ -106,27 +171,43 @@
       "ax_polar",
       "draw2d"
     ],
-    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram vector streamline"
+    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram box violin pie error statistics vector streamline"
   },
   {
     "name": "ax_draw3d",
     "signatures": [
       "ax_draw3d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts draw package objects (explicit for surfaces, points for 3D scatter) and renders them as rotatable, zoomable 3D charts. Style options: color, opacity, colorscale, marker_size, marker_symbol, name. Layout options: title, xlabel, ylabel, zlabel, xrange, yrange, zrange, showlegend, width, height.",
+    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts draw package objects (explicit, parametric, points, implicit, parametric_surface) and Aximar objects (ax_contour3d, ax_vector_field3d). Renders as rotatable, zoomable 3D charts. Style options: color, opacity, colorscale, marker_size, marker_symbol, name, nticks, ngrid, normalize. Layout options: title, xlabel, ylabel, zlabel, xrange, yrange, zrange, showlegend, width, height. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
         "input": "ax_draw3d(explicit(sin(x)*cos(y), x, -%pi, %pi, y, -%pi, %pi))$",
-        "description": null
+        "description": "Surface"
+      },
+      {
+        "input": "ax_draw3d(parametric(cos(t), sin(t), t/5, t, 0, 4*%pi), title=\"Helix\")$",
+        "description": "Parametric curve"
+      },
+      {
+        "input": "ax_draw3d(parametric_surface(cos(u)*sin(v), sin(u)*sin(v), cos(v), u, 0, 2*%pi, v, 0, %pi), title=\"Sphere\")$",
+        "description": "Parametric surface"
+      },
+      {
+        "input": "ax_draw3d(implicit(x^2 + y^2 + z^2 = 1, x, -1.5, 1.5, y, -1.5, 1.5, z, -1.5, 1.5))$",
+        "description": "Implicit surface"
+      },
+      {
+        "input": "ax_draw3d(ax_contour3d(x^2 - y^2, x, -2, 2, y, -2, 2), colorscale=\"Viridis\")$",
+        "description": "Surface with contour lines"
+      },
+      {
+        "input": "ax_draw3d(ax_vector_field3d(-y, x, 0, x, -2, 2, y, -2, 2, z, -1, 1))$",
+        "description": "3D vector field"
       },
       {
         "input": "ax_draw3d(points([[1,1,1],[2,2,4],[3,3,9]]), marker_size=5)$",
-        "description": null
-      },
-      {
-        "input": "ax_draw3d(explicit(x^2 - y^2, x, -2, 2, y, -2, 2), title=\"Saddle\", colorscale=\"Viridis\")$",
-        "description": null
+        "description": "3D scatter"
       }
     ],
     "see_also": [
@@ -135,7 +216,31 @@
       "ax_polar",
       "draw3d"
     ],
-    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate"
+    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate parametric implicit contour vector cone isosurface helix sphere torus"
+  },
+  {
+    "name": "ax_error_bar",
+    "signatures": [
+      "ax_error_bar(xs, ys, y_errors)",
+      "ax_error_bar(xs, ys, y_errors, x_errors)"
+    ],
+    "description": "Scatter plot with error bars. Use inside ax_draw2d. Pass x values, y values, and y error magnitudes. Optionally pass x error magnitudes as a fourth argument for horizontal error bars.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(ax_error_bar([1,2,3,4], [2.1,3.9,6.2,7.8], [0.3,0.5,0.2,0.4]))$",
+        "description": null
+      },
+      {
+        "input": "ax_draw2d(ax_error_bar([1,2,3], [2,4,6], [0.3,0.5,0.2], [0.1,0.15,0.1]))$",
+        "description": "Both X and Y error bars"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "points"
+    ],
+    "search_keywords": "error bar errorbar uncertainty measurement scatter"
   },
   {
     "name": "ax_heatmap",
@@ -194,12 +299,36 @@
     "search_keywords": "histogram distribution frequency bins statistics"
   },
   {
+    "name": "ax_pie",
+    "signatures": [
+      "ax_pie(values)",
+      "ax_pie(values, labels)"
+    ],
+    "description": "Pie chart (or donut chart with hole option). Use inside ax_draw2d. Pass numeric values and optional string labels. Use hole=0.4 for a donut chart.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(ax_pie([40, 30, 20, 10], [\"A\", \"B\", \"C\", \"D\"]))$",
+        "description": null
+      },
+      {
+        "input": "ax_draw2d(hole=0.4, ax_pie([35, 25, 20, 15, 5], [\"Rent\", \"Food\", \"Transport\", \"Utilities\", \"Other\"]))$",
+        "description": "Donut chart"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "ax_bar"
+    ],
+    "search_keywords": "pie chart donut proportion percentage share"
+  },
+  {
     "name": "ax_plot2d",
     "signatures": [
       "ax_plot2d(expr, [var, min, max], options)",
       "ax_plot2d([expr_1, ..., expr_n], [var, min, max], options)"
     ],
-    "description": "Plot one or more expressions as interactive Plotly.js charts. A convenience wrapper around ax_draw2d that automatically creates explicit() objects from expressions. Supports Plotly-native style options (color, dash, marker_symbol, etc.) and layout options (title, xlabel, ylabel, xrange, yrange, width, height, aspect_ratio, etc.).",
+    "description": "Plot one or more expressions as interactive Plotly.js charts. A convenience wrapper around ax_draw2d that automatically creates explicit() objects from expressions. Supports Plotly-native style options (color, dash, marker_symbol, etc.) and layout options (title, xlabel, ylabel, xrange, yrange, width, height, aspect_ratio, etc.). Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
@@ -229,7 +358,7 @@
       "ax_polar(expr, [var, min, max], options)",
       "ax_polar([expr_1, ..., expr_n], [var, min, max], options)"
     ],
-    "description": "Plot r(θ) curves in polar coordinates as interactive Plotly.js charts. Standalone function (like ax_plot2d). Samples the radial expression along the angular range and renders as a scatterpolar trace. Supports style options: color, line_width, dash, name. Layout options: title, showlegend, width, height.",
+    "description": "Plot r(θ) curves in polar coordinates as interactive Plotly.js charts. Standalone function (like ax_plot2d). Samples the radial expression along the angular range and renders as a scatterpolar trace. Supports style options: color, line_width, dash, name. Layout options: title, showlegend, width, height. Default size is 700x450 pixels; use width=auto or height=auto for responsive sizing.",
     "category": "Plotting",
     "examples": [
       {
@@ -304,5 +433,53 @@
       "ax_streamline"
     ],
     "search_keywords": "vector field quiver arrows direction gradient flow ode"
+  },
+  {
+    "name": "ax_vector_field3d",
+    "signatures": [
+      "ax_vector_field3d(Fx, Fy, Fz, xvar, xlo, xhi, yvar, ylo, yhi, zvar, zlo, zhi)"
+    ],
+    "description": "3D vector field rendered as cones. Use inside ax_draw3d. Samples F = (Fx, Fy, Fz) on a 3D grid and renders using Plotly cone traces. Supports ngrid, colorscale, and normalize options.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw3d(ax_vector_field3d(-y, x, 0, x, -2, 2, y, -2, 2, z, -1, 1))$",
+        "description": "Rotation field"
+      },
+      {
+        "input": "ax_draw3d(ax_vector_field3d(x, y, z, x, -1, 1, y, -1, 1, z, -1, 1), colorscale=\"Hot\")$",
+        "description": "Radial field"
+      }
+    ],
+    "see_also": [
+      "ax_draw3d",
+      "ax_vector_field"
+    ],
+    "search_keywords": "vector field 3d cone arrows direction gradient flow"
+  },
+  {
+    "name": "ax_violin",
+    "signatures": [
+      "ax_violin(data)",
+      "ax_violin(data, category)"
+    ],
+    "description": "Violin plot showing distribution shape via kernel density estimate, with embedded box plot and mean line. Use inside ax_draw2d. Pass a category string for grouped plots. Supports boxpoints and color options.",
+    "category": "Plotting",
+    "examples": [
+      {
+        "input": "ax_draw2d(ax_violin(makelist(random(100)/10.0, i, 1, 100)))$",
+        "description": null
+      },
+      {
+        "input": "ax_draw2d(ax_violin(data1, \"Before\"), ax_violin(data2, \"After\"))$",
+        "description": "Grouped violin plots"
+      }
+    ],
+    "see_also": [
+      "ax_draw2d",
+      "ax_box",
+      "ax_histogram"
+    ],
+    "search_keywords": "violin plot distribution density kernel statistics kde"
   }
 ]
