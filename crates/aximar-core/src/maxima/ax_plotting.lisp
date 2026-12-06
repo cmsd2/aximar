@@ -77,3 +77,26 @@
       ;; Fallback: build matrix from list-of-rows
       (let ((lst ($ax__ndarray_to_list x)))
         `(($matrix simp) ,@(cdr lst)))))
+
+;;; compile_grid (numerics) samples through Maxima's coerce-float-fun,
+;;; which by default takes the real part of a complex value, so sqrt(-1)
+;;; came back as 0.0 where the static plot leaves a gap; and a point it
+;;; can't evaluate (a pole, log(0)) comes back as T, which compile_grid
+;;; then stores as a double and fails with a Lisp type error.  This runs
+;;; compile_grid with the real part turned off and returns false, not an
+;;; ndarray, when any point has no real value, so the caller can sample
+;;; frame by frame instead.
+(defun $ax__compile_grid_real (expr specs)
+  (let ((*plot-realpart* nil))
+    (handler-case (mfuncall '$compile_grid expr specs)
+      (error () nil))))
+
+;;; A float as JSON text: null for a NaN or an infinity, which Maxima can't
+;;; print, compare or simplify without a floating-point trap.  compile_grid
+;;; writes NaN for a sample with no real value (numerics after 0.2.1).
+(defun $ax__json_float (x)
+  (if (and (floatp x)
+           #+sbcl (or (sb-ext:float-nan-p x) (sb-ext:float-infinity-p x))
+           #-sbcl (or (/= x x) (> (abs x) most-positive-double-float)))
+      "null"
+      (mfuncall '$string x)))

@@ -196,6 +196,34 @@ fn test_ax_draw2d_piecewise_explicit() {
 
 #[test]
 #[ignore]
+fn test_ax_draw2d_full_precision_whatever_fpprintprec() {
+    // Numbers went into the JSON through string(), which prints
+    // fpprintprec digits, so fpprintprec: 4 cut every sample to 4 digits.
+    let (stdout, _) = run_maxima("fpprintprec: 4$ ax_draw2d(nticks=2, explicit(x, x, 0, 1/3));");
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    assert_eq!(
+        spec["data"][0]["x"],
+        serde_json::json!([0.0, 0.3333333333333333])
+    );
+}
+
+#[test]
+#[ignore]
+fn test_ax_draw2d_untaken_if_branch_is_not_evaluated() {
+    // log(0.0) sits in the branch not taken at x = 0; it used to make
+    // that sample a gap.
+    let (stdout, _) =
+        run_maxima("ax_draw2d(nticks=3, explicit(if x <= 0 then 0 else log(x), x, -1, 1));");
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    assert_eq!(spec["data"][0]["y"], serde_json::json!([0.0, 0.0, 0.0]));
+}
+
+#[test]
+#[ignore]
 fn test_ax_draw2d_multiple_traces() {
     let (stdout, _) = run_maxima(
         r#"ax_draw2d(color="red", explicit(sin(x), x, -%pi, %pi), color="blue", explicit(cos(x), x, -%pi, %pi));"#,

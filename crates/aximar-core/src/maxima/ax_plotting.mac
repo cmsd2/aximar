@@ -9,9 +9,9 @@
  */
 
 /* NOTE: aximar bundles this file and pushes it through session init
-   (see crates/aximar-core/src/maxima/plotting.rs).  It is ax-plots 0.3.0
-   plus the unreleased fixes on master (cmsd2/ax-plots ax-plots.mac at
-   da5a725) with two local changes:
+   (see crates/aximar-core/src/maxima/plotting.rs).  It is ax-plots 0.3.2
+   (cmsd2/ax-plots ax-plots.mac at tag v0.3.2, 0d5c264) with two local
+   changes:
 
    - The companion Lisp helpers are shipped via :lisp stdin, and the
      package index is unused in this context, so the corresponding
@@ -46,7 +46,7 @@ ax__fold_if(_ax_e) :=
     if some(lambda([_ax_k], listofvars(_ax_a[_ax_k]) # []), makelist(_ax_k, _ax_k, 1, length(_ax_a), 2))
       then return(map(ax__fold_if, _ax_e)),
     _ax_probe: apply("if", makelist(if oddp(_ax_k) then _ax_a[_ax_k] else _ax_k, _ax_k, 1, length(_ax_a))),
-    _ax_r: errcatch(block([prederror: false], ev(_ax_probe))),
+    _ax_r: errcatch(block([prederror: false, errormsg: false], ev(_ax_probe))),
     if _ax_r = [] or not integerp(first(_ax_r)) then return(if _ax_r = [] then _ax_e else map(ax__fold_if, _ax_e)),
     _ax_c: _ax_a[first(_ax_r)],
     if symbolp(_ax_c) and string(_ax_c) = "false" then false else ax__fold_if(_ax_c))
@@ -55,13 +55,38 @@ ax__fold_if(_ax_e) :=
 /* float() after resolving if-expressions with constant conditions */
 ax__num(_ax_e) := float(ax__fold_if(_ax_e))$
 
+/* EXPR with SUBS put in, where each if-expression keeps only the branch
+   its conditions choose at SUBS.  subst on the whole expression would
+   simplify every branch, so subst(x = 0.0, if x <= 0 then 0 else log(x))
+   signals log(0) although the branch taken is 0, and the sample became a
+   gap.  Here SUBS go into the conditions first; Maxima's if chooses the
+   branch, as in ax__fold_if, and only that branch gets SUBS.  An if whose
+   conditions stay undecided gets SUBS everywhere, as before. */
+ax__subst_if(_ax_subs, _ax_e) :=
+  if mapatom(_ax_e) or freeof("if", _ax_e) then subst(_ax_subs, _ax_e)
+  else if op(_ax_e) = "if" then block([_ax_a: args(_ax_e), _ax_conds, _ax_r, _ax_c],
+    /* the conditions with SUBS in; one that still holds a variable can't
+       be decided, and ev would evaluate that variable */
+    _ax_conds: makelist(subst(_ax_subs, _ax_a[_ax_k]), _ax_k, 1, length(_ax_a), 2),
+    if some(lambda([_ax_q], listofvars(_ax_q) # []), _ax_conds) then return(subst(_ax_subs, _ax_e)),
+    _ax_r: errcatch(block([prederror: false],
+      ev(apply("if", makelist(if oddp(_ax_k) then _ax_conds[(_ax_k + 1) / 2] else _ax_k,
+                              _ax_k, 1, length(_ax_a)))))),
+    if _ax_r = [] or not integerp(first(_ax_r)) then return(subst(_ax_subs, _ax_e)),
+    _ax_c: _ax_a[first(_ax_r)],
+    if symbolp(_ax_c) and string(_ax_c) = "false" then false else ax__subst_if(_ax_subs, _ax_c))
+  else map(lambda([_ax_x], ax__subst_if(_ax_subs, _ax_x)), _ax_e)$
+
 /* ========================================================================
  * JSON builder helpers
  * ======================================================================== */
 
 /* Convert a Maxima value to a JSON-safe float string. Non-finite → "null".
    Numeric constants (%pi/2, atan(3), sqrt(2)) are floated first; anything
-   that still isn't a number (free symbols, inf, und, false) → "null". */
+   that still isn't a number (free symbols, inf, und, false) → "null".
+   string() prints a float to fpprintprec digits, so the entry points
+   (ax__draw2d_impl, ax__draw3d_impl, ax_polar) bind fpprintprec to 0,
+   which prints every digit needed to read the same float back. */
 ax__float_to_json(_ax_v) :=
   if numberp(_ax_v) and _ax_v = _ax_v then (
     block([_ax_fv: float(_ax_v)],
@@ -364,11 +389,19 @@ ax__check_numeric_data(_ax_lst, _ax_objname, _ax_axis) := block([_ax_i: 0, _ax_f
    float is also an option variable, whose value is false. */
 ax__converter(_ax_expr) := if freeof("if", _ax_expr) then 'float else 'ax__num$
 
+/* Equations every sample puts in before its own values: an animation
+   parameter, for a frame built with the parameter left in (see
+   ax__build_at_param) */
+ax__sample_subs: []$
+
 /* Value of EXPR at one point, given as a list of var = value equations and
    converted by CONV, or GAP where it has no numeric value (an error, a
-   pole, a free symbol) */
+   pole, a free symbol).  The error becomes the gap, so its message isn't
+   printed: plotting 1/x would print one for every sample at x = 0. */
 ax__value_at(_ax_subs, _ax_expr, _ax_gap, _ax_conv) :=
-  block([_ax_v: errcatch(apply(_ax_conv, [subst(_ax_subs, _ax_expr)]))],
+  block([_ax_v: errcatch(block([errormsg: false, _ax_s: append(ax__sample_subs, _ax_subs)],
+           apply(_ax_conv, [if _ax_conv = 'ax__num then ax__subst_if(_ax_s, _ax_expr)
+                            else subst(_ax_s, _ax_expr)])))],
     if _ax_v = [] then _ax_gap else first(_ax_v))$
 
 /* Values of EXPR at each of VALS for VAR, with false for gaps */
@@ -391,6 +424,23 @@ ax__sample_1d(_ax_expr, _ax_var, _ax_lo, _ax_hi, _ax_n) := block(
   _ax_lo: float(_ax_lo), _ax_hi: float(_ax_hi),
   _ax_h: (_ax_hi - _ax_lo) / (_ax_n - 1),
   _ax_xs: makelist(_ax_lo + _ax_i * _ax_h, _ax_i, 0, _ax_n - 1),
+  [_ax_xs, ax__values_along(_ax_expr, _ax_var, _ax_xs)])$
+
+/* Sample explicit(EXPR, VAR, LO, HI) for a 2D curve.  With a log x axis
+   (ax__logx in STYLE) and a positive range, the samples are spaced evenly
+   in log(x), as plot2d spaces them, so the curve is as smooth at 0.01 as
+   at 100; otherwise they are spaced evenly in x.  Returns [xs, ys]. */
+ax__sample_explicit_2d(_ax_expr, _ax_var, _ax_lo, _ax_hi, _ax_n, _ax_style) := block(
+  [_ax_llo, _ax_lhi, _ax_h, _ax_xs],
+  _ax_lo: float(_ax_lo), _ax_hi: float(_ax_hi),
+  if ax__style_get(_ax_style, 'ax__logx) # true or not (numberp(_ax_lo) and numberp(_ax_hi)
+                                                       and _ax_lo > 0 and _ax_hi > 0) then
+    return(ax__sample_1d(_ax_expr, _ax_var, _ax_lo, _ax_hi, _ax_n)),
+  _ax_llo: log(_ax_lo), _ax_lhi: log(_ax_hi),
+  _ax_h: (_ax_lhi - _ax_llo) / (_ax_n - 1),
+  /* the ends exactly, as exp(log(lo)) may be off in the last bit */
+  _ax_xs: makelist(if _ax_i = 0 then _ax_lo else if _ax_i = _ax_n - 1 then _ax_hi
+                   else exp(_ax_llo + _ax_i * _ax_h), _ax_i, 0, _ax_n - 1),
   [_ax_xs, ax__values_along(_ax_expr, _ax_var, _ax_xs)])$
 
 /* Sample a 2-variable expression for surface/contour: returns [xs, ys, z_matrix].
@@ -425,7 +475,8 @@ ax__sample_implicit_2d(_ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _
   ax__sample_2d(_ax_fexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n, _ax_n))$
 
 /* Sample a vector field (Fx, Fy) on a 2D grid.
-   Returns [xs, ys, fxmat, fymat] where fxmat[i][j] = Fx(xs[i], ys[j]). */
+   Returns [xs, ys, fxmat, fymat] where fxmat[i][j] = Fx(xs[i], ys[j]),
+   false where a component has no value (an error, such as a pole). */
 ax__sample_vector_field_2d(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_ng) := block(
   [_ax_xstep, _ax_ystep, _ax_xs, _ax_ys],
   _ax_xlo: float(_ax_xlo), _ax_xhi: float(_ax_xhi),
@@ -435,7 +486,7 @@ ax__sample_vector_field_2d(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_xlo, _ax_xhi, _
   _ax_xs: makelist(_ax_xlo + _ax_i * _ax_xstep, _ax_i, 0, _ax_ng - 1),
   _ax_ys: makelist(_ax_ylo + _ax_j * _ax_ystep, _ax_j, 0, _ax_ng - 1),
   append([_ax_xs, _ax_ys],
-         map(lambda([_ax_e], ax__values_on_grid(_ax_e, _ax_xvar, _ax_xs, _ax_yvar, _ax_ys, 0.0)), [_ax_fxexpr, _ax_fyexpr])))$
+         map(lambda([_ax_e], ax__values_on_grid(_ax_e, _ax_xvar, _ax_xs, _ax_yvar, _ax_ys, false)), [_ax_fxexpr, _ax_fyexpr])))$
 
 /* Sample a 3D parametric curve: returns [xs, ys, zs] */
 ax__sample_parametric_3d(_ax_xexpr, _ax_yexpr, _ax_zexpr, _ax_tvar, _ax_tlo, _ax_thi, _ax_n) := block(
@@ -491,7 +542,11 @@ ax__sample_3d(_ax_expr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, 
   [_ax_xs_flat, _ax_ys_flat, _ax_zs_flat, _ax_vals_flat])$
 
 /* Sample a 3D vector field (Fx, Fy, Fz) on a grid.
-   Returns [xs, ys, zs, us, vs, ws] as flat arrays (Plotly cone format). */
+   Returns [xs, ys, zs, us, vs, ws] as flat arrays (Plotly cone format).
+   Where any component has no real value (an error, or a complex number)
+   the field is undefined, and all three components are 0.0: a zero
+   component would point the cone the wrong way, and a null one is not a
+   number Plotly can draw. */
 ax__sample_vector_field_3d(_ax_fxexpr, _ax_fyexpr, _ax_fzexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_zvar, _ax_zlo, _ax_zhi, _ax_ng) := block(
   [_ax_xstep, _ax_ystep, _ax_zstep, _ax_xpts, _ax_ypts, _ax_zpts, _ax_total, _ax_idx,
    _ax_xs_flat, _ax_ys_flat, _ax_zs_flat, _ax_us_flat, _ax_vs_flat, _ax_ws_flat,
@@ -522,9 +577,14 @@ ax__sample_vector_field_3d(_ax_fxexpr, _ax_fyexpr, _ax_fzexpr, _ax_xvar, _ax_xlo
         _ax_xs_flat[_ax_idx]: _ax_xpts[_ax_i],
         _ax_ys_flat[_ax_idx]: _ax_ypts[_ax_j],
         _ax_zs_flat[_ax_idx]: _ax_zpts[_ax_k],
-        _ax_us_flat[_ax_idx]: ax__value_at(_ax_subs, _ax_fxexpr, 0.0, _ax_conv),
-        _ax_vs_flat[_ax_idx]: ax__value_at(_ax_subs, _ax_fyexpr, 0.0, _ax_conv),
-        _ax_ws_flat[_ax_idx]: ax__value_at(_ax_subs, _ax_fzexpr, 0.0, _ax_conv)
+        block([_ax_u: ax__value_at(_ax_subs, _ax_fxexpr, false, _ax_conv),
+               _ax_v: ax__value_at(_ax_subs, _ax_fyexpr, false, _ax_conv),
+               _ax_w: ax__value_at(_ax_subs, _ax_fzexpr, false, _ax_conv)],
+          if not (numberp(_ax_u) and numberp(_ax_v) and numberp(_ax_w)) then
+            [_ax_u, _ax_v, _ax_w]: [0.0, 0.0, 0.0],
+          _ax_us_flat[_ax_idx]: _ax_u,
+          _ax_vs_flat[_ax_idx]: _ax_v,
+          _ax_ws_flat[_ax_idx]: _ax_w)
       ),
   [_ax_xs_flat, _ax_ys_flat, _ax_zs_flat, _ax_us_flat, _ax_vs_flat, _ax_ws_flat])$
 
@@ -543,15 +603,15 @@ ax__rk4_trajectory(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_yvar, _ax_x0, _ax_y0, _
   _ax_nsteps: ceiling(abs(_ax_tf - _ax_t0) / abs(_ax_h)),
   for _ax_rk_i thru _ax_nsteps do (
     _ax_ev: errcatch(block(
-      [_ax_k1x, _ax_k1y, _ax_k2x, _ax_k2y, _ax_k3x, _ax_k3y, _ax_k4x, _ax_k4y, _ax_xn, _ax_yn],
-      _ax_k1x: ax__num(subst([_ax_xvar=_ax_xc, _ax_yvar=_ax_yc], _ax_fxexpr)),
-      _ax_k1y: ax__num(subst([_ax_xvar=_ax_xc, _ax_yvar=_ax_yc], _ax_fyexpr)),
-      _ax_k2x: ax__num(subst([_ax_xvar=_ax_xc+_ax_h2*_ax_k1x, _ax_yvar=_ax_yc+_ax_h2*_ax_k1y], _ax_fxexpr)),
-      _ax_k2y: ax__num(subst([_ax_xvar=_ax_xc+_ax_h2*_ax_k1x, _ax_yvar=_ax_yc+_ax_h2*_ax_k1y], _ax_fyexpr)),
-      _ax_k3x: ax__num(subst([_ax_xvar=_ax_xc+_ax_h2*_ax_k2x, _ax_yvar=_ax_yc+_ax_h2*_ax_k2y], _ax_fxexpr)),
-      _ax_k3y: ax__num(subst([_ax_xvar=_ax_xc+_ax_h2*_ax_k2x, _ax_yvar=_ax_yc+_ax_h2*_ax_k2y], _ax_fyexpr)),
-      _ax_k4x: ax__num(subst([_ax_xvar=_ax_xc+_ax_h*_ax_k3x, _ax_yvar=_ax_yc+_ax_h*_ax_k3y], _ax_fxexpr)),
-      _ax_k4y: ax__num(subst([_ax_xvar=_ax_xc+_ax_h*_ax_k3x, _ax_yvar=_ax_yc+_ax_h*_ax_k3y], _ax_fyexpr)),
+      [errormsg: false, _ax_k1x, _ax_k1y, _ax_k2x, _ax_k2y, _ax_k3x, _ax_k3y, _ax_k4x, _ax_k4y, _ax_xn, _ax_yn],
+      _ax_k1x: ax__num(ax__subst_if([_ax_xvar=_ax_xc, _ax_yvar=_ax_yc], _ax_fxexpr)),
+      _ax_k1y: ax__num(ax__subst_if([_ax_xvar=_ax_xc, _ax_yvar=_ax_yc], _ax_fyexpr)),
+      _ax_k2x: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h2*_ax_k1x, _ax_yvar=_ax_yc+_ax_h2*_ax_k1y], _ax_fxexpr)),
+      _ax_k2y: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h2*_ax_k1x, _ax_yvar=_ax_yc+_ax_h2*_ax_k1y], _ax_fyexpr)),
+      _ax_k3x: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h2*_ax_k2x, _ax_yvar=_ax_yc+_ax_h2*_ax_k2y], _ax_fxexpr)),
+      _ax_k3y: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h2*_ax_k2x, _ax_yvar=_ax_yc+_ax_h2*_ax_k2y], _ax_fyexpr)),
+      _ax_k4x: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h*_ax_k3x, _ax_yvar=_ax_yc+_ax_h*_ax_k3y], _ax_fxexpr)),
+      _ax_k4y: ax__num(ax__subst_if([_ax_xvar=_ax_xc+_ax_h*_ax_k3x, _ax_yvar=_ax_yc+_ax_h*_ax_k3y], _ax_fyexpr)),
       _ax_xn: _ax_xc + _ax_h*(_ax_k1x + 2*_ax_k2x + 2*_ax_k3x + _ax_k4x)/6,
       _ax_yn: _ax_yc + _ax_h*(_ax_k1y + 2*_ax_k2y + 2*_ax_k3y + _ax_k4y)/6,
       [_ax_xn, _ax_yn]
@@ -651,7 +711,7 @@ ax__trace_explicit_2d(_ax_obj, _ax_style) := block(
   _ax_expr: _ax_a[1], _ax_var: _ax_a[2], _ax_lo: _ax_a[3], _ax_hi: _ax_a[4],
   _ax_n: ax__style_get(_ax_style, 'nticks),
   if _ax_n = false then _ax_n: 500,
-  _ax_data: ax__sample_1d(_ax_expr, _ax_var, _ax_lo, _ax_hi, _ax_n),
+  _ax_data: ax__sample_explicit_2d(_ax_expr, _ax_var, _ax_lo, _ax_hi, _ax_n, _ax_style),
   _ax_xs: _ax_data[1], _ax_ys: _ax_data[2],
   /* filled_func (draw-compatible): true fills to y = 0; an expression g
      fills between f and g via an invisible g trace + fill "tonexty" */
@@ -661,7 +721,7 @@ ax__trace_explicit_2d(_ax_obj, _ax_style) := block(
     _ax_style: ax__style_set(_ax_style, 'fill, "tozeroy")
   else if _ax_ff # false then (
     _ax_gtrace: sconcat("{\"x\":", ax__float_list_to_json(_ax_xs),
-      ",\"y\":", ax__float_list_to_json(ax__sample_1d(_ax_ff, _ax_var, _ax_lo, _ax_hi, _ax_n)[2]),
+      ",\"y\":", ax__float_list_to_json(ax__values_along(_ax_ff, _ax_var, _ax_xs)),
       ",\"type\":\"scatter\",\"mode\":\"lines\",\"line\":{\"width\":0}",
       ",\"showlegend\":false,\"hoverinfo\":\"skip\"}"),
     _ax_style: ax__style_set(_ax_style, 'fill, "tonexty")
@@ -1661,8 +1721,11 @@ ax__trace_heatmap_2d(_ax_obj, _ax_style) := block(
     error("ax_heatmap: expected 1, 3, or 7 arguments"),
   if _ax_cs # false then
     _ax_parts: endcons(sconcat("\"colorscale\":", ax__json_string(_ax_cs)), _ax_parts),
-  if _ax_ss # false and _ax_ss = false then
+  if _ax_ss = true then
+    _ax_parts: endcons("\"showscale\":true", _ax_parts)
+  else if _ax_ss = false then
     _ax_parts: endcons("\"showscale\":false", _ax_parts),
+  /* ss = 'auto → omit, use Plotly default */
   _ax_parts: append(_ax_parts, ax__build_trace_style(_ax_style, "heatmap")),
   sconcat("{", simplode(_ax_parts, ","), "}"))$
 
@@ -1861,14 +1924,20 @@ ax__trace_vector_field_2d(_ax_obj, _ax_style) := block(
   _ax_data: ax__sample_vector_field_2d(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_ng),
   _ax_xs: _ax_data[1], _ax_ys: _ax_data[2], _ax_fxmat: _ax_data[3], _ax_fymat: _ax_data[4],
 
-  /* Find maximum magnitude for auto-scaling */
+  /* Find maximum magnitude for auto-scaling.  Where a component has no
+     real value (an error, or a complex number whose square could still
+     be real) the field is undefined, and that point gets no arrow. */
   _ax_max_mag: 0.0,
   for _ax_i: 1 thru _ax_ng do
-    for _ax_j: 1 thru _ax_ng do block([_ax_m: sqrt(_ax_fxmat[_ax_i][_ax_j]^2 + _ax_fymat[_ax_i][_ax_j]^2)],
-      if numberp(_ax_m) and _ax_m > _ax_max_mag then _ax_max_mag: _ax_m),
+    for _ax_j: 1 thru _ax_ng do
+      if numberp(_ax_fxmat[_ax_i][_ax_j]) and numberp(_ax_fymat[_ax_i][_ax_j]) then
+        block([_ax_m: sqrt(_ax_fxmat[_ax_i][_ax_j]^2 + _ax_fymat[_ax_i][_ax_j]^2)],
+          if _ax_m > _ax_max_mag then _ax_max_mag: _ax_m),
 
-  /* Scale: make longest arrow about 80% of grid cell size */
-  _ax_cell_size: min((float(_ax_xhi) - float(_ax_xlo)) / (_ax_ng - 1), (float(_ax_yhi) - float(_ax_ylo)) / (_ax_ng - 1)),
+  /* Scale: make longest arrow about 80% of grid cell size.  The cell size
+     is a length, positive whichever way round the ranges are given, or a
+     reversed range would turn every arrow around. */
+  _ax_cell_size: min(abs(float(_ax_xhi) - float(_ax_xlo)) / (_ax_ng - 1), abs(float(_ax_yhi) - float(_ax_ylo)) / (_ax_ng - 1)),
   _ax_scale_factor: if _ax_max_mag > 0 then 0.8 * _ax_cell_size / _ax_max_mag * float(_ax_sc)
                 else _ax_cell_size * 0.8 * float(_ax_sc),
 
@@ -1878,9 +1947,10 @@ ax__trace_vector_field_2d(_ax_obj, _ax_style) := block(
 
   for _ax_i: 1 thru _ax_ng do
     for _ax_j: 1 thru _ax_ng do block(
-      [_ax_fx_val: _ax_fxmat[_ax_i][_ax_j], _ax_fy_val: _ax_fymat[_ax_i][_ax_j], _ax_mag, _ax_dx, _ax_dy, _ax_angle_deg],
-      _ax_mag: sqrt(_ax_fx_val^2 + _ax_fy_val^2),
-      if numberp(_ax_mag) and _ax_mag > 1e-15 then (
+      [_ax_fx_val: _ax_fxmat[_ax_i][_ax_j], _ax_fy_val: _ax_fymat[_ax_i][_ax_j], _ax_mag: 0.0, _ax_dx, _ax_dy, _ax_angle_deg],
+      if numberp(_ax_fx_val) and numberp(_ax_fy_val) then
+        _ax_mag: sqrt(_ax_fx_val^2 + _ax_fy_val^2),
+      if _ax_mag > 1e-15 then (
         if _ax_norm = true then (
           _ax_dx: _ax_fx_val / _ax_mag * _ax_cell_size * 0.4 * float(_ax_sc),
           _ax_dy: _ax_fy_val / _ax_mag * _ax_cell_size * 0.4 * float(_ax_sc)
@@ -1981,9 +2051,10 @@ ax__trace_streamline_2d(_ax_obj, _ax_style) := block(
     /* Integrate forward */
     _ax_path_fwd: ax__rk4_trajectory(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_yvar, _ax_x0, _ax_y0,
                                   _ax_tr[1], _ax_tr[2], abs(_ax_h), _ax_xlo, _ax_xhi, _ax_ylo, _ax_yhi),
-    /* Integrate backward */
+    /* Integrate backward over the same span, tf - t0 (the field doesn't
+       depend on t, so only the span matters) */
     _ax_path_bwd: ax__rk4_trajectory(_ax_fxexpr, _ax_fyexpr, _ax_xvar, _ax_yvar, _ax_x0, _ax_y0,
-                                  _ax_tr[1], -_ax_tr[2], -abs(_ax_h), _ax_xlo, _ax_xhi, _ax_ylo, _ax_yhi),
+                                  _ax_tr[2], _ax_tr[1], -abs(_ax_h), _ax_xlo, _ax_xhi, _ax_ylo, _ax_yhi),
     /* Combine: reverse of backward + forward (skip duplicate start point) */
     _ax_full_path: append(reverse(_ax_path_bwd), rest(_ax_path_fwd)),
 
@@ -2488,8 +2559,11 @@ ax__deliver_plotly(json) := block([path, stream],
     stream: openw(path),
     printf(stream, "~a", json),
     close(stream),
-    /* Print the path so the Aximar parser can find and read the file */
-    print(path)))$
+    /* Print the path so the Aximar parser can find and read the file.
+       printf, not print, so that a long path isn't wrapped at linel; ~&
+       starts a fresh line, as print does, so that text printed just
+       before without a newline isn't joined to the path */
+    printf(true, "~&~a~%", path)))$
 
 ax__emit_plotly(traces, layout) :=
   ax__emit_plotly_with_meta(traces, layout, false)$
@@ -2654,6 +2728,21 @@ ax__animate_scatter_only_p(animate_specs, lay) :=
         animate_specs)
   and every(lambda([l], third(l) = false), lay)$
 
+/* The traces of animated object INNER at parameter value P, from BUILD
+   (ax__build_trace_2d or ax__build_trace_3d).  Putting P into INNER
+   simplifies its whole expression, and one with no value at P (log(k) or
+   1/k at k = 0) signals an error, which lost the whole animation.  Then
+   the traces are built with the parameter left in and each sample puts P
+   in with its own values, so the frame comes out as gaps.  An object that
+   needs P outside its samples (a range, a label's position) still signals
+   the error. */
+ax__build_at_param(_ax_build, _ax_inner, _ax_param, _ax_p, _ax_style) := block(
+  [_ax_r: block([errormsg: false],
+                errcatch(apply(_ax_build, [subst(_ax_p, _ax_param, _ax_inner), _ax_style])))],
+  if _ax_r # [] then first(_ax_r)
+  else block([ax__sample_subs: cons(_ax_param = _ax_p, ax__sample_subs)],
+    apply(_ax_build, [_ax_inner, _ax_style])))$
+
 /* Unpack animate(inner, [param, lo, hi[, n]]) into [inner, param, lo, hi, n]. */
 ax__animate_spec(obj) := block(
   [a, inner, spec, n],
@@ -2724,37 +2813,44 @@ ax__can_fast_sample_2d(_ax_spec) := block(
      filled_func change the trace shape, so they take the per-frame path */
   if ax__curve_heads([0, 1], [0, 1], _ax_spec[2])[3] # "lines" then return(false),
   if ax__style_get(_ax_spec[2], 'filled_func) # false then return(false),
+  /* compile_grid's x samples are even in x, not in log(x) */
+  if ax__style_get(_ax_spec[2], 'ax__logx) = true then return(false),
   not (?fboundp(compile_grid) = false))$
 
 /* Bulk-sample all frames of an explicit(...) spec via compile_grid.
    Returns [rows, xs_json] where rows[i+1] is the list of y-values
    for frame i and xs_json is the pre-built x-axis JSON string
    (same for every frame; building it once saves N JSON builds
-   per animation). */
+   per animation).  Returns false when any sample has no real value
+   (a pole, a complex number): the caller then samples each frame as a
+   static plot would, with gaps there. */
 ax__bulk_sample_explicit_2d(spec, param, param_values) := block(
-  [inner: spec[1], style: spec[2], expr, var, lo, hi, n, n_frames,
+  [inner: spec[1], style: spec[2], expr, var, lo, hi, n, n_frames, h,
    grid_data, mat, rows, xs, xs_json],
   expr: args(inner)[1], var: args(inner)[2],
   lo:   float(args(inner)[3]), hi: float(args(inner)[4]),
   n: ax__style_get(style, 'nticks), if n = false then n: 500,
   n_frames: length(param_values),
-  grid_data: compile_grid(expr,
-                          [[param, param_values[1],
-                            param_values[n_frames], n_frames],
-                           [var, lo, hi, n]]),
+  grid_data: ax__compile_grid_real(expr,
+                                    [[param, param_values[1],
+                                      param_values[n_frames], n_frames],
+                                     [var, lo, hi, n]]),
+  if grid_data = false then return(false),
   mat:  np_to_matrix(grid_data),
   rows: args(mat),
-  xs:   makelist(lo + i * (hi - lo) / (n - 1), i, 0, n - 1),
+  /* the x samples compile_grid and ax__sample_1d take: lo + i*h */
+  h:    (hi - lo) / (n - 1),
+  xs:   makelist(lo + i * h, i, 0, n - 1),
   xs_json: ax__float_list_to_json_fast(xs),
   [rows, xs_json])$
 
-/* Fast list-to-JSON for arrays known to contain only Maxima
-   floats (i.e. compile_grid's output).  Skips the per-element
-   numberp/NaN-check overhead that ax__float_to_json does for
-   defensive reasons in the general path.  ~3x faster on 500-pt
-   lists in microbench; visible end-to-end on long animations. */
+/* Fast list-to-JSON for arrays known to contain only Lisp
+   doubles (i.e. compile_grid's output).  Skips the per-element
+   numberp check that ax__float_to_json does for defensive reasons
+   in the general path; ax__json_float (Lisp) writes a NaN, which
+   compile_grid gives a sample with no real value, as null. */
 ax__float_list_to_json_fast(lst) :=
-  sconcat("[", simplode(map(string, lst), ","), "]")$
+  sconcat("[", simplode(map(ax__json_float, lst), ","), "]")$
 
 /* Build the trace JSON for an explicit(...) wrapper from a
    pre-built x-axis JSON string (constant across all frames) and a
@@ -2827,7 +2923,7 @@ ax__build_frames_2d(_ax_animate_specs, _ax_param, _ax_param_values, [_ax_lay_opt
         _ax_all_indices: endcons(_ax_start_idx, _ax_all_indices)
       ) else (
         /* Slow path: subst + per-frame trace build. */
-        _ax_raw: ax__build_trace_2d(subst(_ax_p, _ax_param, _ax_inner), _ax_style),
+        _ax_raw: ax__build_at_param('ax__build_trace_2d, _ax_inner, _ax_param, _ax_p, _ax_style),
         _ax_traces_list: if listp(_ax_raw) then _ax_raw else [_ax_raw],
         if length(_ax_traces_list) # _ax_count then
           error("animate: frame", _ax_i, "produced", length(_ax_traces_list),
@@ -2861,7 +2957,7 @@ ax__build_frames_3d(_ax_animate_specs, _ax_param, _ax_param_values) := block(
       _ax_style: _ax_spec[2],
       _ax_start_idx: _ax_spec[3],
       _ax_count: _ax_spec[4],
-      _ax_raw: ax__build_trace_3d(subst(_ax_p, _ax_param, _ax_inner), _ax_style),
+      _ax_raw: ax__build_at_param('ax__build_trace_3d, _ax_inner, _ax_param, _ax_p, _ax_style),
       _ax_traces_list: if listp(_ax_raw) then _ax_raw else [_ax_raw],
       if length(_ax_traces_list) # _ax_count then
         error("animate: frame", _ax_i, "produced", length(_ax_traces_list),
@@ -2966,7 +3062,7 @@ ax_draw2d([ax__args]) := ax__draw2d_impl(ax__args, false)$
    view_id is allocated; otherwise the supplied id is used and no
    new registry entry is made (re-renders keep the original entry). */
 ax__draw2d_impl(ax__args_in, _ax_reuse_view_id) := block(
-  [ax__args, _ax_signal_names, _ax_has_signals, _ax_view_id, _ax_reactive_json,
+  [fpprintprec: 0, ax__args, _ax_signal_names, _ax_has_signals, _ax_view_id, _ax_reactive_json,
    _ax_traces, _ax_lay: [], _ax_annotations, _ax_shapes, _ax_layout_opts, _ax_style,
    _ax_animate_specs, _ax_anim_param, _ax_anim_lo, _ax_anim_hi, _ax_anim_n, _ax_has_anim,
    _ax_param_values, _ax_frames_jsons, _ax_layout_json, _ax_slider_json, _ax_updatemenus_json, _ax_redraw],
@@ -2990,6 +3086,9 @@ ax__draw2d_impl(ax__args_in, _ax_reuse_view_id) := block(
   _ax_traces: [],
   _ax_layout_opts: [],
   _ax_style: ax__default_style(),
+  /* logx=true: explicit() samples evenly in log(x) (ax__sample_explicit_2d) */
+  if ax__layout_opt_value(sublist(ax__args, ax__is_layout_option), 'logx, false) = true then
+    _ax_style: ax__style_set(_ax_style, 'ax__logx, true),
   _ax_animate_specs: [],
   _ax_has_anim: false,
   _ax_anim_param: false, _ax_anim_lo: false, _ax_anim_hi: false, _ax_anim_n: false,
@@ -3023,7 +3122,7 @@ ax__draw2d_impl(ax__args_in, _ax_reuse_view_id) := block(
         _ax_inner:   _ax_split[1],
         _ax_ostyle:  ax__animate_style(_ax_split[2], _ax_inner),
         _ax_p_lo:    float(_ax_anim_lo),
-        _ax_raw0:    ax__build_trace_2d(subst(_ax_p_lo, _ax_anim_param, _ax_inner), _ax_ostyle),
+        _ax_raw0:    ax__build_at_param('ax__build_trace_2d, _ax_inner, _ax_anim_param, _ax_p_lo, _ax_ostyle),
         if ax__layout_result_p(_ax_raw0) then
           /* labels, arrows and shapes live in the layout: each frame
              carries the whole annotations / shapes arrays (see lay) */
@@ -3087,7 +3186,7 @@ ax_draw3d([ax__args]) := ax__draw3d_impl(ax__args, false)$
    reactive re-render path.  Mirrors ax__draw2d_impl: a false reuse id
    allocates a fresh registry entry; an explicit id keeps the original. */
 ax__draw3d_impl(ax__args_in, _ax_reuse_view_id) := block(
-  [ax__args, _ax_signal_names, _ax_has_signals, _ax_view_id, _ax_reactive_json,
+  [fpprintprec: 0, ax__args, _ax_signal_names, _ax_has_signals, _ax_view_id, _ax_reactive_json,
    _ax_traces, _ax_layout_opts, _ax_style,
    _ax_animate_specs, _ax_anim_param, _ax_anim_lo, _ax_anim_hi, _ax_anim_n, _ax_has_anim,
    _ax_param_values, _ax_frames_jsons, _ax_layout_json, _ax_slider_json, _ax_updatemenus_json],
@@ -3141,7 +3240,7 @@ ax__draw3d_impl(ax__args_in, _ax_reuse_view_id) := block(
         _ax_inner:   _ax_split[1],
         _ax_ostyle:  ax__animate_style(_ax_split[2], _ax_inner),
         _ax_p_lo:    float(_ax_anim_lo),
-        _ax_raw0:    ax__build_trace_3d(subst(_ax_p_lo, _ax_anim_param, _ax_inner), _ax_ostyle),
+        _ax_raw0:    ax__build_at_param('ax__build_trace_3d, _ax_inner, _ax_anim_param, _ax_p_lo, _ax_ostyle),
         _ax_traces0: if listp(_ax_raw0) then _ax_raw0 else [_ax_raw0],
         _ax_start_idx: length(_ax_traces),
         _ax_count:     length(_ax_traces0),
@@ -3213,9 +3312,12 @@ ax__is_data(x) :=
      ax_plot2d(sin(x), [x, -%pi, %pi])
      ax_plot2d([sin(x), cos(x)], [x, -3, 3])
      ax_plot2d(ys, xs)
-     ax_plot2d(sin(x), [x, -3, 3], ys, xs, title="Mixed") */
+     ax_plot2d(sin(x), [x, -3, 3], ys, xs, title="Mixed")
+   Style options apply to the pairs after them, as in ax_draw2d, except
+   that options after the last pair apply to every pair, as in plot2d:
+   ax_plot2d(x^2, [x, -3, 3], color="red") draws a red curve. */
 ax_plot2d([ax__args]) := block(
-  [_ax_draw_args, _ax_i, _ax_y_arg, _ax_x_arg],
+  [_ax_draw_args, _ax_i, _ax_y_arg, _ax_x_arg, _ax_n_head: 0, _ax_tail],
   if length(ax__args) < 1 then
     error("ax_plot2d requires at least one argument"),
   _ax_draw_args: [],
@@ -3250,9 +3352,15 @@ ax_plot2d([ax__args]) := block(
         else
           _ax_draw_args: endcons(funmake('lines, [_ax_x_arg, _ax_y_arg]), _ax_draw_args)
       ) else
-        error("ax_plot2d: expected a range [var,lo,hi] or data after", _ax_y_arg)
+        error("ax_plot2d: expected a range [var,lo,hi] or data after", _ax_y_arg),
+      _ax_n_head: length(_ax_draw_args)
     )
   ),
+  /* move the trailing style options in front of every pair */
+  _ax_tail: rest(_ax_draw_args, _ax_n_head),
+  _ax_draw_args: append(sublist(_ax_tail, ax__is_trace_option),
+                        firstn(_ax_draw_args, _ax_n_head),
+                        sublist(_ax_tail, lambda([_ax_o], not ax__is_trace_option(_ax_o)))),
   apply(ax_draw2d, _ax_draw_args)
 )$
 
@@ -3317,7 +3425,7 @@ ax__build_layout_polar(_ax_opts) := block(
    ax_polar(expr, [θ, lo, hi], opts...)
    ax_polar([e1, e2, ...], [θ, lo, hi], opts...) */
 ax_polar([ax__args]) := block(
-  [_ax_exprs, _ax_range, _ax_var, _ax_lo, _ax_hi, _ax_opts, _ax_traces, _ax_layout_opts, _ax_style,
+  [fpprintprec: 0, _ax_exprs, _ax_range, _ax_var, _ax_lo, _ax_hi, _ax_opts, _ax_traces, _ax_layout_opts, _ax_style,
    _ax_n, _ax_data, _ax_xs, _ax_ys, _ax_rs, _ax_thetas, _ax_parts, _ax_expr],
   if length(ax__args) < 2 then
     error("ax_polar requires at least an expression and a range"),
