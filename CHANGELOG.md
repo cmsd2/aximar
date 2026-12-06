@@ -9,6 +9,18 @@ see the `v*` releases on GitHub.
 
 ### aximar-core
 
+- **Bundled ax-plots re-synced to 0.3.2.** Numbers keep every digit
+  whatever `fpprintprec` is; an `if` branch a sample doesn't take can't
+  make a gap; vector fields leave out points where the field has no value
+  and point the right way on reversed ranges; streamlines run backward as
+  long as forward; `showscale` works on heatmaps; options after the curves
+  in `ax_plot2d` apply to them; `explicit` samples evenly in log(x) on a log
+  x axis; and animations keep going past a frame where the curve has no
+  value. With numerics 0.2.2, animations whose curve has gaps match the
+  static plot. Plots no longer print an error message for each sample with
+  no value, and the figure path is printed on a line of its own, unwrapped.
+  See the
+  [ax-plots changelog](https://github.com/cmsd2/ax-plots/blob/master/CHANGELOG.md).
 - **Bundled ax-plots re-synced to 0.3.0**, plus the fixes on its master
   since then. Adds `ax_graph`, which draws points joined by edges and hides
   the axes of a plot holding only graphs; animations play without jumps.
