@@ -4,11 +4,13 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { SystemChrome } from "../lib/system-chrome";
 import type { TitleBarItem } from "../lib/window-frame";
 
-// Segoe Fluent Icons' caption glyphs, which Windows 11 draws its own with
-const MINIMIZE = "";
-const MAXIMIZE = "";
-const RESTORE = "";
-const CLOSE = "";
+// Segoe Fluent Icons' caption glyphs, which Windows 11 draws its own with.
+// They are private-use characters, which editors show as nothing and some
+// tools drop, so they are written as escapes.
+const MINIMIZE = "\uE921";
+const MAXIMIZE = "\uE922";
+const RESTORE = "\uE923";
+const CLOSE = "\uE8BB";
 
 /** Whether the window fills the screen, kept up to date */
 export function useMaximized(): boolean {
