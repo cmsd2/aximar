@@ -15,9 +15,13 @@ when a phase lands.
 Aximar runs one of two pipelines per session:
 
 - **Legacy** — stdout scraping. `tex(%)` for LaTeX, a
-  `__AXIMAR_LABEL__` print for the output label, a per-eval unique
-  sentinel print as the read terminator, regexes over the resulting
-  text. Lives in `crates/aximar-core/src/maxima/legacy/`.
+  `__AXIMAR_LABEL__` print for the output label, regexes over the
+  resulting text. Lives in `crates/aximar-core/src/maxima/legacy/`.
+  The input ends with a `:lisp` line that writes a per-eval unique
+  sentinel to stdout and to stderr and flushes both
+  (`process::end_marker_stdin`). The reader stops once it has the
+  sentinel from each stream, so it waits on no timer, and a cell's
+  stderr can't reach the next cell's result.
 - **Wired** — fd-3 envelopes. Termination from `eval_end` counts,
   content from `eval_result` / `output` / `display` / `error` / `vars`.
   Lives in `crates/aximar-core/src/maxima/envelope/`.

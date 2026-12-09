@@ -38,6 +38,8 @@ A minimal Docker image is provided in `docker/Dockerfile`:
 docker build -t aximar/maxima docker/
 ```
 
+It installs `maxima-share` as well as `maxima`: Aximar needs its share packages, such as `stringproc` for `printf`. An image built before this was added lacks them, so rebuild it.
+
 ### WSL backend
 
 - Uses `wsl -d <distro> -- maxima --very-quiet`
@@ -72,7 +74,7 @@ After spawning, send these commands (terminated with `$` for silent execution):
 display2d:false$
 set_plot_option([run_viewer, false])$
 set_plot_option([gnuplot_term, svg])$
-print("__AXIMAR_READY__")$
+:lisp (progn (fresh-line) (write-line "__AXIMAR_READY__") ... (values))
 ```
 
 | Command | Purpose |
@@ -80,62 +82,83 @@ print("__AXIMAR_READY__")$
 | `display2d:false` | Output expressions in 1D text form instead of 2D ASCII art |
 | `set_plot_option([run_viewer, false])` | Don't open gnuplot viewer windows |
 | `set_plot_option([gnuplot_term, svg])` | Output plots as SVG |
-| `print("__AXIMAR_READY__")` | Sentinel to confirm init is complete |
+| `:lisp ...` | The end marker (see [The end marker](#the-end-marker)) with the sentinel `__AXIMAR_READY__` |
 
-Read stdout until `__AXIMAR_READY__` appears. The process is then ready for evaluations.
+Read stdout and stderr until each has `__AXIMAR_READY__`. The process is then ready for evaluations.
 
 ## Evaluation Protocol
 
+This section describes the legacy path, used without kernel-events (the default, and always on Docker and WSL). With kernel-events the input is the expression alone, and envelopes on fd 3 carry the result; see [kernel-events-phases.md](kernel-events-phases.md).
+
 ### Sending
 
-For each cell execution, write this sequence to Maxima's stdin:
+For each cell execution, write this sequence to Maxima's stdin (`protocol::build_eval_input`), with the last `;` of the expression changed to `$`:
 
 ```
-set_plot_option([gnuplot_out_file, "/tmp/aximar_plots/<cell_id>.svg"])$
 <user_expression>
-tex(%);
-print("__AXIMAR_EVAL_END__");
+block([ax__r: %], printf(true, "__AXIMAR_PLAIN__~a__AXIMAR_PLAIN_END__~%", string(ax__r)), tex(ax__r));
+print("__AXIMAR_LABEL__", linenum)$
+%th(3)$
+:lisp (progn (fresh-line) (write-line "__AXIMAR_EVAL_END_<n>__") (finish-output) (fresh-line *error-output*) (write-line "__AXIMAR_EVAL_END_<n>__" *error-output*) (finish-output *error-output*) (values))
 ```
 
 | Line | Purpose |
 |------|---------|
-| `set_plot_option(...)` | Direct any plot output to a unique file for this cell |
-| `<user_expression>` | The user's Maxima code, verbatim |
-| `tex(%)` | Convert the last result to LaTeX |
-| `print("__AXIMAR_EVAL_END__")` | Sentinel marking end of output |
+| `<user_expression>` | The user's Maxima code |
+| `block(...)` | The result's one-line form between markers, then its LaTeX |
+| `print("__AXIMAR_LABEL__", linenum)` | The line number, from which the parser works out the `%o` label |
+| `%th(3)` | Sets `%` back to the expression's result, which the two lines above changed |
+| `:lisp ...` | The end marker, with a sentinel unique to this evaluation |
+
+### The end marker
+
+The end marker is a `:lisp` line (`process::end_marker_stdin`). It writes the sentinel on a line of its own to stdout and to stderr, and flushes both. As Lisp, it prints no value and leaves `%` and the line numbers alone. It uses only standard streams, so it works the same on SBCL and GCL.
+
+Internal commands (the variables query, `kill`) and session start end with the same marker.
 
 ### Receiving
 
-Read stdout line-by-line. Collect all lines until one contains `__AXIMAR_EVAL_END__`.
+Read stdout and stderr together until each has given its sentinel line (`MaximaProcess::read_until_end_marker`). Everything Maxima wrote for this input comes before its sentinel on each stream, so the reader waits on no timer, and no line of this evaluation reaches the next. The sentinel lines themselves are left out.
+
+Two details keep the lines intact and in order:
+
+- The reader keeps the start of a line whose newline hasn't arrived yet, so switching between the two streams loses nothing.
+- When both streams have lines waiting, it takes stderr's first. SBCL writes stderr at once but holds stdout in a buffer, so an error message on stderr comes before the output Maxima wrote after it.
 
 ### Example Session
 
 **Input** (sent to stdin):
 ```
-integrate(x^2, x);
-tex(%);
-print("__AXIMAR_EVAL_END__");
+integrate(x^2, x)$
+block([ax__r: %], printf(true, "__AXIMAR_PLAIN__~a__AXIMAR_PLAIN_END__~%", string(ax__r)), tex(ax__r));
+print("__AXIMAR_LABEL__", linenum)$
+%th(3)$
+:lisp (progn ... "__AXIMAR_EVAL_END_0000000000000007__" ... (values))
 ```
 
-**Output** (read from stdout):
+**Output** (stdout):
 ```
-x^3/3                          ← 1D text result
-$${{x^3}\over{3}}$$            ← LaTeX from tex(%)
-false                          ← return value of tex()
-__AXIMAR_EVAL_END__            ← sentinel
-"__AXIMAR_EVAL_END__"          ← return value of print()
+__AXIMAR_PLAIN__x^3/3__AXIMAR_PLAIN_END__   ← the one-line form
+$${{x^3}\over{3}}$$                          ← LaTeX from tex()
+false                                        ← return value of the block
+__AXIMAR_LABEL__ 12                          ← line number
+__AXIMAR_EVAL_END_0000000000000007__         ← sentinel
+```
+
+**Output** (stderr):
+```
+__AXIMAR_EVAL_END_0000000000000007__         ← sentinel
 ```
 
 ## Output Parsing Rules
 
-Given the collected lines (before and including sentinel):
+Given the collected lines:
 
 1. **LaTeX extraction**: Lines matching regex `^\$\$.*\$\$$` → extract content between `$$` delimiters
 2. **Error detection**: Lines containing ` -- an error.` or starting with `incorrect syntax:`
 3. **Filter out**:
    - The line `false` immediately after a LaTeX line (return value of `tex()`)
-   - Lines containing `__AXIMAR_EVAL_END__` (sentinel)
-   - Lines containing `"__AXIMAR_EVAL_END__"` (print return value)
+   - Lines holding an `__AXIMAR_` marker, after reading the one-line form and the label from them
 4. **Plot detection**: After parsing, scan `text_output` for SVG file path patterns matching `["/path/to/file.svg"]`. Extract the first `.svg` path, read the file, populate `plot_svg`, and strip the path line from `text_output`. Also suppress any LaTeX that just wraps the file path.
 5. **Remaining lines**: plain text result
 
@@ -176,9 +199,9 @@ incorrect syntax: Premature termination of input at ;.
 ## Timeout Handling
 
 - Default timeout: 30 seconds per evaluation
-- If sentinel not received within timeout:
+- If the sentinels don't arrive within the timeout:
   1. Send an interrupt signal to the Maxima process (SIGINT on Unix, CTRL_BREAK_EVENT on Windows)
-  2. Drain output until the sentinel arrives (5 second timeout for the drain itself)
+  2. Read output until both sentinels arrive (5 second timeout for this read)
   3. Return an error result: "Evaluation timed out after 30 seconds"
   4. The session remains synchronized and ready for the next evaluation
 - If the drain also times out, the process is truly stuck and the user should restart the session
@@ -202,7 +225,7 @@ Maxima is single-threaded. Evaluations are serialized via a Mutex on the process
 When a computation exceeds the timeout, Aximar interrupts and resynchronizes:
 
 1. Send SIGINT to the Maxima process (Unix) or CTRL_BREAK_EVENT (Windows, requires `CREATE_NEW_PROCESS_GROUP` at spawn)
-2. Drain stdout/stderr until the sentinel line arrives (5 second drain timeout)
+2. Read stdout and stderr until both sentinel lines arrive (5 second timeout)
 3. Return a timeout error to the caller
 
 This keeps the protocol synchronized so subsequent evaluations work correctly, avoiding the need to restart the session after every timeout.
