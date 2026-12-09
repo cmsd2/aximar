@@ -7,6 +7,8 @@ see the `v*` releases on GitHub.
 
 ## [Unreleased]
 
+## [0.8.0] — 2026-12-09
+
 ### aximar-core
 
 - **Evaluations return about 250 ms sooner.** Without kernel-events
@@ -30,7 +32,6 @@ see the `v*` releases on GitHub.
   no `stringproc`, so every result's one-line form and kill-all failed on
   the Docker backend. Rebuild the image with
   `docker build -t aximar/maxima docker/`.
-
 - **Bundled ax-plots re-synced to 0.3.2.** Numbers keep every digit
   whatever `fpprintprec` is; an `if` branch a sample doesn't take can't
   make a gap; vector fields leave out points where the field has no value
@@ -565,6 +566,7 @@ Initial standalone release of the Maxima language tools.
 - Dangerous function safety gates
 - Structured JSON startup output for VS Code integration
 
+[0.8.0]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.8.0
 [0.7.0]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.7.0
 [0.6.2]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.6.2
 [0.6.1]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.6.1

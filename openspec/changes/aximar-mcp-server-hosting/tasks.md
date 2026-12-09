@@ -1,10 +1,10 @@
 ## 1. No fixed wait per evaluation (one PR, lands first)
 
-- [ ] 1.1 Add a benchmark-style Maxima test `trivial_eval_latency` (`#[ignore]`, needs Maxima) that evaluates `1+1;` ten times in a ready session and records the median; verify it reports about 250 ms before the change
-- [ ] 1.2 Move the sentinel to the end of `build_eval_input` and `build_internal_input`, emitted by a `:lisp` form on stdout and stderr that returns no values; verify the existing protocol unit tests, updated for the new input, pass
-- [ ] 1.3 Read stdout and stderr each until the sentinel in `read_until_sentinel_line_based`, with no timed reads; remove `drain_stderr`'s timeout loop and the 200 ms extra-line read; verify `trivial_eval_latency` has a median under 50 ms
-- [ ] 1.4 Add Maxima tests `stderr_warning_stays_with_its_cell` (a cell that writes to `*error-output*` keeps the line, the next cell doesn't get it), `percent_after_an_eval_is_the_result` and `error_cell_reports_its_error`; verify they and the existing `--ignored` suites (label references, notes, run-all, translated errors, unicode input) pass on SBCL, and on GCL through the Docker backend
-- [ ] 1.5 Add a CHANGELOG Unreleased entry for faster evaluations; verify `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets` are clean
+- [x] 1.1 Add a benchmark-style Maxima test `trivial_eval_latency` (`#[ignore]`, needs Maxima) that evaluates `1+1;` ten times in a ready session and records the median; verify it reports about 250 ms before the change
+- [x] 1.2 Move the sentinel to the end of `build_eval_input` and `build_internal_input`, emitted by a `:lisp` form on stdout and stderr that returns no values; verify the existing protocol unit tests, updated for the new input, pass
+- [x] 1.3 Read stdout and stderr each until the sentinel in `read_until_sentinel_line_based`, with no timed reads; remove `drain_stderr`'s timeout loop and the 200 ms extra-line read; verify `trivial_eval_latency` has a median under 50 ms
+- [x] 1.4 Add Maxima tests `stderr_warning_stays_with_its_cell` (a cell that writes to `*error-output*` keeps the line, the next cell doesn't get it), `percent_after_an_eval_is_the_result` and `error_cell_reports_its_error`; verify they and the existing `--ignored` suites (label references, notes, run-all, translated errors, unicode input) pass on SBCL, and on GCL through the Docker backend
+- [x] 1.5 Add a CHANGELOG Unreleased entry for faster evaluations; verify `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets` are clean
 
 ## 2. Preloads and one setup evaluation (one PR)
 
