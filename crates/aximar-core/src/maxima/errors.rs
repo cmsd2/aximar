@@ -76,9 +76,11 @@ static NOT_POLYNOMIAL_RE: LazyLock<Regex> =
 static LISP_ERROR_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?m)Maxima encountered a Lisp error:?(.*)$").unwrap());
 
-/// SBCL's type error: "The value 1 is not of type LIST"
-static LISP_TYPE_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"The value (.+?) is not of type (\S+)").unwrap());
+/// A Lisp type error: "The value 1 is not of type LIST" on SBCL,
+/// "INTERNAL-SIMPLE-TYPE-ERROR: 1 is not of type LIST:" on GCL
+static LISP_TYPE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?:The value |TYPE-ERROR: )(.+?) is not of type ([^\s:]+)").unwrap()
+});
 
 /// The parser's message, after Maxima's "incorrect syntax: "
 static SYNTAX_RE: LazyLock<Regex> =
@@ -416,7 +418,9 @@ fn check_lisp_error(raw: &str) -> Option<ErrorInfo> {
         );
     }
 
-    if condition.contains("Control stack exhausted") {
+    // SBCL: "Control stack exhausted"; GCL: "Bind stack overflow." and the
+    // like for its other stacks
+    if condition.contains("Control stack exhausted") || condition.contains("stack overflow") {
         return Some(
             ErrorInfo::new(
                 "error.recursion",
@@ -1254,6 +1258,28 @@ mod tests {
         let info = enhance_error(raw, &catalog()).expect("an explanation");
         let ids = info.messages().map(|(_, m)| m.id.clone()).collect();
         (info.id, ids)
+    }
+
+    #[test]
+    fn lisp_errors_read_the_same_on_sbcl_and_gcl() {
+        let sbcl = "Maxima encountered a Lisp error: The value 1 is not of type LIST";
+        let gcl = "Maxima encountered a Lisp error: Condition in FUNCALL [or a callee]: \
+                   INTERNAL-SIMPLE-TYPE-ERROR: 1 is not of type LIST:";
+        for raw in [sbcl, gcl] {
+            let info = enhance_error(raw, &catalog()).expect("an explanation");
+            assert_eq!(info.id, "error.lisp_type", "{raw}");
+            assert!(
+                info.explanation.text.contains("`list` but got `1`"),
+                "{raw}"
+            );
+        }
+        let sbcl = "Maxima encountered a Lisp error: Control stack exhausted (no more space)";
+        let gcl = "Maxima encountered a Lisp error: Condition in MEVAL [or a callee]: \
+                   INTERNAL-SIMPLE-ERROR: Bind stack overflow.";
+        for raw in [sbcl, gcl] {
+            let (id, _) = ids(raw);
+            assert_eq!(id, "error.recursion", "{raw}");
+        }
     }
 
     #[test]
