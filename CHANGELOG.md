@@ -9,6 +9,28 @@ see the `v*` releases on GitHub.
 
 ### aximar-core
 
+- **Evaluations return about 250 ms sooner.** Without kernel-events
+  (the default, and always on Docker and WSL), each evaluation waited
+  200 ms for a line that never came, then 50 ms for late stderr. The
+  input now ends with a `:lisp` line that writes the end sentinel to
+  stdout and stderr, and Aximar reads both until their sentinels with no
+  timed wait. `1+1` now takes well under a millisecond in a ready session
+  instead of 255 ms, and a warning on stderr always stays with the cell
+  that wrote it.
+- **Error messages no longer lose a line now and then.** Reading stdout
+  and stderr together could drop the start of a stderr line, such as
+  ` -- an error.`, so a failed cell sometimes showed as a success. When
+  both streams had output waiting, an error's text could also land after
+  later output and pick up a stray `false`. The reader now keeps partial
+  lines and takes stderr first.
+- **GCL's Lisp type errors and stack overflows get their explanations.**
+  GCL words them differently from SBCL (`1 is not of type LIST`,
+  `Bind stack overflow.`), so the Docker backend showed them unexplained.
+- **The Docker image installs `maxima-share`.** Without it the image had
+  no `stringproc`, so every result's one-line form and kill-all failed on
+  the Docker backend. Rebuild the image with
+  `docker build -t aximar/maxima docker/`.
+
 - **Bundled ax-plots re-synced to 0.3.2.** Numbers keep every digit
   whatever `fpprintprec` is; an `if` branch a sample doesn't take can't
   make a gap; vector fields leave out points where the field has no value

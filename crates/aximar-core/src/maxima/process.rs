@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, Command};
 
 use crate::error::AppError;
@@ -33,6 +33,77 @@ const MAXIMA_LANGUAGE: (&str, &str) = ("LANGUAGE", "en");
 const READY_SENTINEL: &str = "__AXIMAR_READY__";
 const INIT_DONE_SENTINEL: &str = "__AXIMAR_INIT_DONE__";
 
+/// The `:lisp` line that ends an input on the legacy path: it writes
+/// `sentinel` on a line of its own to stdout and to stderr, and flushes
+/// both.  Each stream then says when it holds everything Maxima wrote
+/// before the line, so [`MaximaProcess::read_until_end_marker`] needs no
+/// timed reads.  It returns no values, so Maxima prints nothing more, and
+/// as Lisp it leaves `%` and the input line numbers alone.  It uses only
+/// standard streams, so it works on SBCL and GCL alike.
+pub fn end_marker_stdin(sentinel: &str) -> String {
+    format!(
+        ":lisp (progn (fresh-line) (write-line \"{s}\") (finish-output) \
+         (fresh-line *error-output*) (write-line \"{s}\" *error-output*) \
+         (finish-output *error-output*) (values))\n",
+        s = sentinel
+    )
+}
+
+/// The next line from `reader`, without its `\n`, or `None` at end of
+/// file.  Unlike `read_line` it is cancel-safe: the bytes of a line whose
+/// `\n` hasn't arrived yet wait in `partial`, which the caller keeps, so a
+/// `select!` that drops this future for the other stream loses nothing.
+async fn next_line<R: AsyncBufRead + Unpin>(
+    reader: &mut R,
+    partial: &mut Vec<u8>,
+) -> std::io::Result<Option<String>> {
+    loop {
+        // The only await: fill_buf takes nothing out of the reader
+        let buf = reader.fill_buf().await?;
+        if buf.is_empty() {
+            if partial.is_empty() {
+                return Ok(None);
+            }
+            let line = String::from_utf8_lossy(partial).into_owned();
+            partial.clear();
+            return Ok(Some(line));
+        }
+        if let Some(i) = buf.iter().position(|&b| b == b'\n') {
+            partial.extend_from_slice(&buf[..i]);
+            reader.consume(i + 1);
+            let line = String::from_utf8_lossy(partial).into_owned();
+            partial.clear();
+            return Ok(Some(line));
+        }
+        let n = buf.len();
+        partial.extend_from_slice(buf);
+        reader.consume(n);
+    }
+}
+
+/// Keep the text before an end-marker sentinel on its line, if any.  The
+/// marker starts its own line with `fresh-line`, but a Lisp stream that
+/// lost track of its column could still put the sentinel after a line's
+/// last text.
+fn push_before_sentinel(lines: &mut Vec<String>, before: &str) {
+    let before = before.trim_end();
+    if !before.is_empty() {
+        lines.push(before.to_string());
+    }
+}
+
+/// Which streams carry a sentinel the reader waits for.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SentinelOn {
+    /// A Maxima `print`: stdout only.  Stderr written just before it may
+    /// arrive after it, so the reader drains stderr briefly once it has
+    /// the sentinel.
+    Stdout,
+    /// An [`end_marker_stdin`] line: both streams, so the reader stops
+    /// when it has the sentinel from each.
+    Both,
+}
+
 pub struct MaximaProcess {
     child: Child,
     stdin: tokio::process::ChildStdin,
@@ -47,6 +118,10 @@ pub struct MaximaProcess {
     /// wired path in normal operation.
     stdout_reader: Option<BufReader<tokio::process::ChildStdout>>,
     stderr_reader: Option<BufReader<tokio::process::ChildStderr>>,
+    /// The start of a stdout or stderr line whose `\n` hasn't arrived,
+    /// kept across reads (see [`next_line`])
+    stdout_partial: Vec<u8>,
+    stderr_partial: Vec<u8>,
     backend: Backend,
     container_name: Option<String>,
     output_sink: Arc<dyn OutputSink>,
@@ -456,6 +531,8 @@ impl MaximaProcess {
             stdin,
             stdout_reader: Some(stdout_reader),
             stderr_reader: Some(stderr_reader),
+            stdout_partial: Vec::new(),
+            stderr_partial: Vec::new(),
             backend,
             container_name,
             output_sink,
@@ -654,26 +731,23 @@ impl MaximaProcess {
         let questions = messages::questions_lisp_stdin();
 
         let init_commands = format!(
-            "{}{}{}display2d:false$\nset_plot_option([run_viewer, false])$\nset_plot_option([gnuplot_term, svg])$\nset_plot_option([gnuplot_preamble, \"set encoding utf8\"])$\nprint(\"{}\")$\n",
+            "{}{}{}display2d:false$\nset_plot_option([run_viewer, false])$\nset_plot_option([gnuplot_term, svg])$\nset_plot_option([gnuplot_preamble, \"set encoding utf8\"])$\n{}",
             tempdir_cmd,
             questions,
             events_init,
-            READY_SENTINEL
+            end_marker_stdin(READY_SENTINEL)
         );
 
         self.write_stdin(&init_commands).await?;
-        self.read_until_sentinel(READY_SENTINEL).await.map(|_| ())?;
+        self.read_until_end_marker(READY_SENTINEL).await?;
 
-        // Set % to a harmless value so tex(%) after an error in the first cell
-        // doesn't render the sentinel string
+        // Set % to a harmless value so tex(%) after an error in the first
+        // cell doesn't render the last init result
         self.write_stdin("0$\n").await?;
 
-        // Marker write — gives the init drain something deterministic
-        // to wait for instead of relying on a wall-clock idle timeout.
-        // The marker's eval_end envelope is the unambiguous "init is
-        // fully settled" signal.  `$` so the printed string isn't
-        // displayed as an orphan line.
-        self.write_stdin(&format!("print(\"{}\")$\n", INIT_DONE_SENTINEL))
+        // Marker write: gives the init drain something deterministic to
+        // wait for instead of a wall-clock idle timeout.
+        self.write_stdin(&end_marker_stdin(INIT_DONE_SENTINEL))
             .await?;
 
         // Drain the kernel-events channel of every envelope accumulated
@@ -686,6 +760,8 @@ impl MaximaProcess {
         // (kernel-events disabled / non-Unix backend).
         #[cfg(unix)]
         self.drain_init_envelopes().await;
+        #[cfg(not(unix))]
+        self.read_until_end_marker(INIT_DONE_SENTINEL).await?;
 
         Ok(())
     }
@@ -696,17 +772,16 @@ impl MaximaProcess {
     /// instead of letting them spill into the first user evaluation's
     /// envelope vector.
     ///
-    /// Robust drain pass: stdout-driven read until the init-done
-    /// marker, with concurrent envelope collection — the marker
-    /// guarantees we've waited for *every* init eval to complete on
-    /// the Maxima side.  A short idle-timeout follow-up catches the
-    /// trailing eval_end envelope for the marker print itself, which
-    /// arrives slightly after its stdout text reaches our reader.
+    /// Robust drain pass: read until the init-done marker, with
+    /// concurrent envelope collection.  The marker guarantees we've
+    /// waited for *every* init eval to complete on the Maxima side.  A
+    /// short idle-timeout follow-up catches envelopes still in flight on
+    /// the fd-3 pipe when the marker reaches our reader.
     #[cfg(unix)]
     async fn drain_init_envelopes(&mut self) {
         let mut events_rx = self.events_rx.take();
 
-        let read_fut = self.read_until_sentinel(INIT_DONE_SENTINEL);
+        let read_fut = self.read_until_end_marker(INIT_DONE_SENTINEL);
         let (_read_result, mut envelopes) =
             crate::maxima::envelope::drain::drive_with_envelope_drain(read_fut, &mut events_rx)
                 .await;
@@ -838,6 +913,10 @@ impl MaximaProcess {
     /// Read stdout/stderr until a sentinel string is found (and, in debug
     /// mode, also until a debugger prompt `(dbm:N)` is encountered).
     ///
+    /// For a sentinel a Maxima `print(...)$` writes to stdout.  Input that
+    /// ends with [`end_marker_stdin`] reads with
+    /// [`Self::read_until_end_marker`] instead, which needs no timed reads.
+    ///
     /// Returns the collected lines and a [`PromptKind`] indicating what
     /// terminated the read:
     /// - `PromptKind::Normal` — the sentinel was found (normal completion)
@@ -856,84 +935,125 @@ impl MaximaProcess {
         if self.debug_mode {
             self.read_dap_response(Some(sentinel)).await
         } else {
-            let lines = self.read_until_sentinel_line_based(sentinel).await?;
+            let lines = self
+                .read_until_sentinel_line_based(sentinel, SentinelOn::Stdout)
+                .await?;
             Ok((lines, PromptKind::Normal))
         }
     }
 
+    /// Read stdout and stderr until each has the sentinel of an
+    /// [`end_marker_stdin`] line, and return the lines before it, in the
+    /// order they arrived.  It reads nothing after the sentinels and waits
+    /// on no timer, so it returns as soon as Maxima has written them, and
+    /// no stderr line of this input can reach the next read.
+    pub async fn read_until_end_marker(&mut self, sentinel: &str) -> Result<Vec<String>, AppError> {
+        self.read_until_sentinel_line_based(sentinel, SentinelOn::Both)
+            .await
+    }
+
     /// Line-based sentinel reader for non-debug mode (MCP/Tauri).
+    ///
+    /// With [`SentinelOn::Both`] it stops once each stream has given its
+    /// sentinel line, which it leaves out of the result.  With
+    /// [`SentinelOn::Stdout`] it stops at the stdout sentinel line, which
+    /// it keeps, then drains stderr.
     async fn read_until_sentinel_line_based(
         &mut self,
         sentinel: &str,
+        on: SentinelOn,
     ) -> Result<Vec<String>, AppError> {
         let mut lines = Vec::new();
-        let mut stdout_line = String::new();
-        let mut stderr_line = String::new();
+        let mut stdout_done = false;
+        let mut stderr_done = false;
+        let mut stderr_open = true;
+        let closed = || AppError::CommunicationError("Maxima process closed unexpectedly".into());
 
-        loop {
-            stdout_line.clear();
-            stderr_line.clear();
-
+        while !(stdout_done && stderr_done) {
+            let stdout = self
+                .stdout_reader
+                .as_mut()
+                .expect("stdout_reader required on this code path");
+            let stderr = self
+                .stderr_reader
+                .as_mut()
+                .expect("stderr_reader required on this code path");
             tokio::select! {
-                result = self.stdout_reader.as_mut().expect("stdout_reader required on this code path").read_line(&mut stdout_line) => {
-                    let bytes_read = result.map_err(|e| AppError::CommunicationError(e.to_string()))?;
-                    if bytes_read == 0 {
-                        return Err(AppError::CommunicationError(
-                            "Maxima process closed unexpectedly".into(),
-                        ));
-                    }
-                    let trimmed = stdout_line.trim_end().to_string();
-                    self.emit_output(&trimmed, "stdout");
-                    if trimmed.contains(sentinel) {
-                        lines.push(trimmed);
-                        self.drain_stderr(&mut lines).await;
-                        // Read one more stdout line (the print() return value)
-                        let mut extra = String::new();
-                        let _ = tokio::time::timeout(
-                            std::time::Duration::from_millis(200),
-                            self.stdout_reader.as_mut().expect("stdout_reader required on this code path").read_line(&mut extra),
-                        ).await;
-                        return Ok(lines);
-                    }
-                    lines.push(trimmed);
-                }
-                result = self.stderr_reader.as_mut().expect("stderr_reader required on this code path").read_line(&mut stderr_line) => {
-                    let bytes_read = result.map_err(|e| AppError::CommunicationError(e.to_string()))?;
-                    if bytes_read == 0 {
+                // When both streams have lines waiting, take stderr's first.
+                // SBCL writes stderr at once but holds stdout in a buffer,
+                // so stderr waiting with stdout was most likely written
+                // first (an error message before the output after it).
+                biased;
+                result = next_line(stderr, &mut self.stderr_partial), if stderr_open && !stderr_done => {
+                    let Some(line) = result.map_err(|e| AppError::CommunicationError(e.to_string()))? else {
+                        // Stderr closed: the process is exiting
+                        if on == SentinelOn::Both {
+                            return Err(closed());
+                        }
+                        stderr_open = false;
+                        continue;
+                    };
+                    let trimmed = line.trim_end().to_string();
+                    if trimmed.is_empty() {
                         continue;
                     }
-                    let trimmed = stderr_line.trim_end().to_string();
-                    if !trimmed.is_empty() {
-                        self.emit_output(&trimmed, "stderr");
-                        lines.push(trimmed);
+                    self.emit_output(&trimmed, "stderr");
+                    match trimmed.find(sentinel) {
+                        Some(at) if on == SentinelOn::Both => {
+                            push_before_sentinel(&mut lines, &trimmed[..at]);
+                            stderr_done = true;
+                        }
+                        _ => lines.push(trimmed),
+                    }
+                }
+                result = next_line(stdout, &mut self.stdout_partial), if !stdout_done => {
+                    let Some(line) = result.map_err(|e| AppError::CommunicationError(e.to_string()))? else {
+                        return Err(closed());
+                    };
+                    let trimmed = line.trim_end().to_string();
+                    self.emit_output(&trimmed, "stdout");
+                    match trimmed.find(sentinel) {
+                        None => lines.push(trimmed),
+                        Some(_) if on == SentinelOn::Stdout => {
+                            lines.push(trimmed);
+                            self.drain_stderr(&mut lines).await;
+                            return Ok(lines);
+                        }
+                        Some(at) => {
+                            push_before_sentinel(&mut lines, &trimmed[..at]);
+                            stdout_done = true;
+                        }
                     }
                 }
             };
         }
+        Ok(lines)
     }
 
+    /// Collect stderr lines that arrive within 50 ms of each other.  Only
+    /// for a stdout-only sentinel (a Maxima `print` or a debugger prompt),
+    /// where stderr written just before it can arrive after it.  Input
+    /// that ends with [`end_marker_stdin`] doesn't need it.
     async fn drain_stderr(&mut self, lines: &mut Vec<String>) {
-        let mut line = String::new();
-        loop {
-            line.clear();
-            match tokio::time::timeout(
-                std::time::Duration::from_millis(50),
-                self.stderr_reader
-                    .as_mut()
-                    .expect("stderr_reader required on this code path")
-                    .read_line(&mut line),
-            )
-            .await
-            {
-                Ok(Ok(n)) if n > 0 => {
-                    let trimmed = line.trim_end().to_string();
-                    if !trimmed.is_empty() {
-                        self.emit_output(&trimmed, "stderr");
-                        lines.push(trimmed);
-                    }
-                }
-                _ => break,
+        let stderr = self
+            .stderr_reader
+            .as_mut()
+            .expect("stderr_reader required on this code path");
+        let mut drained = Vec::new();
+        while let Ok(Ok(Some(line))) = tokio::time::timeout(
+            std::time::Duration::from_millis(50),
+            next_line(stderr, &mut self.stderr_partial),
+        )
+        .await
+        {
+            let trimmed = line.trim_end().to_string();
+            if !trimmed.is_empty() {
+                drained.push(trimmed);
             }
+        }
+        for line in drained {
+            self.emit_output(&line, "stderr");
+            lines.push(line);
         }
     }
 
@@ -1161,6 +1281,17 @@ impl MaximaProcess {
         Ok((lines, envelopes))
     }
 
+    /// Like [`Self::interrupt_and_resync`], for input that ends with
+    /// [`end_marker_stdin`].
+    pub async fn interrupt_and_resync_end_marker(&mut self, sentinel: &str) {
+        self.interrupt();
+        let _ = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            self.read_until_end_marker(sentinel),
+        )
+        .await;
+    }
+
     /// Interrupt a running Maxima computation and drain output to
     /// re-synchronize after a timeout.
     pub async fn interrupt_and_resync(&mut self, sentinel: &str) {
@@ -1200,7 +1331,6 @@ impl MaximaProcess {
         let mut lines = Vec::new();
         let mut partial = String::new();
         let mut read_buf = [0u8; 4096];
-        let mut stderr_line = String::new();
 
         // After seeing a Maxima error marker, we give debugmode 2 seconds
         // to produce a (dbm:N) prompt.  If it doesn't, the error was a
@@ -1211,8 +1341,10 @@ impl MaximaProcess {
         let mut saw_error = false;
 
         loop {
-            stderr_line.clear();
-
+            let stderr = self
+                .stderr_reader
+                .as_mut()
+                .expect("stderr_reader required on this code path");
             tokio::select! {
                 result = self.stdout_reader.as_mut().expect("stdout_reader required on this code path").read(&mut read_buf) => {
                     let n = result.map_err(|e| AppError::CommunicationError(e.to_string()))?;
@@ -1306,12 +1438,11 @@ impl MaximaProcess {
                         }
                     }
                 }
-                result = self.stderr_reader.as_mut().expect("stderr_reader required on this code path").read_line(&mut stderr_line) => {
-                    let bytes_read = result.map_err(|e| AppError::CommunicationError(e.to_string()))?;
-                    if bytes_read == 0 {
+                result = next_line(stderr, &mut self.stderr_partial) => {
+                    let Some(line) = result.map_err(|e| AppError::CommunicationError(e.to_string()))? else {
                         continue;
-                    }
-                    let trimmed = stderr_line.trim_end().to_string();
+                    };
+                    let trimmed = line.trim_end().to_string();
                     if !trimmed.is_empty() {
                         self.emit_output(&trimmed, "stderr");
 
@@ -1523,6 +1654,41 @@ pub fn find_maxima_binary() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn partial_line_survives_a_cancelled_read() {
+        let (mut tx, rx) = tokio::io::duplex(64);
+        let mut reader = BufReader::new(rx);
+        let mut partial = Vec::new();
+        tx.write_all(b"one\ntw").await.unwrap();
+        let line = next_line(&mut reader, &mut partial).await.unwrap();
+        assert_eq!(line.as_deref(), Some("one"));
+        // The read waits for the rest of "two", then a select! drops it
+        let wait = std::time::Duration::from_millis(20);
+        let cancelled = tokio::time::timeout(wait, next_line(&mut reader, &mut partial)).await;
+        assert!(cancelled.is_err());
+        tx.write_all(b"o\n").await.unwrap();
+        let line = next_line(&mut reader, &mut partial).await.unwrap();
+        assert_eq!(line.as_deref(), Some("two"));
+        // A last line with no newline comes back at end of file
+        tx.write_all(b"three").await.unwrap();
+        drop(tx);
+        let line = next_line(&mut reader, &mut partial).await.unwrap();
+        assert_eq!(line.as_deref(), Some("three"));
+        assert_eq!(next_line(&mut reader, &mut partial).await.unwrap(), None);
+    }
+
+    #[test]
+    fn end_marker_is_one_lisp_line_on_both_streams() {
+        let m = end_marker_stdin("__S__");
+        assert!(m.starts_with(":lisp (progn "));
+        assert!(m.ends_with("(values))\n"));
+        assert_eq!(m.lines().count(), 1);
+        assert!(m.contains("(write-line \"__S__\")"));
+        assert!(m.contains("(write-line \"__S__\" *error-output*)"));
+        assert!(m.contains("(finish-output)"));
+        assert!(m.contains("(finish-output *error-output*)"));
+    }
 
     #[test]
     fn container_names_are_unique_per_session() {

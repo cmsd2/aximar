@@ -2,7 +2,7 @@
 //!
 //! These tests verify end-to-end MCP handshakes over both transports and that
 //! responses are well-formed JSON with no stray empty lines.
-//! They require the `aximar-mcp` binary to be built (`cargo build -p aximar-mcp`).
+//! Cargo builds the `aximar-mcp` binary they run.
 //! Run with: `cargo test -p aximar-mcp --test transport_integration -- --ignored`
 
 use std::process::Stdio;
@@ -12,16 +12,10 @@ use tokio::process::Command;
 
 // ---------- Helpers ----------
 
+/// The `aximar-mcp` binary cargo built for these tests, wherever its
+/// build directory puts it
 fn binary_path() -> String {
-    let mut path = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .to_path_buf();
-    path.push("aximar-mcp");
-    path.to_string_lossy().to_string()
+    env!("CARGO_BIN_EXE_aximar-mcp").to_string()
 }
 
 fn initialize_request(id: u64) -> String {

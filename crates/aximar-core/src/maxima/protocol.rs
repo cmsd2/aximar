@@ -15,7 +15,7 @@ use crate::error::AppError;
 /// prints needed.
 ///
 /// `sentinel = Some(s)` selects the legacy stdout-parsing path: the
-/// input adds three statements the parser depends on:
+/// input adds two statements the parser depends on:
 ///   - a block that prints the result's one-line form between
 ///     `__AXIMAR_PLAIN__` markers (with `printf`, which never wraps long
 ///     lines as `print` does), then runs `tex` on it, so the parser can
@@ -23,40 +23,45 @@ use crate::error::AppError;
 ///     blocks.  It is one statement, so `%` inside it is still the user's
 ///     result and the label arithmetic below is unchanged;
 ///   - `print("__AXIMAR_LABEL__", linenum)$` so it can correlate
-///     the cell with Maxima's %oN output label;
-///   - `print("<sentinel>")$` as the read terminator (per-eval
-///     unique so user content can't accidentally trigger it).
+///     the cell with Maxima's %oN output label.
 ///
-/// Each of those sets Maxima's `%`, so a last `%th(4)$`, after the
-/// sentinel, sets it back to the result before them: the expression's
-/// own, or after an error whatever `%` held before, as in plain Maxima.
-/// It prints nothing and runs before the next input is read.
+/// Each of those sets Maxima's `%`, so `%th(3)$` sets it back to the
+/// result before them: the expression's own, or after an error whatever
+/// `%` held before, as in plain Maxima.  It prints nothing.
+///
+/// Last comes the end marker (see [`end_marker_stdin`]), a `:lisp` line
+/// that writes the per-eval unique sentinel to stdout and stderr.  As
+/// Lisp it neither sets `%` nor prints a value, and the reader stops once
+/// it has the sentinel from both streams, with no timed wait.
 fn build_eval_input(expr: &str, sentinel: Option<&str>) -> String {
     match sentinel {
         None => format!("{}\n", expr),
         Some(s) => format!(
-            "{}\n{}\nprint(\"__AXIMAR_LABEL__\", linenum)$\nprint(\"{}\")$\n{}\n",
-            expr, PLAIN_AND_TEX, s, RESTORE_PERCENT
+            "{}\n{}\nprint(\"__AXIMAR_LABEL__\", linenum)$\n{}\n{}",
+            expr,
+            PLAIN_AND_TEX,
+            RESTORE_PERCENT,
+            end_marker_stdin(s)
         ),
     }
 }
 
-/// Set `%` back to the result before the three housekeeping statements.
-const RESTORE_PERCENT: &str = "%th(4)$";
+/// Set `%` back to the result before the two housekeeping statements.
+const RESTORE_PERCENT: &str = "%th(3)$";
 
 /// Print the result's one-line form between markers, then its LaTeX.
 const PLAIN_AND_TEX: &str = "block([ax__r: %], printf(true, \"__AXIMAR_PLAIN__~a__AXIMAR_PLAIN_END__~%\", string(ax__r)), tex(ax__r));";
 
 /// Build the stdin write for an internal-protocol command (variables
 /// query, kill, kill-all).  On the wired path the action is the
-/// entire input — eval_end envelope count signals completion, no
-/// sentinel print needed.  On the legacy path a `print("<sentinel>")$`
-/// is appended so the stdout substring-match read knows where to stop.
+/// entire input: eval_end envelope count signals completion.  On the
+/// legacy path the end marker follows, so the reader knows where to
+/// stop on both streams.
 fn build_internal_input(action: &str, wired: bool) -> String {
     if wired {
         format!("{}\n", action)
     } else {
-        format!("{}\nprint(\"{}\")$\n", action, VARS_SENTINEL)
+        format!("{}\n{}", action, end_marker_stdin(VARS_SENTINEL))
     }
 }
 
@@ -121,7 +126,7 @@ use crate::maxima::envelope::overlay::{
     apply_display_envelopes, apply_error_envelopes, apply_eval_result_envelopes,
 };
 use crate::maxima::legacy::parser;
-use crate::maxima::process::MaximaProcess;
+use crate::maxima::process::{end_marker_stdin, MaximaProcess};
 use crate::maxima::types::EvalResult;
 
 const VARS_SENTINEL: &str = "__AXIMAR_VARS_END__";
@@ -277,9 +282,9 @@ pub async fn evaluate_with_packages(
 /// termination both come from one stream (kernel-events fd-3),
 /// ordered by the kernel's serial emission.
 ///
-/// `sentinel = Some(s)` (legacy): substring-match on stdout looking
-/// for the unique per-eval sentinel.  No envelopes flow on this
-/// branch in practice.
+/// `sentinel = Some(s)` (legacy): read stdout and stderr until each
+/// has the unique per-eval sentinel of the end marker.  No envelopes
+/// flow on this branch in practice.
 async fn run_eval_read_with_envelope_drain(
     process: &mut MaximaProcess,
     input: &str,
@@ -317,26 +322,26 @@ async fn run_eval_read_with_envelope_drain(
         Some(s) => {
             let timeout_result = tokio::time::timeout(
                 std::time::Duration::from_secs(eval_timeout_secs),
-                drive_with_envelope_drain(process.read_until_sentinel(s), &mut events_rx),
+                drive_with_envelope_drain(process.read_until_end_marker(s), &mut events_rx),
             )
             .await;
             let (read_result, envelopes) = match timeout_result {
                 Ok((rr, env)) => (rr, env),
                 Err(_) => {
                     process.restore_events_rx(events_rx);
-                    process.interrupt_and_resync(s).await;
+                    process.interrupt_and_resync_end_marker(s).await;
                     return Err(AppError::Timeout(eval_timeout_secs));
                 }
             };
             process.restore_events_rx(events_rx);
-            let (lines, _prompt) = read_result?;
-            Ok((lines, envelopes))
+            Ok((read_result?, envelopes))
         }
     }
 }
 
-/// Read stdout until `sentinel` while concurrently draining the
-/// kernel-events channel — the same pattern as `protocol::evaluate`,
+/// Read stdout and stderr until the end marker's `sentinel`, while
+/// concurrently draining the kernel-events channel: the same pattern as
+/// `protocol::evaluate`,
 /// but for internal-protocol commands (variables query, kill,
 /// kill-all) where the host injected the Maxima code itself rather
 /// than the user.  Envelopes that arrive during the internal command
@@ -374,12 +379,12 @@ async fn read_internal_until_sentinel(
         return Ok(lines);
     }
 
-    // Legacy path (non-wired sessions): substring match on stdout.
+    // Legacy path (non-wired sessions): the end marker on both streams.
     let mut events_rx = process.take_events_rx();
 
     let timeout_result = tokio::time::timeout(
         std::time::Duration::from_secs(timeout_secs),
-        drive_with_envelope_drain(process.read_until_sentinel(sentinel), &mut events_rx),
+        drive_with_envelope_drain(process.read_until_end_marker(sentinel), &mut events_rx),
     )
     .await;
 
@@ -387,13 +392,13 @@ async fn read_internal_until_sentinel(
         Ok((read_result, envs)) => (read_result, envs),
         Err(_) => {
             process.restore_events_rx(events_rx);
-            process.interrupt_and_resync(sentinel).await;
+            process.interrupt_and_resync_end_marker(sentinel).await;
             return Err(AppError::Timeout(timeout_secs));
         }
     };
 
     process.restore_events_rx(events_rx);
-    let (lines, _prompt) = read_result?;
+    let lines = read_result?;
 
     check_internal_error_envelopes(&envelopes)?;
     Ok(lines)
@@ -705,6 +710,35 @@ fn suppress_display(expr: &str) -> (String, bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wired_eval_input_is_the_expression() {
+        assert_eq!(build_eval_input("x+1$", None), "x+1$\n");
+    }
+
+    #[test]
+    fn legacy_eval_input_ends_with_the_end_marker() {
+        let input = build_eval_input("x+1$", Some("__S__"));
+        let lines: Vec<&str> = input.lines().collect();
+        assert_eq!(lines[0], "x+1$");
+        assert_eq!(lines[1], PLAIN_AND_TEX);
+        assert_eq!(lines[2], "print(\"__AXIMAR_LABEL__\", linenum)$");
+        // Two housekeeping statements, so `%` is three results back
+        assert_eq!(lines[3], "%th(3)$");
+        assert_eq!(lines.len(), 5);
+        assert!(input.ends_with(&end_marker_stdin("__S__")));
+        // The sentinel isn't a Maxima statement any more
+        assert!(!input.contains("print(\"__S__\")"));
+    }
+
+    #[test]
+    fn internal_input_ends_with_the_end_marker() {
+        assert_eq!(build_internal_input("kill(x)$", true), "kill(x)$\n");
+        assert_eq!(
+            build_internal_input("kill(x)$", false),
+            format!("kill(x)$\n{}", end_marker_stdin(VARS_SENTINEL))
+        );
+    }
 
     #[test]
     fn silent_input_ends_in_dollar() {
