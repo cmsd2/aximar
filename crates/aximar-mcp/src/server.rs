@@ -9,6 +9,7 @@ use aximar_core::catalog::doc_index::LanguageChain;
 use aximar_core::catalog::packages::PackageCatalog;
 use aximar_core::catalog::queries::{self as catalog_queries, FunctionDocs};
 use aximar_core::catalog::search::Catalog;
+use aximar_core::cell_list::{check_cells, Cell, CellListRunner};
 use aximar_core::commands::{CommandEffect, EffectSink, NotebookCommand};
 use aximar_core::evaluation::{
     check_cell_trust, evaluate_cell, prepare_input, run_all, translate_input, CellRun,
@@ -26,6 +27,7 @@ use aximar_core::session_ops::{
 };
 
 use crate::capture::CaptureOutputSink;
+use crate::cell_list::{CellListSession, DEFAULT_CELL_CACHE_SIZE};
 use crate::notebook::CellType;
 use crate::params::*;
 
@@ -111,6 +113,10 @@ pub struct ServerCore {
     /// Interactive in connected mode, where the notebook's trust flag
     /// decides; headless when standalone.
     pub(crate) trust_mode: TrustMode,
+    /// Runs `evaluate_cells`, keeping the sessions of lists that succeeded.
+    /// Server clones share it, as they share the registry, so stateless
+    /// HTTP requests reuse each other's sessions.
+    pub(crate) cell_runner: Arc<CellListRunner<CellListSession>>,
 }
 
 impl ServerCore {
@@ -134,7 +140,15 @@ impl ServerCore {
             on_notebook_lifecycle: None,
             on_session_status: None,
             trust_mode: TrustMode::Headless { allow_dangerous },
+            cell_runner: Arc::new(CellListRunner::new(DEFAULT_CELL_CACHE_SIZE)),
         }
+    }
+
+    /// Keep up to `size` sessions for `evaluate_cells` to reuse; 0 keeps
+    /// none.
+    pub fn with_cell_cache_size(mut self, size: usize) -> Self {
+        self.cell_runner = Arc::new(CellListRunner::new(size));
+        self
     }
 
     /// Create a core for connected mode (GUI) with custom callbacks.
@@ -155,6 +169,7 @@ impl ServerCore {
             on_notebook_lifecycle: Some(hooks.on_notebook_lifecycle),
             on_session_status: Some(hooks.on_session_status),
             trust_mode: TrustMode::Interactive,
+            cell_runner: Arc::new(CellListRunner::new(DEFAULT_CELL_CACHE_SIZE)),
         }
     }
 
@@ -434,17 +449,30 @@ impl ServerCore {
         notebook_id: Option<&str>,
         labels: ExpressionLabels,
     ) -> Result<String, String> {
+        let ctx = self.resolve_context(notebook_id).await?;
+        let result = self.evaluate_in(&ctx, expression, labels).await?;
+        success_json(&result)
+    }
+
+    /// Evaluate an expression in this context, as `evaluate_expression`
+    /// does. A Maxima error is a result with `is_error` set; an `Err` means
+    /// the expression couldn't run.
+    pub(crate) async fn evaluate_in(
+        &self,
+        ctx: &NotebookContextRef,
+        expression: &str,
+        labels: ExpressionLabels,
+    ) -> Result<serde_json::Value, String> {
         let maxima_labels = matches!(labels, ExpressionLabels::Maxima);
         let cell = match labels {
             ExpressionLabels::ClientCell(cell) => Some(cell),
             _ => None,
         };
-        let ctx = self.resolve_context(notebook_id).await?;
         // A client cell starts the session before it takes a number: a new
         // session numbers runs from 1, so a count taken before would repeat
         if cell.is_some() {
-            if let Err(e) = self.ensure_session(&ctx).await {
-                return error_result(format!("Failed to start session: {e}"));
+            if let Err(e) = self.ensure_session(ctx).await {
+                return Err(format!("Failed to start session: {e}"));
             }
         }
         let (decision, labels, count) = {
@@ -459,11 +487,11 @@ impl ServerCore {
             }
         };
         if let TrustDecision::NeedsTrust { functions } = decision {
-            return error_result(self.blocked_message(&functions));
+            return Err(self.blocked_message(&functions));
         }
 
         let outcome = self
-            .evaluate_prepared(&ctx, expression, (!maxima_labels).then_some(&labels))
+            .evaluate_prepared(ctx, expression, (!maxima_labels).then_some(&labels))
             .await;
 
         // Record the client cell's run, with its label when it has an output
@@ -479,7 +507,7 @@ impl ServerCore {
         }
 
         match outcome {
-            Ok(eval_result) => success_json(&serde_json::json!({
+            Ok(eval_result) => Ok(serde_json::json!({
                 "text_output": eval_result.text_output,
                 "latex": eval_result.latex,
                 "text_plain": eval_result.text_plain,
@@ -493,16 +521,46 @@ impl ServerCore {
                 "execution_count": count,
             })),
             // A client cell shows a label with no value as its own error
-            Err(EvalFailure::Input(message)) if count.is_some() => {
-                success_json(&serde_json::json!({
-                    "error": message,
-                    "is_error": true,
-                    "execution_count": count,
-                }))
-            }
-            Err(EvalFailure::Input(message)) => error_result(message),
-            Err(EvalFailure::Other(message)) => error_result(message),
+            Err(EvalFailure::Input(message)) if count.is_some() => Ok(serde_json::json!({
+                "error": message,
+                "is_error": true,
+                "execution_count": count,
+            })),
+            Err(EvalFailure::Input(message)) | Err(EvalFailure::Other(message)) => Err(message),
         }
+    }
+
+    /// Run a list of cells in a session of their own, reusing a kept
+    /// session that ran a prefix of them. Refuses an empty list, a repeated
+    /// ID, or a dangerous call in any cell before running anything.
+    pub(crate) async fn do_evaluate_cells(&self, cells: Vec<Cell>) -> Result<String, String> {
+        check_cells(&cells)?;
+        // As evaluate_expression checks its input, but for every cell first,
+        // so a refused list runs none of them
+        let blank = aximar_core::notebook::Notebook::new();
+        let mut blocked: Vec<String> = Vec::new();
+        for cell in &cells {
+            let decision = safety::check_trust(&blank, &cell.code, &self.packages, self.trust_mode);
+            if let TrustDecision::NeedsTrust { functions } = decision {
+                for f in functions {
+                    if !blocked.contains(&f) {
+                        blocked.push(f);
+                    }
+                }
+            }
+        }
+        if !blocked.is_empty() {
+            return error_result(self.blocked_message(&blocked));
+        }
+
+        let outcome = self
+            .cell_runner
+            .run(self, &cells, || CellListSession::start(self))
+            .await?;
+        let mut result = outcome.output;
+        result["cell_id"] = outcome.cell_id.into();
+        result["reused_cells"] = outcome.reused.into();
+        success_json(&result)
     }
 
     /// Prepare an expression with these labels and evaluate it.

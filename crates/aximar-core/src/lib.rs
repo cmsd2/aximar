@@ -1,5 +1,6 @@
 pub mod capture;
 pub mod catalog;
+pub mod cell_list;
 pub mod commands;
 pub mod error;
 pub mod evaluation;

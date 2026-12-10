@@ -17,6 +17,18 @@ see the `v*` releases on GitHub.
   function, can now call aximar-mcp directly. Maxima sessions still
   persist across requests, and the bearer token and `Host` check work as
   before. Without the flag, HTTP behaves as in 0.8.0.
+- **`evaluate_cells` runs a list of cells in one call.** In simple mode,
+  the new tool takes a list of `{id, code}` cells and runs them in order
+  in a fresh session of their own, each as a client cell with the cells
+  before it above it, so labels resolve as in `evaluate_expression`. It
+  returns the last cell's result with its `cell_id`, or stops at the first
+  failing cell and returns that cell's error. The server keeps the
+  sessions of recent lists, keyed by each cell's ID and code: a call that
+  appends cells to a kept list runs only the new ones, and reports how many
+  it skipped in `reused_cells`. Stateless HTTP requests share these
+  sessions. `--cell-cache-size` sets how many the server keeps (default
+  4; 0 keeps none). A dangerous call in any cell refuses the whole list
+  without `--allow-dangerous`.
 
 ### Release archives
 

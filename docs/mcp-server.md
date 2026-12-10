@@ -33,9 +33,15 @@ The `tools-v*` [releases](https://github.com/cmsd2/aximar/releases) carry it for
 | `AXIMAR_WSL_DISTRO` | (empty) | WSL distribution name (when backend=wsl) |
 | `AXIMAR_CONTAINER_ENGINE` | `docker` | `docker` or `podman` |
 
-**Tool sets.** By default the standalone binary offers the session-oriented tools ("simple mode"): `evaluate_expression`, session and log tools, and documentation search. `--notebook` offers the full notebook tool set described under [Available tools](#available-tools-24). The connected mode always offers the full set.
+**Tool sets.** By default the standalone binary offers the session-oriented tools ("simple mode"): `evaluate_expression`, `evaluate_cells`, session and log tools, and documentation search. `--notebook` offers the full notebook tool set described under [Available tools](#available-tools-24). The connected mode always offers the full set.
 
 In simple mode, **evaluate_expression(expression, session_id?, cell_id?, cells_above?)** can run the expression as a cell of a notebook the client keeps itself, such as the VS Code extension's. Pass the cell's `cell_id`, which stays the same while the notebook is open, and `cells_above`, the IDs of the code cells above it in order. The server then numbers the runs (`execution_count` in the result, the gutter number), and resolves `%oN` as that notebook's `Out[N]` and a bare `%` as the output of the nearest cell above that has one in this session, as the Aximar window does. Without `cell_id`, the expression keeps Maxima's own labels, as clients that resolve labels themselves expect. Clients detect support from the tool's input schema, which lists `cell_id` and `cells_above` (tools 0.6.0 and later).
+
+**evaluate_cells(cells)**, also in simple mode only, serves a client that keeps its notebook itself and replays the cells a result depends on, such as a front with no Maxima state of its own. `cells` is a non-empty list of `{id, code}`, with IDs unique in the list. The server runs the cells in order in a fresh session of their own, each as `evaluate_expression` runs a cell with `cell_id`, with the cells before it in the list as `cells_above`. So `%oN` means the run numbered N in this list, and a bare `%` the output of the nearest cell above that has one. The result has the fields `evaluate_expression` returns, for the last cell, plus `cell_id` and `reused_cells` (below). The first cell that fails stops the list: the result is that cell's error, with `is_error` set and its `cell_id`, and no cell after it runs. A call with an empty list or a repeated ID fails before any cell runs.
+
+Each call starts from the state of a new Maxima that ran only its cells: nothing from other calls or from the named sessions leaks in, and `list_sessions` doesn't show these sessions. To keep replays cheap, the server keeps the sessions of the lists that succeeded, keyed by an incremental SHA-256 of each cell's ID and code. A call whose list begins with a kept list, and goes on past it, takes that session (the longest such match) and runs only the cells after it; `reused_cells` says how many it skipped. So a client that appends a cell to a list it ran before pays for that cell alone. A kept session serves one call at a time: a second call with the same prefix while it is in use starts a new session. A session that fails or times out closes instead of going back. `--cell-cache-size` sets how many sessions the server keeps (default 4, about 40 MB each on SBCL); past that it closes the least recently used, and `0` keeps none. A kept session also keeps what its cells did outside Maxima, such as files they wrote; a client that needs a new process for the same cells changes a cell's ID.
+
+Every cell gets the dangerous-function check (see [Dangerous functions](#dangerous-functions)) before any runs, so one blocked cell refuses the whole list.
 
 **HTTP.** `--http` serves MCP over Streamable HTTP at `http://<address>:<port>/mcp` instead of stdio. On start it prints `{"port":…,"token":…}` on stdout and the URL and token on stderr.
 
@@ -47,12 +53,13 @@ In simple mode, **evaluate_expression(expression, session_id?, cell_id?, cells_a
 | `--token` | (random) | Bearer token every request must send as `Authorization: Bearer <token>`. Without it the server makes a random one |
 | `--no-auth` | off | Accept requests with no token |
 | `--stateless` | off | Serve without MCP sessions (see below). Needs `--http` |
+| `--cell-cache-size` | `4` | Sessions `evaluate_cells` keeps for later calls; `0` keeps none. Applies to stdio too |
 
 By default the server keeps MCP sessions: it issues an `Mcp-Session-Id` on `initialize`, requires it on later requests, and streams responses as server-sent events. Desktop clients such as Claude Code use this mode.
 
 `--stateless` suits a front that forwards each call on its own and can't keep a session ID, such as a serverless function. The server then treats every POST as a whole exchange: it issues and reads no `Mcp-Session-Id`, accepts `tools/list` and `tools/call` with no `initialize` before them, and answers with one `application/json` body. A client can still send `initialize`, and gets the usual answer. Requests must still send `Accept: application/json, text/event-stream`, as the MCP spec says. Only POST is served; GET and DELETE get `405 Method Not Allowed`.
 
-Maxima sessions persist across requests in both modes. Each request, or each MCP session, gets a copy of the server that shares one set of Maxima sessions, so `y: 3$` in one stateless POST leaves `y` set for the next. The token and the `Host` check work the same in both modes.
+Maxima sessions persist across requests in both modes. Each request, or each MCP session, gets a copy of the server that shares one set of Maxima sessions, so `y: 3$` in one stateless POST leaves `y` set for the next. The copies share `evaluate_cells`' kept sessions too, so a stateless POST that appends a cell to an earlier POST's list runs only that cell. The token and the `Host` check work the same in both modes.
 
 ```sh
 aximar-mcp --http --stateless --address 0.0.0.0 --port 8081 --token "$AXIMAR_TOKEN"
@@ -137,7 +144,7 @@ Replace `<token>` with the value shown in Settings.
 
 ## Dangerous functions
 
-Code that calls `system`, `batch`, `writefile` and similar functions, or loads a file that isn't a known package, can read or change files on your machine. `run_cell`, `run_all_cells` and `evaluate_expression` all apply one check before running such code (`safety::check_trust` in aximar-core), the same check the desktop window uses:
+Code that calls `system`, `batch`, `writefile` and similar functions, or loads a file that isn't a known package, can read or change files on your machine. `run_cell`, `run_all_cells`, `evaluate_expression` and `evaluate_cells` all apply one check before running such code (`safety::check_trust` in aximar-core), the same check the desktop window uses:
 
 - **Connected mode:** the notebook's trust flag decides. New notebooks are trusted; notebooks opened from a file are not until the user trusts them. A blocked cell returns `needs_notebook_trust` with its `dangerous_functions`, and the window shows its trust banner so the user can trust the notebook there. A blocked expression returns an error.
 - **Standalone mode:** dangerous calls are blocked unless the server was started with `--allow-dangerous`, whatever the notebook's trust flag.
@@ -238,6 +245,7 @@ crates/aximar-core/     Shared library
   src/log.rs            Server-wide output ring buffer (ServerLog)
   src/session.rs        SessionManager (Maxima process lifecycle)
   src/session_ops.rs    Session start, with SessionSettings
+  src/cell_list.rs      Cell-list runner and its cache of sessions (evaluate_cells)
   src/evaluation.rs     evaluate_cell, run_all, prepare_input, check_cell_trust
   src/safety.rs         Dangerous-call detection and the trust check
   src/maxima/unicode.rs Unicode in Maxima code (docs/unicode-input.md)
@@ -247,6 +255,8 @@ crates/aximar-mcp/      MCP server (lib + binary)
   src/lib.rs            Re-exports notebook, commands, capture, log from aximar-core
   src/main.rs           Headless binary entry point (stdio transport)
   src/server.rs         AximarMcpServer and its tools
+  src/simple_server.rs  SimpleMcpServer, the simple-mode tools
+  src/cell_list.rs      The sessions evaluate_cells runs lists in
   src/config.rs         Environment variable configuration
 
 src-tauri/src/

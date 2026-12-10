@@ -17,11 +17,11 @@
 
 ## 3. evaluate_cells (one PR)
 
-- [ ] 3.1 Add the cell-list runner in aximar-core with incremental prefix keys and an LRU of sessions, taken out while in use; verify with unit tests `prefix_keys_differ_by_id`, `longest_prefix_wins`, `in_use_session_is_not_shared` and `lru_evicts_and_closes`, using a fake session
-- [ ] 3.2 Run cells through the client-cell path, stopping at the first error, closing the session on error or timeout, and caching it under the full key on success; verify with Maxima tests `definitions_carry_forward`, `labels_follow_cell_order`, `first_failing_cell_stops`, `no_leak_between_calls`, `appending_a_cell_runs_only_it` and `editing_an_earlier_cell`
-- [ ] 3.3 Add the `evaluate_cells` simple-mode tool and `--cell-cache-size` (default 4, 0 disables); reject repeated IDs and an empty list before running anything; verify with unit tests `repeated_id_is_rejected` and `empty_list_is_rejected`, and a tool-schema test
-- [ ] 3.4 Run the trust check on each cell as `evaluate_expression` does in standalone mode; verify with a test that a list containing `system("ls")` is refused without `--allow-dangerous` and runs no cell
-- [ ] 3.5 Document the tool in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
+- [x] 3.1 Add the cell-list runner in aximar-core with incremental prefix keys and an LRU of sessions, taken out while in use; verify with unit tests `prefix_keys_differ_by_id`, `longest_prefix_wins`, `in_use_session_is_not_shared` and `lru_evicts_and_closes`, using a fake session
+- [x] 3.2 Run cells through the client-cell path, stopping at the first error, closing the session on error or timeout, and caching it under the full key on success; verify with Maxima tests `definitions_carry_forward`, `labels_follow_cell_order`, `first_failing_cell_stops`, `no_leak_between_calls`, `appending_a_cell_runs_only_it` and `editing_an_earlier_cell`
+- [x] 3.3 Add the `evaluate_cells` simple-mode tool and `--cell-cache-size` (default 4, 0 disables); reject repeated IDs and an empty list before running anything; verify with unit tests `repeated_id_is_rejected` and `empty_list_is_rejected`, and a tool-schema test
+- [x] 3.4 Run the trust check on each cell as `evaluate_expression` does in standalone mode; verify with a test that a list containing `system("ls")` is refused without `--allow-dangerous` and runs no cell
+- [x] 3.5 Document the tool in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
 
 ## 4. Stateless HTTP (one PR)
 
