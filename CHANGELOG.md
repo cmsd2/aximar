@@ -7,6 +7,8 @@ see the `v*` releases on GitHub.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-10
+
 ### aximar-mcp
 
 - **`--preload` chooses what each new session loads.** `--preload`, or
@@ -53,7 +55,9 @@ see the `v*` releases on GitHub.
   blocked function and what it does, and for `load` suggests quoting a
   package name. In standalone mode it says the server doesn't allow the
   call, instead of telling the client to restart the server with
-  `--allow-dangerous`.
+  `--allow-dangerous`. The text now starts "Blocked dangerous call"
+  instead of "Dangerous function(s) blocked"; the `needs_trust` status and
+  `dangerous_functions` field are unchanged.
 
 ### Release archives
 
@@ -623,6 +627,7 @@ Initial standalone release of the Maxima language tools.
 - Dangerous function safety gates
 - Structured JSON startup output for VS Code integration
 
+[0.9.0]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.9.0
 [0.8.0]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.8.0
 [0.7.0]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.7.0
 [0.6.2]: https://github.com/cmsd2/aximar/releases/tag/tools-v0.6.2
