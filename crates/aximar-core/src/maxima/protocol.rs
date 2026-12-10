@@ -173,6 +173,7 @@ pub async fn evaluate(
     let input = build_eval_input(&expr, sentinel.as_deref());
 
     process.write_stdin(&input).await?;
+    process.count_evaluation();
 
     let (lines, envelopes) =
         run_eval_read_with_envelope_drain(process, &input, sentinel.as_deref(), eval_timeout_secs)
@@ -228,6 +229,7 @@ pub async fn evaluate_with_packages(
     let input = build_eval_input(&expr, sentinel.as_deref());
 
     process.write_stdin(&input).await?;
+    process.count_evaluation();
 
     let (lines, envelopes) =
         run_eval_read_with_envelope_drain(process, &input, sentinel.as_deref(), eval_timeout_secs)

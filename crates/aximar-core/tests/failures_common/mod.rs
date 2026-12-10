@@ -27,6 +27,7 @@ impl Session {
             backend: Backend::Local,
             maxima_path: None,
             eval_timeout: 30,
+            ..Default::default()
         };
         ensure_session(
             &ctx,

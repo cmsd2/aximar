@@ -124,7 +124,7 @@ The server keeps the sessions of recent lists. A call whose cells begin with the
     // ── Session management ────────────────────────────────────────
 
     #[tool(
-        description = "Get the current Maxima session status: Starting, Ready, Busy, Stopped, or Error.",
+        description = "Get the current Maxima session status: Starting, Ready, Busy, Stopped, or Error, and any packages the session failed to preload (`failed_preloads`, each with `package` and Maxima's `message`).",
         annotations(read_only_hint = true)
     )]
     async fn get_session_status(
@@ -348,6 +348,7 @@ mod tests {
             backend: Backend::Local,
             maxima_path: None,
             eval_timeout,
+            ..Default::default()
         };
         SimpleMcpServer::new(ServerCore::new(
             Arc::new(Mutex::new(NotebookRegistry::new())),

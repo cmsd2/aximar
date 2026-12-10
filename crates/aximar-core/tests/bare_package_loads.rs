@@ -53,6 +53,7 @@ async fn notebook_with(inputs: &[&str], catalog: &Catalog) -> (NotebookContextRe
         backend: Backend::Local,
         maxima_path: None,
         eval_timeout: 60,
+        ..Default::default()
     };
     ensure_session(
         &ctx,

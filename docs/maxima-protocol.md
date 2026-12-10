@@ -86,6 +86,12 @@ set_plot_option([gnuplot_term, svg])$
 
 Read stdout and stderr until each has `__AXIMAR_READY__`. The process is then ready for evaluations.
 
+### Session setup
+
+aximar then sets the session up (`session_ops::spawn_and_init_session`). It writes three `:lisp` lines: the plotting helpers (`ax_plotting.lisp`, which plot capture needs whatever the session preloads), the message helpers (`ax_messages.lisp`), and `ax__preload`. Then it runs one evaluation (`session_ops::setup_input`): the `texput` calls, `set_plot_option([plot_format, svg])$`, and one line per preload, in order. That evaluation also reads the `:lisp` lines' replies.
+
+`ax-plots` becomes either `ax__preload("ax-plots")$`, when mxpm installed it in the user directory (a local backend only), or the bundled `ax_plotting.mac` inline. Any other package becomes `ax__preload("name")$`. `ax__preload` loads the package inside `errcatch`. When the load fails, it prints one line from Lisp, so the line doesn't wrap: `aximar-preload-failed: <name> <Maxima's error>`. aximar reads these lines from the evaluation's text and error, logs each failure on stderr, and keeps them on the session for `get_session_status`. The marker can't hold `__AXIMAR_`, because the output parser drops such lines.
+
 ## Evaluation Protocol
 
 This section describes the legacy path, used without kernel-events (the default, and always on Docker and WSL). With kernel-events the input is the expression alone, and envelopes on fd 3 carry the result; see [kernel-events-phases.md](kernel-events-phases.md).

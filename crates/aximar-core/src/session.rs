@@ -103,10 +103,19 @@ fn sync_status(status_code: &AtomicU8, error_message: &StdMutex<String>, session
     status_code.store(status.as_code(), Ordering::Release);
 }
 
+/// A package a session failed to preload, and Maxima's error message.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct PreloadFailure {
+    pub package: String,
+    pub message: String,
+}
+
 pub struct SessionManager {
     session: Mutex<Session>,
     status_code: AtomicU8,
     error_message: StdMutex<String>,
+    /// The preloads the running process failed to load.
+    failed_preloads: StdMutex<Vec<PreloadFailure>>,
     /// Cancel-pipe write handle, parked outside the session lock so
     /// `request_cancel` can fire while `protocol::evaluate` is holding
     /// the session.  Populated by `set_ready` extracting from the
@@ -129,6 +138,7 @@ impl SessionManager {
             session: Mutex::new(Session::Stopped),
             status_code: AtomicU8::new(SessionStatus::Stopped.as_code()),
             error_message: StdMutex::new(String::new()),
+            failed_preloads: StdMutex::new(Vec::new()),
             #[cfg(unix)]
             cancel: StdMutex::new(None),
         }
@@ -144,8 +154,19 @@ impl SessionManager {
         result
     }
 
+    /// Record the preloads the running process failed to load.
+    pub fn set_failed_preloads(&self, failures: Vec<PreloadFailure>) {
+        *self.failed_preloads.lock().unwrap() = failures;
+    }
+
+    /// The preloads the running process failed to load.
+    pub fn failed_preloads(&self) -> Vec<PreloadFailure> {
+        self.failed_preloads.lock().unwrap().clone()
+    }
+
     /// Transition to Starting, killing any existing process.
     pub async fn begin_start(&self) {
+        self.set_failed_preloads(Vec::new());
         let old = self.apply(Session::into_starting).await;
         #[cfg(unix)]
         self.clear_cancel_handle();

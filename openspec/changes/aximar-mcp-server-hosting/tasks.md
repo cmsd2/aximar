@@ -8,12 +8,12 @@
 
 ## 2. Preloads and one setup evaluation (one PR)
 
-- [ ] 2.1 Add `Preload` and `SessionSettings::preload` (default `[AxPlots]`), with the user directory resolution mxpm uses; verify with unit tests `ax_plots_resolves_to_the_installed_package` and `ax_plots_falls_back_to_the_bundled_copy`, each with a temporary user directory
-- [ ] 2.2 Build setup as one evaluation: texput, plot options, then each preload inside `errcatch`, returning the failed ones; log failures and record them on the session; verify with Maxima tests `setup_is_one_evaluation` (counts evaluations through a test hook), `failed_preload_is_logged_and_the_session_starts` and `first_client_cell_is_number_1`
-- [ ] 2.3 Add `--preload` and `AXIMAR_PRELOAD` to aximar-mcp (`none`, or a comma-separated list; the option wins), and report failed preloads in `get_session_status`; verify with unit tests `preload_parses_none`, `preload_parses_a_list` and `option_overrides_environment`
-- [ ] 2.4 Add Maxima tests for the spec's scenarios: `default_preload_plots`, `no_preloads_leaves_ax_draw2d_undefined`, `preloaded_share_package` (distrib) and `plot2d_works_with_no_preloads`; verify they pass
-- [ ] 2.5 Pass the default from the Tauri settings provider; verify `cargo test -p aximar` passes and the desktop app plots as before (by hand, one `ax_draw2d` cell)
-- [ ] 2.6 Document `--preload` in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
+- [x] 2.1 Add `Preload` and `SessionSettings::preload` (default `[AxPlots]`), with the user directory resolution mxpm uses; verify with unit tests `ax_plots_resolves_to_the_installed_package` and `ax_plots_falls_back_to_the_bundled_copy`, each with a temporary user directory
+- [x] 2.2 Build setup as one evaluation: texput, plot options, then each preload inside `errcatch`, returning the failed ones; log failures and record them on the session; verify with Maxima tests `setup_is_one_evaluation` (counts evaluations through a test hook), `failed_preload_is_logged_and_the_session_starts` and `first_client_cell_is_number_1`
+- [x] 2.3 Add `--preload` and `AXIMAR_PRELOAD` to aximar-mcp (`none`, or a comma-separated list; the option wins), and report failed preloads in `get_session_status`; verify with unit tests `preload_parses_none`, `preload_parses_a_list` and `option_overrides_environment`
+- [x] 2.4 Add Maxima tests for the spec's scenarios: `default_preload_plots`, `no_preloads_leaves_ax_draw2d_undefined`, `preloaded_share_package` (distrib) and `plot2d_works_with_no_preloads`; verify they pass
+- [x] 2.5 Pass the default from the Tauri settings provider; verify `cargo test -p aximar` passes and the desktop app plots as before (by hand, one `ax_draw2d` cell)
+- [x] 2.6 Document `--preload` in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
 
 ## 3. evaluate_cells (one PR)
 

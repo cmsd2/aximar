@@ -32,6 +32,11 @@ The `tools-v*` [releases](https://github.com/cmsd2/aximar/releases) carry it for
 | `AXIMAR_DOCKER_IMAGE` | (empty) | Docker image name (when backend=docker) |
 | `AXIMAR_WSL_DISTRO` | (empty) | WSL distribution name (when backend=wsl) |
 | `AXIMAR_CONTAINER_ENGINE` | `docker` | `docker` or `podman` |
+| `AXIMAR_PRELOAD` | `ax-plots` | Packages each new session loads (see **Preloads** below). `--preload` overrides it |
+
+**Preloads.** Before its first cell, each new Maxima session loads the packages `--preload` names, or `AXIMAR_PRELOAD` when the option is absent: `none`, or a comma-separated list such as `ax-plots,distrib`. The default is `ax-plots`. `ax-plots` loads the package mxpm installed in the Maxima user directory (`$MAXIMA_USERDIR`, else `~/.maxima`) when there is one, and aximar's bundled copy otherwise; with the Docker or WSL backend it always uses the bundled copy. Any other name loads as `load("name")` would, in the order given. A server whose Maxima image already holds its packages passes `--preload none` and pays nothing for them per session. Plot capture (`plot2d` SVG, and Plotly files from any loaded ax-plots) works with any preloads, `none` included.
+
+A preload that fails doesn't stop the session. The server log (`get_server_log`, stream `stderr`) gets a line naming the package and Maxima's error, and `get_session_status` lists it under `failed_preloads`. A new session sets itself up in one evaluation: the TeX and plot settings, then the preloads in order. Sessions for `evaluate_cells` use the same preloads. `aximar-mcp run` reads `AXIMAR_PRELOAD`.
 
 **Tool sets.** By default the standalone binary offers the session-oriented tools ("simple mode"): `evaluate_expression`, `evaluate_cells`, session and log tools, and documentation search. `--notebook` offers the full notebook tool set described under [Available tools](#available-tools-24). The connected mode always offers the full set.
 
@@ -62,7 +67,7 @@ By default the server keeps MCP sessions: it issues an `Mcp-Session-Id` on `init
 Maxima sessions persist across requests in both modes. Each request, or each MCP session, gets a copy of the server that shares one set of Maxima sessions, so `y: 3$` in one stateless POST leaves `y` set for the next. The copies share `evaluate_cells`' kept sessions too, so a stateless POST that appends a cell to an earlier POST's list runs only that cell. The token and the `Host` check work the same in both modes.
 
 ```sh
-aximar-mcp --http --stateless --address 0.0.0.0 --port 8081 --token "$AXIMAR_TOKEN"
+aximar-mcp --http --stateless --preload none --address 0.0.0.0 --port 8081 --token "$AXIMAR_TOKEN"
 ```
 
 ### Connected mode (embedded in Tauri app)
@@ -205,7 +210,7 @@ These answer from the same core API as the desktop window (`catalog::queries`), 
 
 ### Session
 
-- **get_session_status()** -- Get current status (Starting/Ready/Busy/Stopped/Error).
+- **get_session_status()** -- Get current status (Starting/Ready/Busy/Stopped/Error), and `failed_preloads`: each package the session failed to preload, with Maxima's `message`.
 - **restart_session()** -- Kill and restart the Maxima process.
 - **list_variables()** -- List user-defined variables.
 - **kill_variable(name)** -- Remove a variable from the session.

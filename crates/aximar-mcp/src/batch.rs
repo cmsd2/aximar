@@ -26,7 +26,8 @@ pub async fn run(input_path: &str, output_path: Option<&str>) -> anyhow::Result<
     let packages = Arc::new(PackageCatalog::load());
 
     // Read configuration from environment
-    let session_settings = crate::config::session_settings_from_env();
+    let session_settings =
+        crate::config::session_settings_from_env(None).map_err(|e| anyhow::anyhow!("{e}"))?;
     let eval_timeout = session_settings.eval_timeout;
 
     // Read notebook
