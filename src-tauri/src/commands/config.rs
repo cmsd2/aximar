@@ -8,7 +8,7 @@ use tokio_util::sync::CancellationToken;
 use aximar_core::error::AppError;
 use aximar_core::maxima::backend::{decode_wsl_output, Backend, BackendKind, ContainerEngine};
 use aximar_core::maxima::noconsole::hide_console_window;
-use aximar_core::session_ops::SessionSettings;
+use aximar_core::session_ops::{Preload, SessionSettings};
 
 use crate::i18n;
 use crate::state::AppState;
@@ -749,6 +749,8 @@ impl AppConfig {
             ),
             maxima_path: self.maxima_path.clone(),
             eval_timeout: self.eval_timeout,
+            // No settings row yet: ax-plots, as before preloads existed
+            preload: Preload::defaults(),
         }
     }
 }

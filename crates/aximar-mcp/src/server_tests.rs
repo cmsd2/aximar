@@ -19,6 +19,7 @@ fn local_settings() -> SessionSettingsProvider {
         backend: Backend::Local,
         maxima_path: None,
         eval_timeout: 30,
+        ..Default::default()
     }
     .fixed()
 }
@@ -520,6 +521,54 @@ async fn get_session_status_stopped() {
             .await,
     );
     assert_eq!(v["status"], "Stopped");
+    assert_eq!(v["failed_preloads"], serde_json::json!([]));
+}
+
+#[tokio::test]
+#[ignore = "requires Maxima to be installed"]
+async fn failed_preload_shows_in_status_and_log() {
+    let settings = SessionSettings {
+        preload: vec![aximar_core::session_ops::Preload::Package(
+            "no_such_package".into(),
+        )],
+        ..Default::default()
+    };
+    let s = AximarMcpServer::new(
+        Arc::new(Mutex::new(NotebookRegistry::new())),
+        Arc::new(Catalog::load()),
+        Arc::new(PackageCatalog::load()),
+        settings.fixed(),
+        false,
+    );
+    let v = parse_ok(
+        s.evaluate_expression(Parameters(EvaluateExpressionParams {
+            expression: "1+1;".into(),
+            notebook_id: None,
+        }))
+        .await,
+    );
+    assert_eq!(v["text_plain"], "2", "{v}");
+
+    let v = parse_ok(
+        s.get_session_status(Parameters(NotebookIdParam { notebook_id: None }))
+            .await,
+    );
+    assert_eq!(v["failed_preloads"][0]["package"], "no_such_package", "{v}");
+
+    let v = parse_ok(
+        s.get_server_log(Parameters(GetServerLogParams {
+            stream: Some("stderr".into()),
+            limit: None,
+            notebook_id: None,
+        }))
+        .await,
+    );
+    let logged = v["log"].as_array().unwrap().iter().any(|entry| {
+        entry["line"]
+            .as_str()
+            .is_some_and(|line| line.contains("preload no_such_package failed"))
+    });
+    assert!(logged, "{v}");
 }
 
 // ── Log tools ────────────────────────────────────────────────────────
@@ -1429,6 +1478,7 @@ async fn sessions_use_the_settings_in_force_when_they_start() {
         backend: Backend::Local,
         maxima_path: None,
         eval_timeout: 30,
+        ..Default::default()
     }));
     let provided = current.clone();
     let s = AximarMcpServer::new(

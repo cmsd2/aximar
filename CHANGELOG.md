@@ -9,6 +9,18 @@ see the `v*` releases on GitHub.
 
 ### aximar-mcp
 
+- **`--preload` chooses what each new session loads.** `--preload`, or
+  `AXIMAR_PRELOAD` without it, takes `none` or a comma-separated list of
+  packages, such as `ax-plots,distrib`. The default, `ax-plots`, keeps
+  today's behaviour: it loads the ax-plots that mxpm installed when there
+  is one, and aximar's bundled copy otherwise. A server whose Maxima image
+  already holds its packages passes `--preload none` and skips the bundled
+  copy, which took about 0.5 s per session. A preload that fails is logged
+  on stderr and listed in `get_session_status` as `failed_preloads`, and the
+  session starts anyway. Plot capture works whatever the session preloads.
+- **A new session sets itself up in one evaluation.** The TeX settings, the
+  plot settings and the preloads run as one evaluation instead of three.
+  The desktop app gets this too.
 - **`--stateless` serves HTTP without MCP sessions.** With `--http
   --stateless`, each POST stands alone: the server issues and reads no
   `Mcp-Session-Id`, takes `tools/list` and `tools/call` with no

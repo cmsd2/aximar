@@ -605,6 +605,7 @@ impl ServerCore {
         let status = ctx.session.status();
         success_json(&serde_json::json!({
             "status": format!("{:?}", status),
+            "failed_preloads": ctx.session.failed_preloads(),
         }))
     }
 
@@ -1299,7 +1300,7 @@ Unicode Greek letters (α, β, γ, θ, π, etc.) are translated to Maxima symbol
     // ── Session tools ─────────────────────────────────────────────
 
     #[tool(
-        description = "Get the current Maxima session status: Starting, Ready, Busy, Stopped, or Error."
+        description = "Get the current Maxima session status: Starting, Ready, Busy, Stopped, or Error, and any packages the session failed to preload (`failed_preloads`, each with `package` and Maxima's `message`)."
     )]
     async fn get_session_status(
         &self,

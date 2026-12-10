@@ -30,7 +30,9 @@ See proposal.md for why. The relevant code today:
 
 ### Setup is one evaluation, with each preload guarded
 
-Setup sends the Lisp helpers as today, then one evaluation: the texput setup, the plot options, and each preload wrapped as `errcatch(load("…"))` (or the bundled code inside a `block`), collecting which preloads failed into a list the reader returns. aximar-core logs each failure with the package name and Maxima's message, and records it on the session so `get_session_status` can report it. Setup already runs before `start_new_session` numbering, so client cells still start at `execution_count` 1.
+Setup sends the Lisp helpers as today, then one evaluation: the texput setup, the plot options, and each preload. aximar-core logs each failure with the package name and Maxima's message, and records it on the session so `get_session_status` can report it. Setup already runs before `start_new_session` numbering, so client cells still start at `execution_count` 1.
+
+As built: a third `:lisp` line defines `ax__preload(name)`, which runs `errcatch(load(name))` and, on failure, prints `aximar-preload-failed: <name> <message>` from Lisp, with the message from `errormsg()` on one line. Printing from Lisp keeps the line from wrapping at Maxima's line width. The output parser drops any line holding `__AXIMAR_`, and a line after an error counts as part of that error, so aximar reads the marker lines from the result's text and error together. The bundled ax-plots goes into the evaluation inline, unguarded, since a `.mac` file of definitions can't sit inside a `block`; Maxima carries on with the next statement after an error, so a failure there doesn't stop the later preloads. `MaximaProcess::evaluations` counts evaluations for the test that setup takes one.
 
 ### The sentinel is the last thing written, on both streams
 

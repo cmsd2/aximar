@@ -129,6 +129,10 @@ pub struct MaximaProcess {
     /// also detects debugger prompts (`dbm:N>`). When false, uses
     /// simpler line-based reading (sentinel only).
     debug_mode: bool,
+    /// How many evaluations `protocol::evaluate` and
+    /// `protocol::evaluate_with_packages` have sent, so tests can check
+    /// how many a session's setup takes.
+    evaluations: u64,
     /// kernel-events envelope stream from the child process's fd 3.
     /// `None` for backends where fd inheritance isn't wired (Docker,
     /// WSL, SSH) and for platforms / configurations where the channel
@@ -537,6 +541,7 @@ impl MaximaProcess {
             container_name,
             output_sink,
             debug_mode: false,
+            evaluations: 0,
             #[cfg(unix)]
             events_rx: events_rx_slot,
             #[cfg(unix)]
@@ -866,6 +871,21 @@ impl MaximaProcess {
     /// to sentinels. Call this after `debugmode(true)$` in Maxima.
     pub fn set_debug_mode(&mut self, enabled: bool) {
         self.debug_mode = enabled;
+    }
+
+    /// Count an evaluation sent to Maxima.
+    pub(crate) fn count_evaluation(&mut self) {
+        self.evaluations += 1;
+    }
+
+    /// How many evaluations this process has run, setup included.
+    pub fn evaluations(&self) -> u64 {
+        self.evaluations
+    }
+
+    /// Add a line of aximar's own to the output log, on `stream`.
+    pub fn log_line(&self, line: &str, stream: &str) {
+        self.emit_output(line, stream);
     }
 
     fn emit_output(&self, line: &str, stream: &str) {

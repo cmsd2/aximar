@@ -57,6 +57,12 @@ struct Cli {
     /// 0 keeps none.
     #[arg(long, default_value_t = aximar_mcp::cell_list::DEFAULT_CELL_CACHE_SIZE)]
     cell_cache_size: usize,
+
+    /// Packages each new session loads before its first cell: `none`, or a
+    /// comma-separated list such as `ax-plots,distrib`. Overrides
+    /// AXIMAR_PRELOAD. [default: ax-plots]
+    #[arg(long)]
+    preload: Option<String>,
 }
 
 #[derive(Subcommand)]
@@ -130,7 +136,21 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!("Loaded function catalog and packages");
 
     // Read configuration from environment
-    let session_settings = aximar_mcp::config::session_settings_from_env();
+    let session_settings = aximar_mcp::config::session_settings_from_env(cli.preload.as_deref())
+        .map_err(|e| anyhow::anyhow!("--preload: {e}"))?;
+    let preloads: Vec<String> = session_settings
+        .preload
+        .iter()
+        .map(|p| p.to_string())
+        .collect();
+    tracing::info!(
+        "Sessions preload: {}",
+        if preloads.is_empty() {
+            "none".to_string()
+        } else {
+            preloads.join(", ")
+        }
+    );
 
     // Create registry with one default notebook/session
     let registry = Arc::new(Mutex::new(NotebookRegistry::new()));
