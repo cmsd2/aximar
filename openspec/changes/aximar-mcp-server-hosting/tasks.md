@@ -33,8 +33,8 @@
 
 - [x] 5.1 Build the Linux targets in `release-tools.yml` with `cargo zigbuild --target <triple>.2.34`; verify on a branch run that both Linux artifacts build
 - [x] 5.2 Add a workflow step that fails when `objdump -T` shows a glibc symbol version newer than 2.34 in any Linux binary, and runs each binary's `--help`; verify it fails on a deliberately native build and passes on the zigbuild one
-- [ ] 5.3 Verify the aarch64 `aximar-mcp` from a pre-release runs `--help` on Amazon Linux 2023 (by hand, on manicule-cloud's instance)
+- [x] 5.3 Verify the aarch64 `aximar-mcp` from a pre-release runs `--help` on Amazon Linux 2023 (by hand, on manicule-cloud's instance)
 
 ## 6. End to end on the server
 
-- [ ] 6.1 On manicule-cloud's instance, with the pre-release binary, `--http --stateless --preload none` and a Maxima core holding the whitelist: measure a new session's first result, `1+1` and a 20-cell `evaluate_cells` replay, and record them in manicule-cloud's `spikes/maxima-build/README.md`; verify the first result is under 0.5 s and the replay costs no fixed wait per cell
+- [x] 6.1 On manicule-cloud's instance, with the pre-release binary, `--http --stateless --preload none` and a Maxima core holding the whitelist: measure a new session's first result, `1+1` and a 20-cell `evaluate_cells` replay, and record them in manicule-cloud's `spikes/maxima-build/README.md`; verify the first result is under 0.5 s and the replay costs no fixed wait per cell
