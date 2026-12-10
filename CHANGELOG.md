@@ -7,6 +7,17 @@ see the `v*` releases on GitHub.
 
 ## [Unreleased]
 
+### aximar-mcp
+
+- **`--stateless` serves HTTP without MCP sessions.** With `--http
+  --stateless`, each POST stands alone: the server issues and reads no
+  `Mcp-Session-Id`, takes `tools/list` and `tools/call` with no
+  `initialize` first, and answers with a JSON body instead of an event
+  stream. A front that forwards one call at a time, such as a serverless
+  function, can now call aximar-mcp directly. Maxima sessions still
+  persist across requests, and the bearer token and `Host` check work as
+  before. Without the flag, HTTP behaves as in 0.8.0.
+
 ## [0.8.0] — 2026-12-09
 
 ### aximar-core

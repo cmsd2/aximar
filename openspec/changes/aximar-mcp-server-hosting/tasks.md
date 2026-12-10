@@ -25,9 +25,9 @@
 
 ## 4. Stateless HTTP (one PR)
 
-- [ ] 4.1 Check rmcp 1.8's stateless mode: does `tools/call` without `initialize` work, and are responses JSON with `with_json_response(true)`; record the answer in design.md; verify with a throwaway integration test against `StreamableHttpService`
-- [ ] 4.2 Add `--stateless` (requires `--http`), building the service in stateless JSON mode; if 4.1 found `initialize` required, handle it as design.md's risk says; verify with integration tests `stateless_call_without_initialize`, `stateless_state_persists_across_requests` (needs Maxima) and `stateless_still_requires_the_token`, and `stateful_requires_a_session_id` for the default
-- [ ] 4.3 Document `--stateless` in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
+- [x] 4.1 Check rmcp 1.8's stateless mode: does `tools/call` without `initialize` work, and are responses JSON with `with_json_response(true)`; record the answer in design.md; verify with a throwaway integration test against `StreamableHttpService`
+- [x] 4.2 Add `--stateless` (requires `--http`), building the service in stateless JSON mode; if 4.1 found `initialize` required, handle it as design.md's risk says; verify with integration tests `stateless_call_without_initialize`, `stateless_state_persists_across_requests` (needs Maxima) and `stateless_still_requires_the_token`, and `stateful_requires_a_session_id` for the default
+- [x] 4.3 Document `--stateless` in `docs/mcp-server.md` and the CHANGELOG; verify fmt and clippy are clean
 
 ## 5. Linux releases for glibc 2.34 (one PR)
 

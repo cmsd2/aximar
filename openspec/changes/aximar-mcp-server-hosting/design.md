@@ -64,6 +64,8 @@ Each session is about 40 MB idle on SBCL, so the default costs well under 200 MB
 
 `--stateless` sets `with_stateful_mode(false)` and `with_json_response(true)`, and drops the `LocalSessionManager`. Each request gets a server clone, which shares the registry and the cell-list cache, so Maxima state persists exactly as across MCP sessions today. Authentication and the Host check stay as they are; a non-loopback bind already disables the Host allowlist, and the bearer token is the access control.
 
+**Checked (task 4.1): rmcp 1.8 needs no `initialize` in stateless mode.** With `stateful_mode` off, `StreamableHttpService::handle_post` wraps each request in a `OneshotTransport` and starts the server with `serve_directly`, which skips the handshake, so `tools/list` and `tools/call` reach the handler on their own. An `initialize`, if a client sends one, goes to the handler too and gets its usual answer. With `json_response` on, the response is one `application/json` body; without it, an event stream. Notifications get `202 Accepted`, and GET and DELETE get `405`. rmcp still requires `Accept` to name both `application/json` and `text/event-stream`, and checks `MCP-Protocol-Version` when a request sends it. The session manager goes unused, so `--stateless` passes rmcp's `NeverSessionManager`. The integration test `stateless_call_without_initialize` confirms this against the binary, so the risk's mitigation isn't needed.
+
 ### Linux releases built against glibc 2.34
 
 Build the Linux targets with `cargo zigbuild --target <triple>.2.34` on the existing runners, then run a check over each binary: `objdump -T` must show no `GLIBC_2.3[5-9]` or later symbol versions. zigbuild keeps the runners and the release layout; it only changes the link step.
@@ -74,7 +76,7 @@ Build the Linux targets with `cargo zigbuild --target <triple>.2.34` on the exis
 
 ## Risks / Trade-offs
 
-- [rmcp's stateless mode may need `initialize` before `tools/call`] → Check it first (task 4.1). If it does, aximar-mcp answers `initialize` itself and serves `tools/*` through rmcp's handler directly, or the front sends `initialize` in the same request batch.
+- [rmcp's stateless mode may need `initialize` before `tools/call`] → Check it first (task 4.1). If it does, aximar-mcp answers `initialize` itself and serves `tools/*` through rmcp's handler directly, or the front sends `initialize` in the same request batch. Checked: it doesn't (see the stateless HTTP decision).
 - [A `:lisp` line inside the evaluation input could change how a cell's last error is reported] → The Maxima-backed tests for errors, `%` and labels run against the new input before anything else changes.
 - [Cached sessions hold Maxima processes while idle] → The LRU bound and the per-session size keep it small; `--cell-cache-size 0` turns the cache off.
 - [A cached session hides state outside Maxima's own variables, such as files a cell wrote] → Accepted: a hit happens only when the identical cells ran in the identical order, which would write the same files. Clients that need a fresh process call with a changed ID.
