@@ -20,20 +20,11 @@ import { useMaxima } from "./hooks/useMaxima";
 import { useNotebookEvents } from "./hooks/useNotebookEvents";
 import { useTheme } from "./hooks/useTheme";
 import { useSystemChrome } from "./hooks/useSystemChrome";
-import {
-  nbGetState,
-  nbLoadTemplate,
-} from "./lib/notebook-commands";
-import {
-  getHasSeenWelcome,
-  setHasSeenWelcome,
-} from "./lib/notebooks-client";
 import { getConfig } from "./lib/config-client";
 import { applyConfig } from "./lib/apply-config";
 import { activateLanguage } from "./lib/i18n";
 import { applyPreview, setPreviewError, type PreviewCatalog } from "./lib/translation-preview";
 import { useNotebookStore, useActiveAnyTab } from "./store/notebookStore";
-import { mapSyncCells } from "./hooks/useNotebookEvents";
 import { PlotViewer } from "./components/PlotViewer";
 import { DropOverlay } from "./components/DropOverlay";
 import { useFileDrop } from "./hooks/useFileDrop";
@@ -193,43 +184,6 @@ function App() {
       unlisten.then((fn) => fn());
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // First-launch: load welcome notebook
-  useEffect(() => {
-    getHasSeenWelcome()
-      .then(async (seen) => {
-        if (!seen) {
-          // Load the welcome notebook into the first notebook
-          const activeId = useNotebookStore.getState().activeNotebookId;
-          await nbLoadTemplate("welcome", activeId ?? undefined);
-          // Re-sync the frontend store with the post-load backend
-          // state.  useNotebookEvents runs nbList → addTab →
-          // nbGetState concurrently with this effect; if its
-          // applyBackendState lands after the load's events, the store
-          // ends up with the pre-load empty cell instead of the welcome
-          // cells.  Refetching here closes that race window.
-          if (activeId) {
-            try {
-              const state = await nbGetState(activeId);
-              useNotebookStore.getState().applyBackendState(
-                state.notebook_id,
-                mapSyncCells(state.cells),
-                state.effect,
-                state.cell_id ?? undefined,
-                state.can_undo,
-                state.can_redo,
-                state.trusted,
-              );
-            } catch (e) {
-              addLogEntry("error", `Failed to re-sync welcome notebook: ${e}`, "init");
-            }
-          }
-          await setHasSeenWelcome();
-        }
-      })
-      .catch((e) => addLogEntry("error", `Failed to load welcome notebook: ${e}`, "init"));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
 
   // --- Warn on close with unsaved changes ---
 

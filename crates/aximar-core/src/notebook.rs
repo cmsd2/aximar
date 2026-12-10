@@ -6,7 +6,7 @@ use crate::maxima::labels::LabelContext;
 use crate::maxima::notes::{self, Note};
 use crate::maxima::output::OutputEvent;
 use crate::maxima::types::{ErrorInfo, EvalResult};
-use crate::notebooks::format::LoadedCell;
+use crate::notebooks::format::{LoadedCell, NotebookFile};
 
 use crate::commands::{CommandEffect, NotebookCommand};
 
@@ -176,6 +176,16 @@ impl Notebook {
             undo_future: Vec::new(),
             trusted: true,
         }
+    }
+
+    /// A notebook holding a file's cells and metadata, with nothing to
+    /// undo.  Like `LoadNotebook` on an empty notebook, minus the undo
+    /// step back to it.
+    pub fn from_file(file: NotebookFile) -> Self {
+        let mut nb = Self::empty();
+        nb.metadata = file.metadata;
+        nb.load_cells_from_list(file.cells);
+        nb
     }
 
     pub fn cells(&self) -> &[Cell] {

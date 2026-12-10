@@ -50,14 +50,6 @@ export async function listTemplates(): Promise<TemplateSummary[]> {
   return invoke<TemplateSummary[]>("list_templates");
 }
 
-export async function getHasSeenWelcome(): Promise<boolean> {
-  return invoke<boolean>("get_has_seen_welcome");
-}
-
-export async function setHasSeenWelcome(): Promise<void> {
-  return invoke<void>("set_has_seen_welcome");
-}
-
 /** Save a notebook to `path`, after sending the backend any input edits
  *  still waiting on the debounce timer.  The `path_changed` event then sets
  *  the tab's title and save path. */
