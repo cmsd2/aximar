@@ -38,9 +38,9 @@ pub async fn evaluate_expression(
     if let TrustDecision::NeedsTrust { functions } = decision {
         return Ok(EvalResult {
             cell_id,
-            error: Some(format!(
-                "Dangerous function(s) blocked: {}. Trust the notebook to run them.",
-                functions.join(", ")
+            error: Some(safety::blocked_message(
+                &functions,
+                "Trust the notebook to run dangerous calls.",
             )),
             is_error: true,
             ..Default::default()
@@ -48,7 +48,7 @@ pub async fn evaluate_expression(
     }
     // Unicode and label references, as for cells; a label with no value is
     // reported as the result's error
-    let expression = match prepare_input(&expression, &labels) {
+    let expression = match prepare_input(&expression, &labels, &state.packages) {
         Ok(prepared) => prepared,
         Err(InputError(message)) => {
             return Ok(EvalResult {

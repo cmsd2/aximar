@@ -730,7 +730,7 @@ async fn evaluate_expression_rejects_dangerous_input() {
         .await;
     assert!(result.is_err());
     let msg = result.unwrap_err();
-    assert!(msg.contains("Dangerous function(s) blocked"));
+    assert!(msg.contains("Blocked dangerous call"), "{msg}");
     assert!(msg.contains("system"));
 }
 
@@ -746,7 +746,7 @@ async fn evaluate_expression_allows_safe_input() {
         .await;
     // It will error due to no Maxima session, but NOT from safety gate
     if let Err(msg) = &result {
-        assert!(!msg.contains("Dangerous function"));
+        assert!(!msg.contains("Blocked dangerous call"));
     }
 }
 
@@ -762,7 +762,7 @@ async fn evaluate_expression_allows_dangerous_with_flag() {
         .await;
     if let Err(msg) = &result {
         assert!(
-            !msg.contains("Dangerous function"),
+            !msg.contains("Blocked dangerous call"),
             "Should not be blocked by safety: {msg}"
         );
     }
@@ -794,8 +794,9 @@ async fn run_cell_rejects_dangerous_in_headless() {
     // New notebooks start trusted, but standalone ignores the flag
     assert!(result.is_err());
     let msg = result.unwrap_err();
-    assert!(msg.contains("Dangerous function(s) blocked"));
-    assert!(msg.contains("--allow-dangerous"), "{msg}");
+    assert!(msg.contains("Blocked dangerous call"), "{msg}");
+    assert!(msg.contains("This server doesn't allow"), "{msg}");
+    assert!(!msg.contains("--allow-dangerous"), "{msg}");
 }
 
 #[tokio::test]
@@ -822,7 +823,7 @@ async fn run_cell_allows_safe_input_in_headless() {
         .await;
     if let Err(msg) = &result {
         assert!(
-            !msg.contains("Dangerous function"),
+            !msg.contains("Blocked dangerous call"),
             "Should not be blocked by safety: {msg}"
         );
     }
@@ -840,7 +841,7 @@ async fn evaluate_expression_allows_known_package_load() {
         .await;
     if let Err(msg) = &result {
         assert!(
-            !msg.contains("Dangerous function"),
+            !msg.contains("Blocked dangerous call"),
             "Known package should not be blocked: {msg}"
         );
     }
@@ -857,8 +858,58 @@ async fn evaluate_expression_blocks_unknown_load() {
         .await;
     assert!(result.is_err());
     let msg = result.unwrap_err();
-    assert!(msg.contains("Dangerous function(s) blocked"));
+    assert!(msg.contains("Blocked dangerous call"), "{msg}");
     assert!(msg.contains("load"));
+}
+
+#[tokio::test]
+async fn evaluate_expression_blocks_unknown_bare_load() {
+    let s = build_server();
+    let msg = s
+        .evaluate_expression(Parameters(EvaluateExpressionParams {
+            expression: "load(no_such_package)$".into(),
+            notebook_id: None,
+        }))
+        .await
+        .expect_err("an unknown bare name is blocked");
+    assert!(
+        msg.starts_with("Blocked dangerous call: load (loads a file that is not a known package)."),
+        "{msg}"
+    );
+    assert!(msg.contains("This server doesn't allow"), "{msg}");
+    assert!(msg.contains("load(\"linearalgebra\")"), "{msg}");
+    assert!(!msg.contains("--allow-dangerous"), "{msg}");
+}
+
+#[tokio::test]
+async fn evaluate_cells_allows_bare_package_load() {
+    let s = build_server();
+    // Not blocked by the trust check (may still fail without Maxima)
+    let result = s
+        .core
+        .do_evaluate_cells(vec![aximar_core::cell_list::Cell {
+            id: "a".into(),
+            code: "load(linearalgebra)$".into(),
+        }])
+        .await;
+    if let Err(msg) = &result {
+        assert!(!msg.contains("Blocked dangerous call"), "{msg}");
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires Maxima to be installed"]
+async fn evaluate_expression_loads_bare_package_name() {
+    let s = build_server();
+    let v = parse_ok(
+        s.evaluate_expression(Parameters(EvaluateExpressionParams {
+            expression: "load(linearalgebra)$ jacobian([x*y],[x,y]);".into(),
+            notebook_id: None,
+        }))
+        .await,
+    );
+    assert_eq!(v["is_error"], false, "{v}");
+    assert_eq!(v["text_plain"], "matrix([y,x])", "{v}");
 }
 
 // ── run_all_cells status reporting ───────────────────────────────────
@@ -920,10 +971,9 @@ fn needs_trust_entry_is_not_success() {
             allow_dangerous: false,
         },
     );
-    assert!(entry["message"]
-        .as_str()
-        .unwrap()
-        .contains("--allow-dangerous"));
+    let message = entry["message"].as_str().unwrap();
+    assert!(message.contains("This server doesn't allow"), "{message}");
+    assert!(message.contains("load(\"linearalgebra\")"), "{message}");
 }
 
 #[test]

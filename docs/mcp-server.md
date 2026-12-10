@@ -151,6 +151,10 @@ Code that calls `system`, `batch`, `writefile` and similar functions, or loads a
 
 In both modes `load` of a Maxima share package (`load("distrib")`) or of a package installed with mxpm (`load("numerics")`, or a file it ships such as `load("numerics-optimize")`) is not a dangerous call.
 
+`load` evaluates its argument, so the check can't trust a bare symbol by its spelling: `linearalgebra: "/tmp/evil.mac"$ load(linearalgebra)$` would load the file. Instead, input preparation rewrites `load(name)`, where `name` is a bare symbol that names a known package, to `load("name")` before the code runs, and the check reads the rewritten code. `load(linearalgebra)$` therefore loads the share package, whatever value `linearalgebra` holds. A bare symbol that names no known package, such as `load(helpers)`, stays blocked. The rewrite leaves strings and comments alone.
+
+A blocked call's error names each blocked function and what it does. In standalone mode it says the server doesn't allow dangerous calls, since a client can't change the server's switches; `--allow-dangerous` is for whoever runs the server. When `load` is blocked, the error adds that a package loads when its name is quoted, as in `load("linearalgebra")`. In connected mode the error says to trust the notebook in the Aximar window.
+
 The check matches names in the cell text, so it warns about notebooks that use these functions openly but cannot stop one written to get past it (see `docs/security.md`).
 
 `aximar-mcp run <notebook>` does not apply the check: running the command is the decision to run the notebook, so every cell runs. `run --allow-dangerous` is still accepted, with a warning that it is no longer needed.

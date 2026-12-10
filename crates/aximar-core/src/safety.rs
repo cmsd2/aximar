@@ -2,6 +2,7 @@ use std::path::Path;
 
 use crate::catalog::doc_index::maxima_userdir;
 use crate::catalog::packages::PackageCatalog;
+use crate::maxima::code_spans::{spans, Span};
 use crate::notebook::Notebook;
 
 /// Who decides whether dangerous calls may run.
@@ -30,6 +31,10 @@ pub enum TrustDecision {
 /// The one trust check for cells, run-all and expressions, from either
 /// front end.  A trusted notebook (interactive) or `--allow-dangerous`
 /// (headless) allows everything; otherwise any dangerous call blocks the run.
+///
+/// The check reads `input` as input preparation will send it, after
+/// [`quote_package_loads`]: `load(linearalgebra)` passes because it runs as
+/// `load("linearalgebra")`.
 pub fn check_trust(
     notebook: &Notebook,
     input: &str,
@@ -43,7 +48,8 @@ pub fn check_trust(
     if allowed {
         return TrustDecision::Allowed;
     }
-    let functions: Vec<String> = detect_dangerous_calls(input, Some(packages))
+    let quoted = quote_package_loads(input, packages);
+    let functions: Vec<String> = detect_dangerous_calls(&quoted, Some(packages))
         .into_iter()
         .map(|call| call.function_name)
         .collect();
@@ -52,6 +58,139 @@ pub fn check_trust(
     } else {
         TrustDecision::NeedsTrust { functions }
     }
+}
+
+/// A message for a run the trust check blocked: the blocked functions and
+/// what each does, then `remedy`, which says what would let them run where
+/// the message is shown.  When `load` is blocked, the message ends with how
+/// to load a package.
+pub fn blocked_message(functions: &[String], remedy: &str) -> String {
+    let calls: Vec<String> = functions
+        .iter()
+        .map(|name| match describe(name) {
+            Some(what) => format!("{name} ({what})"),
+            None => name.clone(),
+        })
+        .collect();
+    let plural = if functions.len() == 1 { "" } else { "s" };
+    let mut message = format!(
+        "Blocked dangerous call{plural}: {}. {remedy}",
+        calls.join(", ")
+    );
+    if functions.iter().any(|name| name == "load") {
+        message.push_str(LOAD_HINT);
+    }
+    message
+}
+
+/// How to load a package without trust, added to a message when `load` is
+/// blocked.
+const LOAD_HINT: &str = " To load a Maxima share package or a package installed with mxpm, \
+     quote its name, as in load(\"linearalgebra\").";
+
+/// What the dangerous function `name` does.
+fn describe(name: &str) -> Option<&'static str> {
+    if name == "load" {
+        return Some(LOAD_DESCRIPTION);
+    }
+    DANGEROUS_FUNCTIONS
+        .iter()
+        .find(|(function, _)| *function == name)
+        .map(|(_, what)| *what)
+}
+
+const LOAD_DESCRIPTION: &str = "loads a file that is not a known package";
+
+/// Quote the name in `load(name)` when `name` is a bare symbol naming a
+/// package the trust check accepts in quotes: one in the package catalog, a
+/// file in Maxima's share directory, or a package mxpm installed.
+///
+/// `load` evaluates its argument, so a bare symbol could hold any file name
+/// (`linearalgebra: "/tmp/evil.mac"$ load(linearalgebra)$`).  The quoted
+/// literal ignores any value, so the rewritten call loads the package the
+/// name says.  Other arguments, and text in strings and comments, are left
+/// alone.  A bare symbol that names no known package stays as written, and
+/// the trust check blocks it.
+pub fn quote_package_loads(input: &str, packages: &PackageCatalog) -> String {
+    quote_package_loads_in(input, Some(packages), maxima_userdir().as_deref())
+}
+
+fn quote_package_loads_in(
+    input: &str,
+    packages: Option<&PackageCatalog>,
+    userdir: Option<&Path>,
+) -> String {
+    let mut out = String::with_capacity(input.len());
+    for span in spans(input) {
+        match span {
+            Span::Code(code) => quote_in_code(code, packages, userdir, &mut out),
+            Span::Text(text) => out.push_str(text),
+        }
+    }
+    out
+}
+
+/// Append `code`, a piece with no strings or comments, to `out`, quoting
+/// the name in each `load(name)` of a known package.
+fn quote_in_code(
+    code: &str,
+    packages: Option<&PackageCatalog>,
+    userdir: Option<&Path>,
+    out: &mut String,
+) {
+    let bytes = code.as_bytes();
+    let mut copied = 0;
+    let mut i = 0;
+    while let Some(found) = code[i..].find("load") {
+        let start = i + found;
+        i = start + 4;
+        // `load` must be a whole name: not part of `upload`, `%load`,
+        // `?load` (a Lisp function) or a name with non-ASCII letters
+        if start > 0 && is_name_byte(bytes[start - 1]) {
+            continue;
+        }
+        let Some((name, end)) = bare_load_argument(code, i) else {
+            continue;
+        };
+        if !is_known_load_target(name, packages, userdir) {
+            continue;
+        }
+        let name_start = end - name.len();
+        out.push_str(&code[copied..name_start]);
+        out.push('"');
+        out.push_str(name);
+        out.push('"');
+        copied = end;
+        i = end;
+    }
+    out.push_str(&code[copied..]);
+}
+
+/// A byte that can join `load` into a longer name, or mark it as a Lisp
+/// call or an escaped name.
+fn is_name_byte(b: u8) -> bool {
+    is_word_char(b) || b == b'%' || b == b'?' || b == b'\\' || !b.is_ascii()
+}
+
+/// When `code[from..]` is `(name)`, with optional whitespace, and `name` is
+/// a plain ASCII symbol, return `name` and the offset just past it.
+fn bare_load_argument(code: &str, from: usize) -> Option<(&str, usize)> {
+    let rest = &code[from..];
+    let after_paren = rest.trim_start().strip_prefix('(')?;
+    let arg = after_paren.trim_start();
+    let len = arg
+        .bytes()
+        .take_while(|&b| b.is_ascii_alphanumeric() || b == b'_')
+        .count();
+    let name = &arg[..len];
+    if name.is_empty() || name.as_bytes()[0].is_ascii_digit() {
+        return None;
+    }
+    if !arg[len..].trim_start().starts_with(')') {
+        return None;
+    }
+    let end = code.len() - arg.len() + len;
+    Some((name, end))
 }
 
 /// A dangerous function call detected in Maxima input.
@@ -105,7 +244,7 @@ pub fn detect_dangerous_calls(
         if is_dangerous && seen.insert("load") {
             results.push(DangerousCall {
                 function_name: "load".to_string(),
-                description: "loads an unknown file".to_string(),
+                description: LOAD_DESCRIPTION.to_string(),
             });
         }
     }
@@ -173,10 +312,7 @@ fn check_load_calls(
         // Found load( — extract string argument
         let after_paren = trimmed[1..].trim_start();
         if let Some(arg) = extract_string_arg(after_paren) {
-            let known = packages
-                .is_some_and(|catalog| catalog.get(&arg).is_some() || catalog.is_share_file(&arg));
-            let from_mxpm = userdir.is_some_and(|dir| is_mxpm_package(&arg, dir));
-            if !known && !from_mxpm {
+            if !is_known_load_target(&arg, packages, userdir) {
                 return true;
             }
         } else {
@@ -185,6 +321,19 @@ fn check_load_calls(
         }
     }
     false
+}
+
+/// Whether `load("name")` loads a known package: one in the package
+/// catalog, a file in Maxima's share directory, or a package mxpm installed
+/// under `userdir`.
+fn is_known_load_target(
+    name: &str,
+    packages: Option<&PackageCatalog>,
+    userdir: Option<&Path>,
+) -> bool {
+    let known =
+        packages.is_some_and(|catalog| catalog.get(name).is_some() || catalog.is_share_file(name));
+    known || userdir.is_some_and(|dir| is_mxpm_package(name, dir))
 }
 
 /// Whether `name` is a package installed with mxpm under `userdir`.
@@ -486,6 +635,142 @@ mod tests {
         let missing = Path::new("/nonexistent/maxima-userdir");
         assert!(load_is_dangerous("load(\"numerics\")$", missing));
         assert!(!load_is_dangerous("load(\"distrib\")$", missing));
+    }
+
+    fn quote(input: &str) -> String {
+        quote_package_loads(input, &PackageCatalog::load())
+    }
+
+    #[test]
+    fn bare_package_name_is_quoted() {
+        assert_eq!(quote("load(linearalgebra)$"), "load(\"linearalgebra\")$");
+        assert_eq!(quote("load (distrib);"), "load (\"distrib\");");
+        assert_eq!(
+            quote("load( orthopoly )$ load(draw)$"),
+            "load( \"orthopoly\" )$ load(\"draw\")$"
+        );
+        assert_eq!(
+            quote("load(\n  linearalgebra\n)$"),
+            "load(\n  \"linearalgebra\"\n)$"
+        );
+    }
+
+    #[test]
+    fn quoted_load_is_unchanged() {
+        let input = "load(\"linearalgebra\")$ jacobian([x*y],[x,y]);";
+        assert_eq!(quote(input), input);
+    }
+
+    #[test]
+    fn other_load_arguments_are_unchanged() {
+        for input in [
+            "load(no_such_package)$",
+            "load(f(x))$",
+            "load(linearalgebra, x)$",
+            "load(linearalgebra + 1)$",
+            "load(2d)$",
+            "load()$",
+            "load(%linearalgebra)$",
+            "load(linearalgebra",
+        ] {
+            assert_eq!(quote(input), input);
+        }
+    }
+
+    #[test]
+    fn longer_names_and_lisp_calls_are_unchanged() {
+        for input in [
+            "upload(linearalgebra)$",
+            "load_pathname(linearalgebra)$",
+            "%load(linearalgebra)$",
+            "?load(linearalgebra)$",
+            "\\load(linearalgebra)$",
+            "αload(linearalgebra)$",
+        ] {
+            assert_eq!(quote(input), input);
+        }
+    }
+
+    #[test]
+    fn strings_and_comments_are_unchanged() {
+        let input = "s: \"load(linearalgebra)\"$ /* load(linearalgebra) */ load(distrib)$";
+        assert_eq!(
+            quote(input),
+            "s: \"load(linearalgebra)\"$ /* load(linearalgebra) */ load(\"distrib\")$"
+        );
+        // A comment between the name and its parenthesis stops the rewrite
+        let input = "load(/* the package */ linearalgebra)$";
+        assert_eq!(quote(input), input);
+    }
+
+    #[test]
+    fn mxpm_package_name_is_quoted() {
+        let dir = userdir_with_mxpm_package();
+        let quoted = quote_package_loads_in(
+            "load(numerics)$ load(scratch)$",
+            Some(&PackageCatalog::load()),
+            Some(dir.path()),
+        );
+        assert_eq!(quoted, "load(\"numerics\")$ load(scratch)$");
+    }
+
+    #[test]
+    fn trust_check_accepts_a_bare_package_name() {
+        let blocked = TrustMode::Headless {
+            allow_dangerous: false,
+        };
+        assert_eq!(
+            check(
+                false,
+                "load(linearalgebra)$ jacobian([x*y],[x,y]);",
+                blocked
+            ),
+            TrustDecision::Allowed
+        );
+        // The symbol's value doesn't matter: the quoted name runs
+        assert_eq!(
+            check(
+                false,
+                "linearalgebra: \"/tmp/evil.mac\"$ load(linearalgebra)$",
+                blocked
+            ),
+            TrustDecision::Allowed
+        );
+        assert_eq!(
+            check(false, "load(no_such_package)$", blocked),
+            needs(&["load"])
+        );
+        assert_eq!(
+            check(false, "load(linearalgebra)$ load(my_helpers)$", blocked),
+            needs(&["load"])
+        );
+    }
+
+    #[test]
+    fn blocked_message_names_the_calls_and_the_remedy() {
+        let message = blocked_message(&["system".to_string()], "Trust the notebook.");
+        assert_eq!(
+            message,
+            "Blocked dangerous call: system (executes shell commands). Trust the notebook."
+        );
+    }
+
+    #[test]
+    fn blocked_load_suggests_quoting_a_package_name() {
+        let functions = vec!["system".to_string(), "load".to_string()];
+        let message = blocked_message(&functions, "This server doesn't allow dangerous calls.");
+        assert!(
+            message.starts_with(
+                "Blocked dangerous calls: system (executes shell commands), \
+                 load (loads a file that is not a known package). \
+                 This server doesn't allow dangerous calls."
+            ),
+            "{message}"
+        );
+        assert!(
+            message.ends_with("as in load(\"linearalgebra\")."),
+            "{message}"
+        );
     }
 
     #[test]

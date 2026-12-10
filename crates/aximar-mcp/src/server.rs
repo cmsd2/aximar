@@ -221,15 +221,7 @@ impl ServerCore {
 
     /// Why a run was blocked, and what would let it run.
     pub(crate) fn blocked_message(&self, functions: &[String]) -> String {
-        let names = functions.join(", ");
-        match self.trust_mode {
-            TrustMode::Interactive => format!(
-                "Dangerous function(s) blocked: {names}. The notebook is untrusted; trust it in the Aximar window to run them."
-            ),
-            TrustMode::Headless { .. } => format!(
-                "Dangerous function(s) blocked: {names}. Start the server with --allow-dangerous to allow them."
-            ),
-        }
+        blocked_message(functions, self.trust_mode)
     }
 
     /// The session settings in force now (in connected mode, the app's).
@@ -573,8 +565,8 @@ impl ServerCore {
         // Unicode, and label references as for cells unless the expression
         // keeps Maxima's own labels
         let prepared = match labels {
-            Some(labels) => prepare_input(expression, labels),
-            None => translate_input(expression),
+            Some(labels) => prepare_input(expression, labels, &self.packages),
+            None => translate_input(expression, &self.packages),
         }
         .map_err(|InputError(m)| EvalFailure::Input(m))?;
 
@@ -1206,7 +1198,7 @@ Best practice: run each cell immediately after creating it before moving on to t
                     "cell_id": params.cell_id,
                     "needs_notebook_trust": true,
                     "dangerous_functions": functions,
-                    "message": "Notebook is untrusted. Trust the notebook in the GUI to execute dangerous functions.",
+                    "message": self.core.blocked_message(&functions),
                 })),
                 TrustMode::Headless { .. } => error_result(self.core.blocked_message(&functions)),
             };
@@ -1626,23 +1618,26 @@ pub(crate) fn cell_run_entry(run: &CellRun, mode: TrustMode) -> serde_json::Valu
         }
         CellRunStatus::NeedsTrust => {
             entry["dangerous_functions"] = serde_json::json!(run.dangerous_functions);
-            entry["message"] = trust_hint(mode).into();
+            entry["message"] = blocked_message(&run.dangerous_functions, mode).into();
         }
         CellRunStatus::Empty | CellRunStatus::NotRun => {}
     }
     entry
 }
 
-/// What would let a blocked cell run.
-fn trust_hint(mode: TrustMode) -> &'static str {
-    match mode {
+/// Why a run was blocked, and what would let it run.  Connected to the
+/// desktop app, the user can trust the notebook there.  Standalone, the
+/// client can't change the server's switches, so the message only says the
+/// server doesn't allow the calls; `docs/mcp-server.md` tells the operator
+/// about `--allow-dangerous`.
+pub(crate) fn blocked_message(functions: &[String], mode: TrustMode) -> String {
+    let remedy = match mode {
         TrustMode::Interactive => {
-            "Notebook is untrusted. Trust the notebook in the GUI to execute dangerous functions."
+            "The notebook is untrusted; trust it in the Aximar window to run dangerous calls."
         }
-        TrustMode::Headless { .. } => {
-            "Dangerous functions are blocked. Start the server with --allow-dangerous to allow them."
-        }
-    }
+        TrustMode::Headless { .. } => "This server doesn't allow dangerous calls.",
+    };
+    safety::blocked_message(functions, remedy)
 }
 
 /// Build the top-level `run_all_cells` response.
@@ -1668,10 +1663,10 @@ pub(crate) fn run_all_summary(report: &RunAllReport, mode: TrustMode) -> serde_j
                 StopReason::Error => format!("Cell '{cell_id}' produced an error"),
                 StopReason::NeedsTrust => match mode {
                     TrustMode::Interactive => format!(
-                        "Cell '{cell_id}' was not run because the notebook is untrusted; trust the notebook in the GUI and run again"
+                        "Cell '{cell_id}' was not run because the notebook is untrusted; trust it in the Aximar window and run again"
                     ),
                     TrustMode::Headless { .. } => format!(
-                        "Cell '{cell_id}' was not run because it calls dangerous functions; start the server with --allow-dangerous to allow them"
+                        "Cell '{cell_id}' was not run because it calls dangerous functions this server doesn't allow"
                     ),
                 },
                 StopReason::Failed => format!("Cell '{cell_id}' could not be run"),
