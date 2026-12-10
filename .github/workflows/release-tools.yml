@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "tools-v*"
+  # Builds and checks every target without publishing; the archives become
+  # the run's artifacts instead. gh workflow run release-tools.yml --ref <branch>
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,13 +21,16 @@ jobs:
             target: aarch64-apple-darwin
           - os: macos-latest
             target: x86_64-apple-darwin
-          # Linux builds run on Ubuntu 24.04, so the tools work there and on
-          # newer systems: a binary needs at least the glibc it was built with.
-          # arm64 builds natively on GitHub's arm64 runner.
+          # Linux binaries link against glibc 2.34 through cargo-zigbuild,
+          # so they run on Amazon Linux 2023, Ubuntu 22.04 and later.
+          # Each target builds on a runner of its own architecture, so the
+          # check step can run the binaries.
           - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
+            glibc: "2.34"
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
+            glibc: "2.34"
           - os: windows-latest
             target: x86_64-pc-windows-msvc
           - os: windows-11-arm
@@ -51,8 +57,31 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libssl-dev
 
+      - name: Install Zig (Linux)
+        if: matrix.glibc
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.2
+
+      - name: Install cargo-zigbuild (Linux)
+        if: matrix.glibc
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+
       - name: Build tools
+        if: ${{ !matrix.glibc }}
         run: cargo build --release --target ${{ matrix.target }} -p maxima-lsp -p maxima-dap -p aximar-mcp
+
+      # The .2.34 suffix sets the glibc to link against. Output still goes
+      # to target/<triple>/release, so packaging is the same as elsewhere.
+      - name: Build tools (Linux, glibc ${{ matrix.glibc }})
+        if: matrix.glibc
+        run: cargo zigbuild --release --target ${{ matrix.target }}.${{ matrix.glibc }} -p maxima-lsp -p maxima-dap -p aximar-mcp
+
+      - name: Check glibc symbol versions (Linux)
+        if: matrix.glibc
+        run: scripts/check-glibc.sh ${{ matrix.glibc }} target/${{ matrix.target }}/release/{aximar-mcp,maxima-lsp,maxima-dap}
 
       # The crates' licence notices go beside the binaries; see docs/licences.md
       - name: Package archive (Unix)
@@ -73,8 +102,16 @@ jobs:
             -DestinationPath "aximar-tools-${{ matrix.target }}.zip"
 
       - name: Upload release assets
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           files: aximar-tools-${{ matrix.target }}.*
           draft: true
           generate_release_notes: true
+
+      - name: Upload archive as run artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aximar-tools-${{ matrix.target }}
+          path: aximar-tools-${{ matrix.target }}.*
