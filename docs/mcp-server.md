@@ -8,6 +8,8 @@ Aximar exposes its Maxima CAS capabilities via the [Model Context Protocol](http
 
 The `aximar-mcp` binary runs independently with its own Maxima session, using stdio transport. Suitable for scripted/automated use with Claude Code or other MCP clients.
 
+The `tools-v*` [releases](https://github.com/cmsd2/aximar/releases) carry it for macOS, Windows and Linux. The Linux binaries need glibc 2.34 or later (Amazon Linux 2023, Ubuntu 22.04, Debian 12 and newer); the release workflow builds them with cargo-zigbuild and `scripts/check-glibc.sh` checks each one.
+
 **Setup in Claude Code:**
 
 ```json

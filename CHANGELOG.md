@@ -18,6 +18,15 @@ see the `v*` releases on GitHub.
   persist across requests, and the bearer token and `Host` check work as
   before. Without the flag, HTTP behaves as in 0.8.0.
 
+### Release archives
+
+- **Linux binaries run on glibc 2.34.** The x86_64 and aarch64 Linux
+  archives now link against glibc 2.34 through cargo-zigbuild, so the
+  tools run on Amazon Linux 2023 and Ubuntu 22.04 as well as newer
+  systems. 0.8.0's needed glibc 2.39. The release workflow fails if a
+  Linux binary imports a newer glibc symbol or its `--help` fails. The
+  archives keep their names and layout.
+
 ## [0.8.0] — 2026-12-09
 
 ### aximar-core

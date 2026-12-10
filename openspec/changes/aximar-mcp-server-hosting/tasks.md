@@ -31,8 +31,8 @@
 
 ## 5. Linux releases for glibc 2.34 (one PR)
 
-- [ ] 5.1 Build the Linux targets in `release-tools.yml` with `cargo zigbuild --target <triple>.2.34`; verify on a branch run that both Linux artifacts build
-- [ ] 5.2 Add a workflow step that fails when `objdump -T` shows a glibc symbol version newer than 2.34 in any Linux binary, and runs each binary's `--help`; verify it fails on a deliberately native build and passes on the zigbuild one
+- [x] 5.1 Build the Linux targets in `release-tools.yml` with `cargo zigbuild --target <triple>.2.34`; verify on a branch run that both Linux artifacts build
+- [x] 5.2 Add a workflow step that fails when `objdump -T` shows a glibc symbol version newer than 2.34 in any Linux binary, and runs each binary's `--help`; verify it fails on a deliberately native build and passes on the zigbuild one
 - [ ] 5.3 Verify the aarch64 `aximar-mcp` from a pre-release runs `--help` on Amazon Linux 2023 (by hand, on manicule-cloud's instance)
 
 ## 6. End to end on the server
