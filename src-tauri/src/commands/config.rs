@@ -509,18 +509,19 @@ pub async fn set_theme(app: tauri::AppHandle, theme: Theme) -> Result<(), AppErr
     Ok(())
 }
 
-#[tauri::command]
-pub async fn get_has_seen_welcome(app: tauri::AppHandle) -> Result<bool, AppError> {
-    let (config, _) = read_config(&app)?;
-    Ok(config.has_seen_welcome)
-}
-
-#[tauri::command]
-pub async fn set_has_seen_welcome(app: tauri::AppHandle) -> Result<(), AppError> {
-    let mut config = read_config_for_update(&app)?;
+/// True on the first launch, when the first notebook opens as the welcome
+/// notebook.  Records that it has, so later launches start blank.  An
+/// unreadable config file counts as seen.
+pub fn take_first_launch(app: &tauri::AppHandle) -> bool {
+    let Ok(mut config) = read_config_for_update(app) else {
+        return false;
+    };
+    if config.has_seen_welcome {
+        return false;
+    }
     config.has_seen_welcome = true;
-    write_config(&app, &config)?;
-    Ok(())
+    let _ = write_config(app, &config);
+    true
 }
 
 #[tauri::command]

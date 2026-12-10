@@ -62,12 +62,29 @@ pub fn run() {
                 .skip(1)
                 .filter(|a| !a.starts_with('-'))
                 .collect();
+            // A first launch opens on the welcome notebook, unless it opens
+            // files.  It loads here, before the window can read the
+            // notebook, so the window never shows cells the load replaces.
+            let welcome = file_args.is_empty() && commands::config::take_first_launch(app.handle());
             // setup runs once, so the handle is never already set
             let _ = state.app_handle.set(handle);
             tauri::async_runtime::block_on(async {
                 // Maxima's messages in the user's language
                 let maxima_language = (language != i18n::ENGLISH).then(|| language.clone());
-                state.registry.lock().await.set_language(maxima_language);
+                let mut registry = state.registry.lock().await;
+                registry.set_language(maxima_language);
+                if welcome {
+                    if let Err(e) = registry.start_with_template("welcome") {
+                        tauri_output::emit_app_log(
+                            &state.app_handle,
+                            &state.app_log,
+                            "error",
+                            &format!("Failed to load the welcome notebook: {e}"),
+                            "init",
+                        );
+                    }
+                }
+                drop(registry);
                 if !file_args.is_empty() {
                     *state.initial_file_args.lock().await = Some(file_args);
                 }
@@ -139,8 +156,6 @@ pub fn run() {
             commands::suggestions::get_suggestions,
             commands::notebooks::list_templates,
             commands::notebooks::read_text_file,
-            commands::config::get_has_seen_welcome,
-            commands::config::set_has_seen_welcome,
             commands::config::get_config,
             commands::config::set_config,
             commands::variables::list_variables,

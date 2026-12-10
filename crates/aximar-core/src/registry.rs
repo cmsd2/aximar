@@ -115,6 +115,21 @@ impl NotebookRegistry {
         }
     }
 
+    /// Give the first notebook a built-in template's cells, with nothing
+    /// to undo.  The app does this at startup, before a window or client
+    /// has read the notebook.  Loading a template later replaces the
+    /// cells a window may already show, and running one of those sends a
+    /// cell ID the notebook no longer has.
+    pub fn start_with_template(&mut self, template_id: &str) -> Result<(), String> {
+        let file = crate::notebooks::data::template_file(template_id)
+            .ok_or_else(|| format!("No template named '{template_id}'"))?;
+        self.notebooks.insert(
+            DEFAULT_NOTEBOOK_ID.to_string(),
+            NotebookContext::with(Notebook::from_file(file)),
+        );
+        Ok(())
+    }
+
     /// Set the language of Maxima's translated messages in every notebook:
     /// `None` or `en` for English.  Each session picks it up before its
     /// next cell.
@@ -273,6 +288,28 @@ mod tests {
         let reg = NotebookRegistry::new();
         let ctx = reg.get(DEFAULT_NOTEBOOK_ID).unwrap();
         assert_eq!(ctx.id, DEFAULT_NOTEBOOK_ID);
+    }
+
+    #[test]
+    fn start_with_template_fills_the_first_notebook() {
+        let mut reg = NotebookRegistry::new();
+        reg.start_with_template("welcome").unwrap();
+        let ctx = reg.active_context().unwrap();
+        assert_eq!(ctx.id, DEFAULT_NOTEBOOK_ID);
+        let nb = ctx.notebook.try_lock().unwrap();
+        assert!(nb.cells().len() > 1);
+        assert_eq!(nb.metadata()["aximar"]["template_id"], "welcome");
+        // The window reads these cells first, so no undo leads back to an
+        // empty cell with an ID the window never saw
+        assert!(!nb.can_undo());
+    }
+
+    #[test]
+    fn start_with_unknown_template_errors() {
+        let mut reg = NotebookRegistry::new();
+        assert!(reg.start_with_template("no-such-template").is_err());
+        let ctx = reg.active_context().unwrap();
+        assert_eq!(ctx.notebook.try_lock().unwrap().cells().len(), 1);
     }
 
     #[test]
