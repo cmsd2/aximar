@@ -145,6 +145,23 @@ impl NotebookRegistry {
         })
     }
 
+    /// A new context outside the registry, for a session of its own such as
+    /// a list of cells runs in. It shares the registry's language, and
+    /// [`list`](Self::list) doesn't show it.
+    pub fn detached(&self, id: &str) -> NotebookContextRef {
+        let ctx = NotebookContext::new();
+        NotebookContextRef {
+            id: id.to_string(),
+            language: self.language.clone(),
+            notebook: ctx.notebook,
+            session: ctx.session,
+            capture_sink: ctx.capture_sink,
+            server_log: ctx.server_log,
+            path: None,
+            run_all_cancel: ctx.run_all_cancel,
+        }
+    }
+
     /// Get the active notebook's ID.
     pub fn active_id(&self) -> &str {
         &self.active

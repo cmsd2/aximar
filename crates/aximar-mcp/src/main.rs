@@ -52,6 +52,11 @@ struct Cli {
     /// Allow dangerous functions (system, batch, etc.) without approval.
     #[arg(long)]
     allow_dangerous: bool,
+
+    /// How many sessions `evaluate_cells` keeps for later calls to reuse;
+    /// 0 keeps none.
+    #[arg(long, default_value_t = aximar_mcp::cell_list::DEFAULT_CELL_CACHE_SIZE)]
+    cell_cache_size: usize,
 }
 
 #[derive(Subcommand)]
@@ -137,7 +142,8 @@ async fn main() -> anyhow::Result<()> {
         packages,
         session_settings.fixed(),
         cli.allow_dangerous,
-    );
+    )
+    .with_cell_cache_size(cli.cell_cache_size);
 
     if cli.notebook {
         tracing::info!("Running in notebook mode (full tool set)");

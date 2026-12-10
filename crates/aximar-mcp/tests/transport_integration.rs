@@ -505,6 +505,59 @@ async fn stateless_state_persists_across_requests() {
     child.kill().await.unwrap();
 }
 
+/// Separate stateless requests share `evaluate_cells`' sessions: a request
+/// that appends a cell to an earlier request's list runs only that cell.
+#[tokio::test]
+#[ignore = "requires Maxima to be installed"]
+async fn stateless_requests_share_cell_sessions() {
+    let (mut child, url) = spawn_http_server(&["--stateless", "--no-auth"]).await;
+    let cells = |list: &[(&str, &str)]| -> serde_json::Value {
+        let cells: Vec<_> = list
+            .iter()
+            .map(|(id, code)| serde_json::json!({ "id": id, "code": code }))
+            .collect();
+        serde_json::json!({ "cells": cells })
+    };
+    let three = [("a", "f(x) := x^2$"), ("b", "f(3);"), ("c", "z: 2;")];
+
+    let resp = stateless_post(
+        &plain_client(None),
+        &url,
+        &tool_call_request(1, "evaluate_cells", cells(&three)),
+    )
+    .await;
+    let result: serde_json::Value = serde_json::from_str(tool_text(&resp)).unwrap();
+    assert_eq!(
+        (
+            result["text_plain"].as_str(),
+            result["reused_cells"].as_u64()
+        ),
+        (Some("2"), Some(0)),
+        "{result}"
+    );
+
+    // A separate client, as a forwarding front would be
+    let four = [three[0], three[1], three[2], ("d", "%o2 + %;")];
+    let resp = stateless_post(
+        &plain_client(None),
+        &url,
+        &tool_call_request(2, "evaluate_cells", cells(&four)),
+    )
+    .await;
+    let result: serde_json::Value = serde_json::from_str(tool_text(&resp)).unwrap();
+    assert_eq!(
+        (
+            result["text_plain"].as_str(),
+            result["cell_id"].as_str(),
+            result["reused_cells"].as_u64()
+        ),
+        (Some("11"), Some("d"), Some(3)),
+        "{result}"
+    );
+
+    child.kill().await.unwrap();
+}
+
 /// Stateless mode keeps the bearer token check.
 #[tokio::test]
 async fn stateless_still_requires_the_token() {

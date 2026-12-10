@@ -1,3 +1,4 @@
+use aximar_core::cell_list::Cell;
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{Implementation, ServerCapabilities, ServerInfo};
 use rmcp::{tool, tool_handler, tool_router};
@@ -95,6 +96,29 @@ Unicode Greek letters (α, β, γ, θ, π, etc.) are translated to Maxima symbol
                 },
             )
             .await
+    }
+
+    #[tool(
+        description = "Evaluate a list of cells, in order, in a fresh Maxima session, and return the last cell's result: the same fields evaluate_expression returns, plus `cell_id`, the cell it belongs to. For a client that keeps its notebook itself and replays the cells a result depends on.
+
+Each cell runs as evaluate_expression runs a cell with `cell_id`, with the cells before it in the list as the cells above: `%oN` means the cell numbered N in this list, and a bare `%` the nearest cell above with an output. The first cell that fails stops the list, and its error comes back with its `cell_id`. No state from other calls or sessions is visible.
+
+The server keeps the sessions of recent lists. A call whose cells begin with the same IDs and code as a kept list runs only the cells after them; `reused_cells` says how many it skipped. Cell IDs must be unique in a list.",
+        annotations(read_only_hint = false, destructive_hint = false)
+    )]
+    async fn evaluate_cells(
+        &self,
+        Parameters(params): Parameters<EvaluateCellsParams>,
+    ) -> Result<String, String> {
+        let cells = params
+            .cells
+            .into_iter()
+            .map(|c| Cell {
+                id: c.id,
+                code: c.code,
+            })
+            .collect();
+        self.core.do_evaluate_cells(cells).await
     }
 
     // ── Session management ────────────────────────────────────────
@@ -277,7 +301,9 @@ impl rmcp::handler::server::ServerHandler for SimpleMcpServer {
                  rejected with a hint: write sum(...), integrate(...), diff(...), 2*π.\n\n\
                  Use `evaluate_expression` to run Maxima code. Session state persists \
                  between calls — variables, function definitions, and loaded packages \
-                 carry over. Use `restart_session` to start fresh.\n\n\
+                 carry over. Use `restart_session` to start fresh. To rebuild a \
+                 notebook's state from its cells in one call, use `evaluate_cells`, \
+                 which runs them in a fresh session of their own.\n\n\
                  Many Maxima functions live in loadable packages (e.g. `distrib`, \
                  `linearalgebra`). Use `search_packages` or `list_packages` to discover \
                  available packages and `get_package` to see what functions a package \
@@ -314,10 +340,14 @@ mod tests {
     use super::*;
 
     fn server() -> SimpleMcpServer {
+        server_with_timeout(30)
+    }
+
+    fn server_with_timeout(eval_timeout: u64) -> SimpleMcpServer {
         let settings = SessionSettings {
             backend: Backend::Local,
             maxima_path: None,
-            eval_timeout: 30,
+            eval_timeout,
         };
         SimpleMcpServer::new(ServerCore::new(
             Arc::new(Mutex::new(NotebookRegistry::new())),
@@ -448,6 +478,206 @@ mod tests {
         )
         .unwrap();
         assert_eq!(v["latex"], "3", "{v}");
+    }
+
+    /// Run a list of `(id, code)` cells through `evaluate_cells`.
+    async fn run_cells(
+        s: &SimpleMcpServer,
+        cells: &[(&str, &str)],
+    ) -> Result<serde_json::Value, String> {
+        let cells: Vec<_> = cells
+            .iter()
+            .map(|(id, code)| serde_json::json!({ "id": id, "code": code }))
+            .collect();
+        let params: EvaluateCellsParams =
+            serde_json::from_value(serde_json::json!({ "cells": cells })).unwrap();
+        s.evaluate_cells(Parameters(params))
+            .await
+            .map(|r| serde_json::from_str(&r).unwrap())
+    }
+
+    #[tokio::test]
+    async fn repeated_id_is_rejected() {
+        let s = server();
+        let err = run_cells(&s, &[("a", "1;"), ("b", "2;"), ("a", "3;")])
+            .await
+            .unwrap_err();
+        assert!(err.contains("'a'"), "{err}");
+        assert_eq!(s.core.cell_runner.sessions_started(), 0);
+    }
+
+    #[tokio::test]
+    async fn empty_list_is_rejected() {
+        let s = server();
+        let err = run_cells(&s, &[]).await.unwrap_err();
+        assert!(err.contains("empty"), "{err}");
+        assert_eq!(s.core.cell_runner.sessions_started(), 0);
+    }
+
+    #[test]
+    fn evaluate_cells_takes_a_list_of_ids_and_code() {
+        let tool = SimpleMcpServer::tool_router()
+            .get("evaluate_cells")
+            .cloned()
+            .expect("simple mode offers evaluate_cells");
+        let schema = serde_json::Value::Object((*tool.input_schema).clone());
+        assert_eq!(schema["required"], serde_json::json!(["cells"]), "{schema}");
+        assert_eq!(schema["properties"]["cells"]["type"], "array", "{schema}");
+        // The cell type sits in the schema's definitions
+        let defs = schema["$defs"].as_object().expect("definitions");
+        let cell = defs.values().next().expect("the cell's schema");
+        let mut required: Vec<_> = cell["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap())
+            .collect();
+        required.sort();
+        assert_eq!(required, ["code", "id"], "{schema}");
+    }
+
+    #[tokio::test]
+    async fn a_dangerous_cell_refuses_the_whole_list() {
+        // As evaluate_expression refuses it without --allow-dangerous; the
+        // check runs before any cell, so the first one doesn't run either
+        let s = server();
+        let err = run_cells(&s, &[("a", "x: 1$"), ("b", "system(\"ls\");")])
+            .await
+            .unwrap_err();
+        assert!(
+            err.contains("system") && err.contains("--allow-dangerous"),
+            "{err}"
+        );
+        assert_eq!(s.core.cell_runner.sessions_started(), 0);
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn definitions_carry_forward() {
+        let s = server();
+        let v = run_cells(&s, &[("a", "f(x) := x^2$"), ("b", "f(3);")])
+            .await
+            .unwrap();
+        assert_eq!(
+            (v["text_plain"].as_str(), v["cell_id"].as_str()),
+            (Some("9"), Some("b")),
+            "{v}"
+        );
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn labels_follow_cell_order() {
+        let s = server();
+        let v = run_cells(&s, &[("a", "10;"), ("b", "5;"), ("c", "%o1 + %;")])
+            .await
+            .unwrap();
+        assert_eq!(
+            (v["text_plain"].as_str(), v["execution_count"].as_u64()),
+            (Some("15"), Some(3)),
+            "{v}"
+        );
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn first_failing_cell_stops() {
+        let s = server();
+        let v = run_cells(&s, &[("a", "1/0;"), ("b", "2;")]).await.unwrap();
+        assert_eq!(
+            (
+                v["is_error"].as_bool(),
+                v["cell_id"].as_str(),
+                v["execution_count"].as_u64()
+            ),
+            (Some(true), Some("a"), Some(1)),
+            "{v}"
+        );
+        // Maxima reports 1/0 as 0 to a negative power
+        let error = v["error"].as_str().unwrap();
+        assert!(
+            error.contains("negative exponent") || error.contains("Division by 0"),
+            "{v}"
+        );
+        // The failed list's session closed rather than going into the cache
+        assert_eq!(s.core.cell_runner.cached(), 0);
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn no_leak_between_calls() {
+        let s = server();
+        let v = run_cells(&s, &[("a", "x: 5$"), ("b", "x;")]).await.unwrap();
+        assert_eq!(v["text_plain"], "5", "{v}");
+        let v = run_cells(&s, &[("c", "x;")]).await.unwrap();
+        assert_eq!(v["text_plain"], "x", "{v}");
+        // Nor from the registry's sessions
+        let params: SimpleEvaluateExpressionParams =
+            serde_json::from_value(serde_json::json!({ "expression": "y: 7$" })).unwrap();
+        s.evaluate_expression(Parameters(params)).await.unwrap();
+        let v = run_cells(&s, &[("d", "y;")]).await.unwrap();
+        assert_eq!(v["text_plain"], "y", "{v}");
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn appending_a_cell_runs_only_it() {
+        let s = server();
+        let three = [("a", "f(x) := x^2$"), ("b", "f(3);"), ("c", "z: 2;")];
+        let four = [three[0], three[1], three[2], ("d", "%o2 + %;")];
+        run_cells(&s, &three).await.unwrap();
+        let appended = run_cells(&s, &four).await.unwrap();
+        assert_eq!(appended["reused_cells"], 3, "{appended}");
+        assert_eq!(s.core.cell_runner.sessions_started(), 1);
+
+        // The same result as a new session running all four
+        let fresh = run_cells(&server(), &four).await.unwrap();
+        assert_eq!(fresh["reused_cells"], 0, "{fresh}");
+        for field in ["text_plain", "latex", "execution_count", "cell_id"] {
+            assert_eq!(appended[field], fresh[field], "{field}: {appended} {fresh}");
+        }
+        // %o2 is b's 9, and the bare % is c's 2
+        assert_eq!(appended["text_plain"], "11", "{appended}");
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn editing_an_earlier_cell() {
+        let s = server();
+        let v = run_cells(&s, &[("a", "x: 1$"), ("b", "x;")]).await.unwrap();
+        assert_eq!(v["text_plain"], "1", "{v}");
+        let v = run_cells(&s, &[("a", "x: 2$"), ("b", "x;")]).await.unwrap();
+        assert_eq!(
+            (v["text_plain"].as_str(), v["reused_cells"].as_u64()),
+            (Some("2"), Some(0)),
+            "{v}"
+        );
+    }
+
+    #[tokio::test]
+    #[ignore = "requires Maxima to be installed"]
+    async fn a_timeout_closes_the_session() {
+        let s = server_with_timeout(2);
+        let a = ("a", "x: 1$");
+        let v = run_cells(&s, &[a]).await.unwrap();
+        assert_eq!(v["is_error"], false, "{v}");
+        let v = run_cells(&s, &[a, ("b", "for i thru 10^10 do x: i$")])
+            .await
+            .unwrap();
+        assert_eq!(
+            (v["is_error"].as_bool(), v["cell_id"].as_str()),
+            (Some(true), Some("b")),
+            "{v}"
+        );
+        // The session that timed out didn't go back into the cache, so the
+        // next list with a's prefix starts another
+        assert_eq!(s.core.cell_runner.cached(), 0);
+        let v = run_cells(&s, &[a, ("c", "x;")]).await.unwrap();
+        assert_eq!(
+            (v["text_plain"].as_str(), v["reused_cells"].as_u64()),
+            (Some("1"), Some(0)),
+            "{v}"
+        );
     }
 
     #[test]

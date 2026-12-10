@@ -6,6 +6,7 @@ pub use aximar_core::notebook;
 pub use aximar_core::registry;
 
 pub mod batch;
+pub mod cell_list;
 pub mod config;
 pub mod http;
 mod params;

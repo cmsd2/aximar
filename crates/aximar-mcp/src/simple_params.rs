@@ -29,6 +29,22 @@ pub(crate) struct SimpleEvaluateExpressionParams {
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct EvaluateCellsParams {
+    /// The cells to run, in order, each as a cell with the ones before it
+    /// above it. At least one; IDs must be unique in the list
+    pub cells: Vec<CellParam>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub(crate) struct CellParam {
+    /// The cell's ID. Keep it the same while the cell's code is unchanged:
+    /// a later call reuses a session that ran the same IDs and code
+    pub id: String,
+    /// The cell's Maxima code
+    pub code: String,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
 pub(crate) struct SimpleKillVariableParams {
     /// Variable name to kill
     pub name: String,
