@@ -35,6 +35,27 @@ The `aximar-mcp` binary runs independently with its own Maxima session, using st
 
 In simple mode, **evaluate_expression(expression, session_id?, cell_id?, cells_above?)** can run the expression as a cell of a notebook the client keeps itself, such as the VS Code extension's. Pass the cell's `cell_id`, which stays the same while the notebook is open, and `cells_above`, the IDs of the code cells above it in order. The server then numbers the runs (`execution_count` in the result, the gutter number), and resolves `%oN` as that notebook's `Out[N]` and a bare `%` as the output of the nearest cell above that has one in this session, as the Aximar window does. Without `cell_id`, the expression keeps Maxima's own labels, as clients that resolve labels themselves expect. Clients detect support from the tool's input schema, which lists `cell_id` and `cells_above` (tools 0.6.0 and later).
 
+**HTTP.** `--http` serves MCP over Streamable HTTP at `http://<address>:<port>/mcp` instead of stdio. On start it prints `{"port":…,"token":…}` on stdout and the URL and token on stderr.
+
+| Option | Default | Description |
+|---|---|---|
+| `--http` | off | Serve HTTP instead of stdio |
+| `--address` | `127.0.0.1` | Address to bind. On a loopback address the server accepts only loopback `Host` headers, which stops DNS rebinding; on any other address it accepts any `Host` and relies on the token |
+| `--port` | `19542` | Port to bind; `0` picks a free one |
+| `--token` | (random) | Bearer token every request must send as `Authorization: Bearer <token>`. Without it the server makes a random one |
+| `--no-auth` | off | Accept requests with no token |
+| `--stateless` | off | Serve without MCP sessions (see below). Needs `--http` |
+
+By default the server keeps MCP sessions: it issues an `Mcp-Session-Id` on `initialize`, requires it on later requests, and streams responses as server-sent events. Desktop clients such as Claude Code use this mode.
+
+`--stateless` suits a front that forwards each call on its own and can't keep a session ID, such as a serverless function. The server then treats every POST as a whole exchange: it issues and reads no `Mcp-Session-Id`, accepts `tools/list` and `tools/call` with no `initialize` before them, and answers with one `application/json` body. A client can still send `initialize`, and gets the usual answer. Requests must still send `Accept: application/json, text/event-stream`, as the MCP spec says. Only POST is served; GET and DELETE get `405 Method Not Allowed`.
+
+Maxima sessions persist across requests in both modes. Each request, or each MCP session, gets a copy of the server that shares one set of Maxima sessions, so `y: 3$` in one stateless POST leaves `y` set for the next. The token and the `Host` check work the same in both modes.
+
+```sh
+aximar-mcp --http --stateless --address 0.0.0.0 --port 8081 --token "$AXIMAR_TOKEN"
+```
+
 ### Connected mode (embedded in Tauri app)
 
 When the Aximar desktop app is running, it can host an MCP streamable HTTP server that shares the GUI's Maxima session and notebook state, so MCP-triggered changes appear live in the app.

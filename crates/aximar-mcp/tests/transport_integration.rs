@@ -373,3 +373,188 @@ async fn http_auth_required() {
 
     child.kill().await.unwrap();
 }
+
+// ---------- Stateless HTTP ----------
+//
+// These don't need Maxima, apart from the one marked #[ignore], so they run
+// in the default `cargo test`.
+
+fn tools_list_request(id: u64) -> String {
+    serde_json::json!({ "jsonrpc": "2.0", "id": id, "method": "tools/list" }).to_string()
+}
+
+/// The text of a tool result's first content item.
+fn tool_text(resp: &serde_json::Value) -> &str {
+    resp["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap_or_else(|| panic!("no text content in {resp}"))
+}
+
+/// POST one message as a client with no MCP session would, and return the
+/// response with its body parsed as JSON. Asserts the server answered with
+/// a plain JSON body and issued no session ID.
+async fn stateless_post(client: &reqwest::Client, url: &str, body: &str) -> serde_json::Value {
+    let resp = client
+        .post(url)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json, text/event-stream")
+        .body(body.to_string())
+        .send()
+        .await
+        .expect("HTTP request failed");
+    assert_eq!(resp.status(), 200, "status for {body}");
+    assert!(
+        resp.headers().get("mcp-session-id").is_none(),
+        "stateless server issued a session ID"
+    );
+    let content_type = resp
+        .headers()
+        .get("content-type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    assert!(
+        content_type.starts_with("application/json"),
+        "expected a JSON response, got {content_type:?}"
+    );
+    let text = resp.text().await.unwrap();
+    assert_json(&text, body)
+}
+
+fn plain_client(token: Option<&str>) -> reqwest::Client {
+    let mut builder = reqwest::Client::builder()
+        .pool_max_idle_per_host(0)
+        .http1_only();
+    if let Some(token) = token {
+        let mut headers = reqwest::header::HeaderMap::new();
+        headers.insert(
+            reqwest::header::AUTHORIZATION,
+            format!("Bearer {token}").parse().unwrap(),
+        );
+        builder = builder.default_headers(headers);
+    }
+    builder.build().unwrap()
+}
+
+/// A stateless server answers `tools/list` and `tools/call` with no
+/// `initialize` before them and no `Mcp-Session-Id`.
+#[tokio::test]
+async fn stateless_call_without_initialize() {
+    let (mut child, url) = spawn_http_server(&["--stateless", "--no-auth"]).await;
+    let client = plain_client(None);
+
+    let resp = stateless_post(&client, &url, &tools_list_request(1)).await;
+    assert_eq!(resp["id"], 1);
+    let tools = resp["result"]["tools"].as_array().expect("tools array");
+    assert!(
+        tools.iter().any(|t| t["name"] == "search_functions"),
+        "{resp}"
+    );
+
+    let resp = stateless_post(
+        &client,
+        &url,
+        &tool_call_request(
+            2,
+            "search_functions",
+            serde_json::json!({ "query": "integrate" }),
+        ),
+    )
+    .await;
+    assert_eq!(resp["id"], 2);
+    assert!(tool_text(&resp).contains("integrate"), "{resp}");
+
+    child.kill().await.unwrap();
+}
+
+/// Maxima sessions outlive the requests: a variable set in one POST is
+/// there in the next.
+#[tokio::test]
+#[ignore = "requires Maxima to be installed"]
+async fn stateless_state_persists_across_requests() {
+    let (mut child, url) = spawn_http_server(&["--stateless", "--no-auth"]).await;
+
+    let first = plain_client(None);
+    let resp = stateless_post(
+        &first,
+        &url,
+        &tool_call_request(
+            1,
+            "evaluate_expression",
+            serde_json::json!({ "expression": "y: 3$" }),
+        ),
+    )
+    .await;
+    assert!(resp["result"]["isError"] != true, "{resp}");
+
+    // A separate client, as a forwarding front would be
+    let second = plain_client(None);
+    let resp = stateless_post(
+        &second,
+        &url,
+        &tool_call_request(
+            2,
+            "evaluate_expression",
+            serde_json::json!({ "expression": "y;" }),
+        ),
+    )
+    .await;
+    let result: serde_json::Value = serde_json::from_str(tool_text(&resp)).unwrap();
+    assert_eq!(result["text_plain"], "3", "{result}");
+
+    child.kill().await.unwrap();
+}
+
+/// Stateless mode keeps the bearer token check.
+#[tokio::test]
+async fn stateless_still_requires_the_token() {
+    let (mut child, url) = spawn_http_server(&["--stateless", "--token", "abc"]).await;
+    let call = tool_call_request(
+        1,
+        "search_functions",
+        serde_json::json!({ "query": "integrate" }),
+    );
+
+    for (client, what) in [
+        (plain_client(None), "no token"),
+        (plain_client(Some("wrong")), "the wrong token"),
+    ] {
+        let resp = client
+            .post(&url)
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json, text/event-stream")
+            .body(call.clone())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), 401, "expected 401 with {what}");
+    }
+
+    let resp = stateless_post(&plain_client(Some("abc")), &url, &call).await;
+    assert_eq!(resp["id"], 1);
+    assert!(tool_text(&resp).contains("integrate"), "{resp}");
+
+    child.kill().await.unwrap();
+}
+
+/// Without --stateless, a request other than `initialize` needs a session.
+#[tokio::test]
+async fn stateful_requires_a_session_id() {
+    let (mut child, url) = spawn_http_server(&["--no-auth"]).await;
+
+    let resp = plain_client(None)
+        .post(&url)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json, text/event-stream")
+        .body(tools_list_request(1))
+        .send()
+        .await
+        .unwrap();
+    assert!(
+        resp.status().is_client_error(),
+        "expected a refusal, got {}",
+        resp.status()
+    );
+
+    child.kill().await.unwrap();
+}

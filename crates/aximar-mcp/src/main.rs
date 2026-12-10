@@ -9,6 +9,7 @@ use aximar_core::catalog::packages::PackageCatalog;
 use aximar_core::catalog::search::Catalog;
 use aximar_core::registry::NotebookRegistry;
 
+use aximar_mcp::http::HttpMode;
 use aximar_mcp::server::{AximarMcpServer, ServerCore};
 use aximar_mcp::simple_server::SimpleMcpServer;
 
@@ -22,6 +23,11 @@ struct Cli {
     /// Use HTTP transport instead of stdio.
     #[arg(long)]
     http: bool,
+
+    /// Serve HTTP without MCP sessions: each POST stands alone, needs no
+    /// prior `initialize`, and gets a JSON response. Requires --http.
+    #[arg(long, requires = "http")]
+    stateless: bool,
 
     /// Notebook mode (full tool set).
     #[arg(long)]
@@ -100,6 +106,19 @@ async fn main() -> anyhow::Result<()> {
         tracing::warn!("--allow-dangerous: dangerous functions (system, batch, etc.) will be allowed without approval");
     }
 
+    let mode = if cli.stateless {
+        HttpMode::Stateless
+    } else {
+        HttpMode::Stateful
+    };
+    let http = HttpOptions {
+        address: cli.address,
+        port: cli.port,
+        token: cli.token,
+        no_auth: cli.no_auth,
+        mode,
+    };
+
     // Load catalog (wraps doc-index) and packages
     let catalog = Arc::new(Catalog::load());
     let packages = Arc::new(PackageCatalog::load());
@@ -124,7 +143,7 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("Running in notebook mode (full tool set)");
         let server = AximarMcpServer::from_core(core);
         if cli.http {
-            serve_http(server, &cli.address, cli.port, cli.token, cli.no_auth).await
+            serve_http(server, http).await
         } else {
             serve_stdio(server).await
         }
@@ -132,7 +151,7 @@ async fn main() -> anyhow::Result<()> {
         tracing::info!("Running in simple mode (session-oriented tools)");
         let server = SimpleMcpServer::new(core);
         if cli.http {
-            serve_http(server, &cli.address, cli.port, cli.token, cli.no_auth).await
+            serve_http(server, http).await
         } else {
             serve_stdio(server).await
         }
@@ -150,17 +169,28 @@ where
     Ok(())
 }
 
-async fn serve_http<S>(
-    server: S,
-    address: &str,
+/// The command-line options that shape the HTTP transport.
+struct HttpOptions {
+    address: String,
     port: u16,
     token: Option<String>,
     no_auth: bool,
-) -> anyhow::Result<()>
+    mode: HttpMode,
+}
+
+async fn serve_http<S>(server: S, options: HttpOptions) -> anyhow::Result<()>
 where
     S: ServerHandler + Clone + Send + Sync + 'static,
 {
     use tokio_util::sync::CancellationToken;
+
+    let HttpOptions {
+        address,
+        port,
+        token,
+        no_auth,
+        mode,
+    } = options;
 
     // Determine auth token
     let auth_token = if no_auth {
@@ -192,6 +222,9 @@ where
         );
     }
 
+    if mode == HttpMode::Stateless {
+        tracing::info!("Stateless HTTP: no MCP sessions, JSON responses");
+    }
     if let Some(ref token) = auth_token {
         tracing::info!("MCP HTTP server listening on http://{local_addr}/mcp (token: {token})");
         eprintln!("Listening on http://{local_addr}/mcp");
@@ -210,5 +243,5 @@ where
         ct2.cancel();
     });
 
-    aximar_mcp::http::serve_mcp_http(server, listener, auth_token, ct).await
+    aximar_mcp::http::serve_mcp_http_with_mode(server, listener, auth_token, ct, mode).await
 }
