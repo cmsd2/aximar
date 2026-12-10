@@ -545,7 +545,7 @@ mod tests {
             .await
             .unwrap_err();
         assert!(
-            err.contains("system") && err.contains("--allow-dangerous"),
+            err.contains("system") && err.contains("This server doesn't allow"),
             "{err}"
         );
         assert_eq!(s.core.cell_runner.sessions_started(), 0);

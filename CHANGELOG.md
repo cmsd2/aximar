@@ -29,6 +29,19 @@ see the `v*` releases on GitHub.
   sessions. `--cell-cache-size` sets how many the server keeps (default
   4; 0 keeps none). A dangerous call in any cell refuses the whole list
   without `--allow-dangerous`.
+- **`load(linearalgebra)` with a bare package name runs.** Input
+  preparation rewrites `load(name)` to `load("name")` when `name` is a
+  bare symbol naming a Maxima share package or a package installed with
+  mxpm, so the dangerous-call check no longer blocks it. The quoted name
+  ignores any value the symbol holds, so `linearalgebra: "/tmp/evil.mac"$
+  load(linearalgebra)$` loads the share package, not the file. Other bare
+  symbols stay blocked, and strings and comments stay as written. The
+  desktop app behaves the same.
+- **Blocked-call errors suit a remote client.** The error names each
+  blocked function and what it does, and for `load` suggests quoting a
+  package name. In standalone mode it says the server doesn't allow the
+  call, instead of telling the client to restart the server with
+  `--allow-dangerous`.
 
 ### Release archives
 

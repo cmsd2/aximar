@@ -14,7 +14,7 @@ use crate::maxima::types::EvalResult;
 use crate::maxima::unicode::{unicode_to_maxima, UnsupportedCharacter};
 use crate::notebook::{CellOutput, CellStatus, CellType, Notebook};
 use crate::registry::NotebookContextRef;
-use crate::safety::{check_trust, TrustDecision, TrustMode};
+use crate::safety::{check_trust, quote_package_loads, TrustDecision, TrustMode};
 
 /// Result of evaluating a cell.
 pub struct EvalCellResult {
@@ -42,17 +42,24 @@ impl From<UnresolvedLabel> for InputError {
 }
 
 /// Prepare input for Maxima, the same way for cells and expressions from
-/// either front end: Unicode is translated as `docs/unicode-input.md` sets
-/// out (`α` becomes `alpha`), then label references such as `%o4` become
-/// the session's labels.
-pub fn prepare_input(input: &str, labels: &LabelContext) -> Result<String, InputError> {
-    Ok(rewrite_labels(&translate_input(input)?, labels)?)
+/// either front end: `load(linearalgebra)` with a known package's bare
+/// name becomes `load("linearalgebra")`, as the trust check expects (see
+/// [`quote_package_loads`]); Unicode is translated as
+/// `docs/unicode-input.md` sets out (`α` becomes `alpha`); then label
+/// references such as `%o4` become the session's labels.
+pub fn prepare_input(
+    input: &str,
+    labels: &LabelContext,
+    packages: &PackageCatalog,
+) -> Result<String, InputError> {
+    Ok(rewrite_labels(&translate_input(input, packages)?, labels)?)
 }
 
 /// Prepare input that keeps Maxima's own labels, as in a plain Maxima
-/// session: only Unicode is translated, and `%o4` means Maxima's `%o4`.
-pub fn translate_input(input: &str) -> Result<String, InputError> {
-    Ok(unicode_to_maxima(input)?)
+/// session: package loads are quoted and Unicode is translated, and `%o4`
+/// means Maxima's `%o4`.
+pub fn translate_input(input: &str, packages: &PackageCatalog) -> Result<String, InputError> {
+    Ok(unicode_to_maxima(&quote_package_loads(input, packages))?)
 }
 
 /// Shared cell evaluation logic used by both Tauri and MCP transports.
@@ -102,7 +109,7 @@ pub async fn evaluate_cell(
     // Lock 1 dropped here
 
     // ── No lock: translate and rewrite ──
-    let rewritten = match prepare_input(&input, &label_ctx) {
+    let rewritten = match prepare_input(&input, &label_ctx, packages) {
         Ok(rewritten) => rewritten,
         // A rejected character or a label with no value: show the message
         // as the cell's error instead of letting Maxima misread the input
@@ -766,12 +773,26 @@ mod tests {
             nb.expression_label_context(),
         ] {
             assert_eq!(
-                prepare_input("α + 1;", &labels),
+                prepare_input("α + 1;", &labels, &PackageCatalog::load()),
                 Ok("alpha + 1;".to_string())
             );
-            let err = prepare_input("%o9 + 1;", &labels).unwrap_err();
+            let err = prepare_input("%o9 + 1;", &labels, &PackageCatalog::load()).unwrap_err();
             assert!(err.0.contains("Out[9]"), "{err:?}");
         }
+    }
+
+    #[test]
+    fn input_preparation_quotes_package_loads() {
+        let packages = PackageCatalog::load();
+        let labels = Notebook::new().expression_label_context();
+        assert_eq!(
+            prepare_input("load(linearalgebra)$ α;", &labels, &packages),
+            Ok("load(\"linearalgebra\")$ alpha;".to_string())
+        );
+        assert_eq!(
+            translate_input("load(distrib)$", &packages),
+            Ok("load(\"distrib\")$".to_string())
+        );
     }
 
     #[tokio::test]
@@ -779,10 +800,19 @@ mod tests {
         let (ctx, cell_id) = notebook_with("% + 1;", CellType::Code).await;
         let nb = ctx.notebook.lock().await;
         // No cell above has an output, so a cell can't use %
-        assert!(prepare_input("% + 1;", &nb.cell_label_context(&cell_id)).is_err());
+        assert!(prepare_input(
+            "% + 1;",
+            &nb.cell_label_context(&cell_id),
+            &PackageCatalog::load()
+        )
+        .is_err());
         // An expression's % is Maxima's last result
         assert_eq!(
-            prepare_input("% + 1;", &nb.expression_label_context()),
+            prepare_input(
+                "% + 1;",
+                &nb.expression_label_context(),
+                &PackageCatalog::load()
+            ),
             Ok("% + 1;".to_string())
         );
     }
@@ -838,12 +868,12 @@ mod tests {
         })
         .unwrap();
         let labels = nb.cell_label_context("next");
-        let err = prepare_input("%o3 + 1;", &labels).unwrap_err();
+        let err = prepare_input("%o3 + 1;", &labels, &PackageCatalog::load()).unwrap_err();
         assert!(
             err.0.contains("Out[3] (%o3) has no value in this session"),
             "{err:?}"
         );
-        assert!(prepare_input("% + 1;", &labels).is_err());
+        assert!(prepare_input("% + 1;", &labels, &PackageCatalog::load()).is_err());
         // New runs number from 1 again, as in a fresh session
         assert_eq!(nb.next_execution_count(), 1);
     }
