@@ -11,7 +11,7 @@ const templateDir = process.env.AXIMAR_I18N_TEMPLATE_DIR;
 export default defineConfig({
   sourceLocale: "en",
   // `pseudo` is for development only: see src/lib/i18n.ts
-  locales: ["en", "es", "pseudo"],
+  locales: ["en", "es", "fr", "pseudo"],
   pseudoLocale: "pseudo",
   fallbackLocales: { default: "en" },
   catalogs: [

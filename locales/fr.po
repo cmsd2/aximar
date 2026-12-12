@@ -1,0 +1,3523 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Aximar\n"
+"Report-Msgid-Bugs-To: https://github.com/cmsd2/aximar/issues\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: Michel Gosse <michel.gosse@free.fr>\n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.4.2\n"
+
+#. Shown in a cell's output area when the cell ran and produced nothing to show
+#. screen: outputs--silent-and-empty
+#: src/components/CellOutput.tsx
+msgid "(no output)"
+msgstr "(aucune sortie)"
+
+#. Settings: shown beside an AI tool when its command is not installed. cli is the command name, such as claude
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "{cli} CLI not found"
+msgstr "{cli} CLI introuvable"
+
+#. Template chooser: the number of cells in a starter notebook, under its description
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7B%23+cell%7D+other+%7B%23+cells%7D%7D&pluralize_on=count
+#. screen: dialogs--templates
+#: src/components/TemplateChooser.tsx
+msgid "# cell"
+msgid_plural "# cells"
+msgstr[0] "# cellule"
+msgstr[1] "# cellules"
+
+#. Command palette: how many functions a Maxima package provides
+#. Docs panel search results: how many functions a Maxima package provides
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7B%23+function%7D+other+%7B%23+functions%7D%7D&pluralize_on=count
+#: src/components/CommandPalette.tsx src/components/DocsPanel.tsx
+msgid "# function"
+msgid_plural "# functions"
+msgstr[0] "# fonction"
+msgstr[1] "# fonctions"
+
+#. Hover tooltip of a Maxima function, under its first signatures: how many more signatures it has
+#. Signature hint while typing a Maxima function call, under the signatures shown: how many more it has
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7B%2B%23+more%7D+other+%7B%2B%23+more%7D%7D&pluralize_on=count
+#: src/lib/maxima-hover-tooltip.ts src/lib/maxima-signature-hint.ts
+msgid "+# more"
+msgid_plural "+# more"
+msgstr[0] "+# autre"
+msgstr[1] "+# autres"
+
+#. Unsaved Changes dialog, when closing several notebooks with changes. The number is how many
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7BDo+you+want+to+save+the+changes+you+made+to+%23+notebook%3F%7D+other+%7BDo+you+want+to+save+the+changes+you+made+to+%23+notebooks%3F%7D%7D&pluralize_on=count
+#: src/lib/unsaved-changes.ts
+msgid "Do you want to save the changes you made to # notebook?"
+msgid_plural "Do you want to save the changes you made to # notebooks?"
+msgstr[0] "Voulez-vous enregistrer les modifications apportées au # notebook ?"
+msgstr[1] "Voulez-vous enregistrer les modifications apportées à # notebooks ?"
+
+#. Export as LaTeX: says how many selected cells the export covers
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7BExporting+%23+selected+cell%7D+other+%7BExporting+%23+selected+cells%7D%7D&pluralize_on=count
+#: src/components/ExportLatexModal.tsx
+msgid "Exporting # selected cell"
+msgid_plural "Exporting # selected cells"
+msgstr[0] "Export de la # cellule sélectionnée"
+msgstr[1] "Export de # cellules sélectionnées"
+
+#. Export as LaTeX: says the export covers the whole notebook, and how many cells it has
+#. js-lingui:icu=%7Bcount%2C+plural%2C+one+%7BExporting+entire+notebook+%28%23+cell%29%7D+other+%7BExporting+entire+notebook+%28%23+cells%29%7D%7D&pluralize_on=count
+#. screen: dialogs--export-latex
+#: src/components/ExportLatexModal.tsx
+msgid "Exporting entire notebook (# cell)"
+msgid_plural "Exporting entire notebook (# cells)"
+msgstr[0] "Export du notebook entier (# cellule)"
+msgstr[1] "Export du notebook entier (# cellules)"
+
+#. Find bar: which match is selected; current is its position and total is the number of matches. max-length:12
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "{current} of {total}"
+msgstr "{current} sur {total}"
+
+#. File type in the Save dialog when saving a plot. kind is the image format, SVG or PNG
+#: src/lib/plot-save.ts
+msgid "{kind} Image"
+msgstr "Image {kind}"
+
+#. Shown over the window while notebook files are dragged onto it. # is how many notebooks will open
+#. js-lingui:icu=%7Bnotebooks%2C+plural%2C+one+%7BDrop+to+open+%23+notebook%7D+other+%7BDrop+to+open+%23+notebooks%7D%7D&pluralize_on=notebooks
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#: src/components/DropOverlay.tsx
+msgid "Drop to open # notebook"
+msgid_plural "Drop to open # notebooks"
+msgstr[0] "Faire glisser pour ouvrir # notebook"
+msgstr[1] "Déposer pour ouvrir # notebooks"
+
+#. Shown over the window while files that Aximar can't open are dragged onto it
+#. js-lingui:icu=%7Bothers%2C+plural%2C+one+%7BThis+file+isn%27t+a+notebook%7D+other+%7BThese+files+aren%27t+notebooks%7D%7D&pluralize_on=others
+#. screen: screens--drop-refused
+#: src/components/DropOverlay.tsx
+msgid "This file isn't a notebook"
+msgid_plural "These files aren't notebooks"
+msgstr[0] "Ce fichier n'est pas un notebook"
+msgstr[1] "Ces fichiers ne sont pas des notebooks"
+
+#. Settings, Maxima section: status when the Maxima path names no file. path is the path
+#: src/components/settings/MaximaSection.tsx
+msgid "{path} doesn't exist."
+msgstr "{path} n'existe pas."
+
+#. Settings, Maxima section: status when the Maxima path names a file that can't be run. path is the path
+#: src/components/settings/MaximaSection.tsx
+msgid "{path} isn't a program Aximar can run."
+msgstr "{path} n'est pas un programme qu'Aximar peut exécuter."
+
+#. Settings, Maxima section: an evaluation timeout in the menu
+#. js-lingui:icu=%7Bsecs%2C+plural%2C+one+%7B%23+second%7D+other+%7B%23+seconds%7D%7D&pluralize_on=secs
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "# second"
+msgid_plural "# seconds"
+msgstr[0] "# seconde"
+msgstr[1] "# secondes"
+
+#. Command palette footer: the arrow keys move through the list
+#. screen: dialogs--command-palette-commands
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "<0>↑</0> <1>↓</1> navigate"
+msgstr "<0>↑</0> <1>↓</1> naviguer"
+
+#. Command palette footer: Cmd+Enter opens the documentation of the selected item
+#: src/components/CommandPalette.tsx
+msgid "<0>⌘Enter</0> docs"
+msgstr "<0>⌘Entrée</0> documentation"
+
+#. Command palette footer: Backspace goes back to the list of categories
+#: src/components/CommandPalette.tsx
+msgid "<0>Backspace</0> back"
+msgstr "<0>Retour arrière</0> retour"
+
+#. Command palette footer: Enter inserts the selected function or symbol into the cell
+#. screen: dialogs--command-palette-commands
+#: src/components/CommandPalette.tsx
+msgid "<0>Enter</0> insert"
+msgstr "<0>Entrée</0> insérer"
+
+#. Command palette footer: Enter inserts a load() call for the selected package
+#: src/components/CommandPalette.tsx
+msgid "<0>Enter</0> load"
+msgstr "<0>Entrée</0> charger"
+
+#. Command palette footer: Enter opens the selected category
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "<0>Enter</0> select"
+msgstr "<0>Entrée</0> sélectionner"
+
+#. Command palette footer: Esc closes the palette
+#. screen: dialogs--command-palette-commands
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "<0>Esc</0> close"
+msgstr "<0>Échap</0> fermer"
+
+#. Settings, Maxima section: hint under Evaluation timeout
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "A cell running longer than this stops."
+msgstr "Une cellule qui s'exécute plus longtemps que cette durée est arrêtée."
+
+#. Application menu (macOS): shows Aximar's version and licence. max-length:30
+#: src/commands/menu-model.ts
+msgid "About Aximar"
+msgstr "À propos d'Aximar"
+
+#. Settings: argument help button; the hint follows the argument under the cursor
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Active hint"
+msgstr "Aide interactive"
+
+#. Settings, AI assistants section: the heading that shows the MCP server's address and token when opened
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Advanced"
+msgstr "Avancé"
+
+#. Settings sidebar: the MCP server and the AI tools that use it, such as Claude Code. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#. screen: panels--log-app
+#: src/components/settings/sections.ts
+msgid "AI assistants"
+msgstr "Assistants IA"
+
+#. Settings, AI assistants section: hint under MCP token. Reconfigure is the button beside each AI assistant
+#. screen: ui-fields--rows
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "AI assistants send this secret with each request. Reconfigure them after a change."
+msgstr "Les assistants IA envoient ce secret à chaque requête. Reconfigurez-les après un changement."
+
+#. Settings: Markdown indent button; text cells line up with the code in code cells
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Aligned"
+msgstr "Aligné"
+
+#. Settings, Notebook section: hint under Markdown indent. Aligned is a button's label
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Aligned lines text cells up with the code in code cells."
+msgstr "Aligné place les cellules de texte au niveau du code des cellules de code."
+
+#. Find bar: button that replaces every match in every cell. max-length:8
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "All"
+msgstr "Tout"
+
+#. File type in the Open dialog that shows every kind of file Aximar opens
+#: src/lib/notebooks-client.ts
+msgid "All Supported"
+msgstr "Tous les formats pris en charge"
+
+#. Log window: tab that lists Aximar's own log messages. max-length:16
+#. screen: panels--log-app
+#. screen: panels--log-events
+#. screen: panels--log-maxima-output
+#: src/components/LogPanel.tsx
+msgid "App Log"
+msgstr "Journal de l'app"
+
+#. Settings: the label of the buttons that choose how function arguments are shown while typing
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Argument help"
+msgstr "Aide aux arguments"
+
+#. Keyboard Shortcuts list: what Tab does at the caret between two cells
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "At the caret between cells, open the + menu: a code or Markdown cell, or a next step for the result above"
+msgstr "À l'emplacement du curseur entre deux cellules, ouvre le menu + : une cellule de code ou Markdown, ou une étape suivante pour le résultat ci-dessus"
+
+#. Settings: theme button that follows the system's light or dark mode
+#. screen: dialogs--settings
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/GeneralSection.tsx
+msgid "Auto"
+msgstr "Auto"
+
+#. Settings, General section: hint under Theme
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "Auto follows your system's light or dark mode."
+msgstr "Auto suit le mode clair ou sombre de votre système."
+
+#. Settings: placeholder in the Maxima path field; when empty, Aximar finds maxima itself
+#. screen: dialogs--settings-maxima
+#. screen: ui-fields--rows
+#: src/components/settings/MaximaSection.tsx
+msgid "Auto-detect"
+msgstr "Détection auto"
+
+#. The application menu's title on macOS: the app's name, usually left as it is. max-length:12
+#: src/commands/menu-model.ts
+msgid "Aximar"
+msgstr "Aximar"
+
+#. Maxima Not Found dialog: the first line, shown when Aximar can't start Maxima
+#: src/hooks/useMaxima.ts
+msgid "Aximar could not find Maxima on your system."
+msgstr "Aximar n'a pas trouvé Maxima sur votre système."
+
+#. Settings, Maxima section: status when Aximar can't find Maxima anywhere
+#: src/components/settings/MaximaSection.tsx
+msgid "Aximar found no Maxima. Install it, or set the Maxima path above."
+msgstr "Aximar n'a pas trouvé Maxima. Installez-le, ou indiquez son chemin ci-dessus."
+
+#. Help menu item: opens the documentation panel. max-length:30
+#: src/commands/registry.ts
+msgid "Aximar Help"
+msgstr "Aide d'Aximar"
+
+#. Under the drop message when some dragged files aren't notebooks. .macnb and .ipynb are file extensions and stay as they are
+#. screen: screens--drop-mixed
+#. screen: screens--drop-refused
+#: src/components/DropOverlay.tsx
+msgid "Aximar opens .macnb and .ipynb notebooks."
+msgstr "Aximar ouvre les notebooks .macnb et .ipynb."
+
+#. Docs panel: tooltip of the arrow button that goes back to the previous page
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#. screen: panels--docs-empty
+#. screen: panels--docs-function
+#. screen: panels--docs-package-function
+#. screen: screens--whole-window
+#: src/components/DocsPanel.tsx
+msgid "Back"
+msgstr "Précédent"
+
+#. Settings: the label of the buttons that choose where Maxima runs
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "Backend"
+msgstr "Moteur"
+
+#. Settings: label of the bottom print margin field
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Bottom"
+msgstr "Bas"
+
+#. Settings: cell style button that marks each cell with a bracket in the margin
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Bracket"
+msgstr "Crochet"
+
+#. Command palette: placeholder of the search box while it lists Maxima packages; Backspace is the key
+#: src/components/CommandPalette.tsx
+msgid "Browse packages... (Backspace to go back)"
+msgstr "Parcourir les paquets… (Retour arrière pour revenir)"
+
+#. Toolbar: session status while Maxima runs a cell. max-length:12
+#. screen: window--toolbar-running
+#: src/components/Toolbar.tsx
+msgid "Busy"
+msgstr "Occupé"
+
+#. Settings: shown beside an AI tool whose configuration file isn't valid. file is the file's path; Aximar leaves the file alone
+#: src/components/settings/AiClients.tsx
+msgid "Can't read {file}"
+msgstr "Impossible de lire {file}"
+
+#. Button in the Unsaved Changes dialog: keeps the notebooks open
+#. Export as LaTeX button: closes the window without exporting
+#. screen: dialogs--export-latex
+#. screen: ui-button--variants
+#. screen: ui-dialog--small
+#: src/components/ExportLatexModal.tsx src/lib/unsaved-changes.ts
+msgid "Cancel"
+msgstr "Annuler"
+
+#. Tooltip of the stop button on a running code cell: interrupts Maxima
+#. screen: outputs--running-and-queued
+#: src/components/Cell.tsx
+msgid "Cancel cell"
+msgstr "Interrompre la cellule"
+
+#. Settings: cell style button that draws each cell as a boxed card
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Card"
+msgstr "Carte"
+
+#. Settings, Notebook section: hint under Cell style. Card and Bracket are the buttons' labels
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Card draws each cell in a box. Bracket marks it in the margin."
+msgstr "Carte entoure chaque cellule d'un cadre. Crochet la marque dans la marge."
+
+#. Menu bar: the menu of commands for notebook cells. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "Cell"
+msgstr "Cellule"
+
+#. Settings: the label of the buttons that choose how cells are drawn
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Cell style"
+msgstr "Style des cellules"
+
+#. Settings: a note at the bottom of each section; there is no Save button
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/SettingsShell.tsx
+msgid "Changes apply as you make them."
+msgstr "Les modifications sont appliquées immédiatement."
+
+#. Settings button: asks Claude Code, by running its claude command, whether its configuration lists Aximar's MCP server
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Check"
+msgstr "Vérifier"
+
+#. Settings, AI assistants section: hint under Claude Code. command is the command Aximar runs
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Check runs {command} to read Claude Code's configuration."
+msgstr "Vérifier exécute {command} pour lire la configuration de Claude Code."
+
+#. Settings: the Check button of Claude Code while Aximar asks Claude Code whether it lists Aximar's MCP server
+#. Settings: tooltip beside the WSL distro menu while Aximar looks for maxima in it
+#: src/components/settings/AiClients.tsx
+#: src/components/settings/MaximaSection.tsx
+msgid "Checking..."
+msgstr "Vérification…"
+
+#. Template chooser: the line under the title
+#. screen: dialogs--templates
+#: src/components/TemplateChooser.tsx
+msgid "Choose a template to get started with Maxima"
+msgstr "Choisissez un modèle pour débuter avec Maxima"
+
+#. Log window: button that empties the open tab. max-length:10
+#. screen: panels--log-app
+#. screen: panels--log-events
+#. screen: panels--log-maxima-output
+#: src/components/LogPanel.tsx
+msgid "Clear"
+msgstr "Effacer"
+
+#. Tooltip of the example Maxima code under an error explanation: clicking it replaces the cell's input
+#. screen: errors--all-explanations
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Click to use this example"
+msgstr "Cliquez pour utiliser cet exemple"
+
+#. Maxima Not Found dialog: the button that closes the dialog
+#. Settings button: closes the settings window
+#. Windows title bar: tooltip of the button that closes the window
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#. screen: ui-button--variants
+#: src/components/settings/SettingsShell.tsx src/components/WindowControls.tsx
+#: src/hooks/useMaxima.ts
+msgid "Close"
+msgstr "Fermer"
+
+#. Find bar: tooltip of the x button that closes the find bar; Escape is the key
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Close (Escape)"
+msgstr "Fermer (Échap)"
+
+#. Docs panel: tooltip of the x button that closes the panel
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#. screen: panels--docs-empty
+#. screen: panels--docs-function
+#. screen: panels--docs-package-function
+#. screen: screens--whole-window
+#: src/components/DocsPanel.tsx
+msgid "Close docs"
+msgstr "Fermer l'aide"
+
+#. Log window: tooltip of the x button that closes the log
+#. screen: panels--log-app
+#. screen: panels--log-events
+#. screen: panels--log-maxima-output
+#: src/components/LogPanel.tsx
+msgid "Close log"
+msgstr "Fermer le journal"
+
+#. Tab bar: tooltip of the x button that closes a notebook tab
+#: src/components/TabBar.tsx
+msgid "Close tab"
+msgstr "Fermer l'onglet"
+
+#. File menu item: closes the notebook tab, or the window when it is the last tab. max-length:30
+#. Tab context menu item: closes the notebook tab
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts src/components/TabBar.tsx
+msgid "Close Tab"
+msgstr "Fermer l'onglet"
+
+#. Variable panel: tooltip of the x button that closes the panel
+#. screen: screens--whole-window
+#. screen: window--variables
+#: src/components/VariablePanel.tsx
+msgid "Close variables"
+msgstr "Fermer les variables"
+
+#. File menu item: closes the window and its tabs. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Close Window"
+msgstr "Fermer la fenêtre"
+
+#. Item in the menu of the + between cells: inserts a Maxima code cell. max-length:16
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--suggestions-off
+#: src/components/CellGap.tsx
+msgid "Code"
+msgstr "Code"
+
+#. Tooltip of the bracket beside a code cell: hides the cell's output
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "Collapse output"
+msgstr "Réduire la sortie"
+
+#. View menu item: opens the palette, which finds commands, functions and symbols. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Command Palette"
+msgstr "Palette de commandes"
+
+#. Command palette: heading of the commands that match what the user typed, above the functions
+#. screen: dialogs--command-palette-commands
+#: src/components/CommandPalette.tsx
+msgid "Commands"
+msgstr "Commandes"
+
+#. Settings button: adds Aximar's MCP server to an AI tool's configuration, such as Claude Code's
+#. screen: dialogs--settings-ai-assistants
+#. screen: ui-button--variants
+#: src/components/settings/AiClients.tsx
+msgid "Configure"
+msgstr "Configurer"
+
+#. Settings, AI assistants section: hint under Codex. codexFile is Codex's configuration file
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Configure adds Aximar to {codexFile}."
+msgstr "Configurer ajoute Aximar à {codexFile}."
+
+#. Settings, AI assistants section: hint under Gemini CLI. geminiFile is Gemini CLI's configuration file
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Configure adds Aximar to {geminiFile}."
+msgstr "Configurer ajoute Aximar à {geminiFile}."
+
+#. Settings: shown beside an AI tool whose configuration includes Aximar's MCP server
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Configured"
+msgstr "Configuré"
+
+#. Settings: the Configure button of an AI tool while it adds Aximar's MCP server
+#: src/components/settings/AiClients.tsx
+msgid "Configuring..."
+msgstr "Configuration…"
+
+#. Settings: the label of the buttons that choose the program that runs the Maxima container
+#: src/components/settings/MaximaSection.tsx
+msgid "Container engine"
+msgstr "Moteur de conteneurs"
+
+#. Show-sources panel: before a string's msgctxt
+#: src/components/SourcesOverlay.tsx
+msgid "Context:"
+msgstr "Contexte :"
+
+#. Docs panel: the install command's copy button, for two seconds after a copy
+#. Settings: the MCP token copy button, for two seconds after a copy
+#: src/components/docs/DocsLanguageNotes.tsx
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Copied"
+msgstr "Copié"
+
+#. Shown for a moment on a copy button above a result after it copied. max-length:8
+#. Shown for a moment on a copy button above a result after it copied. max-length:8
+#: src/components/CellOutput.tsx
+msgid "Copied!"
+msgstr "Copié !"
+
+#. Button above a result: copies it to the clipboard as Maxima code. max-length:8
+#. Docs panel button: copies the mxpm install command to the clipboard
+#. Edit menu item: copies the selected text. max-length:24
+#. Settings button: copies the MCP token to the clipboard
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: docs-panel--summary-above-english
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/commands/menu-model.ts src/components/CellOutput.tsx
+#: src/components/docs/DocsLanguageNotes.tsx
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Copy"
+msgstr "Copier"
+
+#. Tooltip of the TeX button above a result: copies the result's LaTeX to the clipboard
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--suggestions-off
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/CellOutput.tsx
+msgid "Copy LaTeX source"
+msgstr "Copier la source LaTeX"
+
+#. Tooltip of the Copy button above a result: copies the result as Maxima code
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/CellOutput.tsx
+msgid "Copy Maxima expression"
+msgstr "Copier l'expression Maxima"
+
+#. Settings: tooltip of the button that copies the MCP token
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Copy token"
+msgstr "Copier le jeton"
+
+#. Label under an error explanation, before the right ways to call the Maxima function
+#. screen: errors--all-explanations
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Correct usage:"
+msgstr "Utilisation correcte :"
+
+#. Settings, AI assistants section: the MCP server's status when it failed to start; the system's reason follows. address is its address and port
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Couldn't listen on {address}."
+msgstr "Impossible d'écouter sur {address}."
+
+#. Title of the error dialog when a notebook file fails to open; the dialog shows the reason below
+#. Title of the error dialog when a notebook file fails to open; the dialog shows the reason below
+#: src/hooks/useFileDrop.ts src/lib/file-commands.ts
+msgid "Couldn't Open Notebook"
+msgstr "Impossible d'ouvrir le notebook"
+
+#. Edit menu item: cuts the selected text. max-length:24
+#: src/commands/menu-model.ts
+msgid "Cut"
+msgstr "Couper"
+
+#. Settings: theme button for the dark theme, in neutral greys like the system's own dark mode
+#. screen: dialogs--settings
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/GeneralSection.tsx
+msgid "Dark"
+msgstr "Sombre"
+
+#. Settings: WSL distro menu item for the distribution WSL uses by default
+#: src/components/settings/MaximaSection.tsx
+msgid "Default"
+msgstr "Par défaut"
+
+#. Tooltip of the cross button that deletes a cell
+#. Tooltip of the cross button that deletes a cell
+#. Tooltip of the cross button that deletes a cell
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx src/components/MarkdownCell.tsx
+#: src/components/RawCell.tsx
+msgid "Delete cell"
+msgstr "Supprimer la cellule"
+
+#. Cell menu item: deletes the cell; Undo brings it back. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#. screen: editor--cell-context-menu
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Delete Cell"
+msgstr "Supprimer la cellule"
+
+#. Under an error about an unknown function. names is a comma-separated list of Maxima function names, each a button that puts the name in the cell
+#. screen: errors--all-explanations
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Did you mean: {names}?"
+msgstr "Vouliez-vous dire : {names} ?"
+
+#. Trust banner button: hides the banner without trusting the notebook
+#. screen: cells--trust-banner-shown
+#: src/components/TrustBanner.tsx
+msgid "Dismiss"
+msgstr "Ignorer"
+
+#. Unsaved Changes dialog, when closing one notebook with changes. name is its title, such as calc.macnb
+#: src/lib/unsaved-changes.ts
+msgid "Do you want to save the changes you made to \"{name}\"?"
+msgstr "Voulez-vous enregistrer les modifications apportées à « {name} » ?"
+
+#. Settings: the label of the field for the container image that holds Maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "Docker image"
+msgstr "Image Docker"
+
+#. View menu item and toolbar toggle: shows or hides the documentation panel. max-length:24
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Docs"
+msgstr "Documentation"
+
+#. Link in the hover tooltip of a Maxima function: opens its documentation in the side panel. max-length:10
+#. Link in the hover tooltip of a Maxima function: opens its documentation in the side panel. max-length:10
+#: src/lib/maxima-hover-tooltip.ts
+msgid "Docs →"
+msgstr "Doc →"
+
+#. Button in the Unsaved Changes dialog: closes the notebooks and loses the changes
+#: src/lib/unsaved-changes.ts
+msgid "Don't Save"
+msgstr "Ne pas enregistrer"
+
+#. Keyboard Shortcuts dialog: the button that closes it. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "Done"
+msgstr "Terminé"
+
+#. Tooltip of the tick button on a markdown cell being edited: shows the rendered text. Escape is the key; keep it as it is
+#: src/components/MarkdownCell.tsx
+msgid "Done editing (Escape)"
+msgstr "Terminer l'édition (Échap)"
+
+#. Shown in an empty markdown cell that is not being edited
+#: src/components/MarkdownCell.tsx
+msgid "Double-click to edit markdown..."
+msgstr "Double-cliquez pour modifier le Markdown…"
+
+#. Maxima Not Found dialog, on Windows. downloadUrl is the web page with the installer
+#: src/hooks/useMaxima.ts
+msgid ""
+"Download Maxima for Windows from:\n"
+"{downloadUrl}"
+msgstr ""
+"Téléchargez Maxima pour Windows à l'adresse :\n"
+"{downloadUrl}"
+
+#. Settings: placeholder in the Docker image field. exampleImage is an image name, such as aximar/maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "e.g. {exampleImage}"
+msgstr "p. ex. {exampleImage}"
+
+#. Menu bar: the Edit menu. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "Edit"
+msgstr "Édition"
+
+#. Tooltip of the pencil button on a markdown cell: opens its text for editing
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: editor--find-and-replace
+#. screen: outputs--markdown
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/MarkdownCell.tsx
+msgid "Edit markdown"
+msgstr "Modifier le Markdown"
+
+#. Placeholder in the empty text box of a markdown cell being edited
+#: src/components/MarkdownCell.tsx
+msgid "Enter markdown..."
+msgstr "Saisissez du Markdown…"
+
+#. Placeholder in an empty code cell. Shift+Enter is the keyboard shortcut; keep it as it is
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: screens--maxima-not-found
+#: src/hooks/useCodeMirrorEditor.ts
+msgid "Enter Maxima expression... (Shift+Enter to evaluate)"
+msgstr "Saisissez une expression Maxima… (Shift+Enter pour évaluer)"
+
+#. Toolbar: session status when Maxima failed. message is the error from the backend, in English
+#. screen: screens--maxima-not-found
+#: src/components/Toolbar.tsx
+msgid "Error: {message}"
+msgstr "Erreur : {message}"
+
+#. Settings: the label of the menu that chooses how long a cell may run before Aximar stops it
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "Evaluation timeout"
+msgstr "Délai d'évaluation"
+
+#. Log window: tab that lists the protocol frames Maxima sent, one per row. max-length:16
+#. screen: panels--log-app
+#. screen: panels--log-events
+#. screen: panels--log-maxima-output
+#: src/components/LogPanel.tsx
+msgid "Events"
+msgstr "Événements"
+
+#. Under an error explanation. example is a line of Maxima code, which the user can click to put in the cell
+#. screen: errors--all-explanations
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Example: {example}"
+msgstr "Exemple : {example}"
+
+#. Tooltip of the bracket beside a code cell: shows the cell's hidden output
+#: src/components/Cell.tsx
+msgid "Expand output"
+msgstr "Développer la sortie"
+
+#. Export as LaTeX button: asks where to save the .tex file and writes it
+#. screen: dialogs--export-latex
+#. screen: ui-button--focused
+#. screen: ui-button--variants
+#. screen: ui-dialog--small
+#: src/components/ExportLatexModal.tsx
+msgid "Export"
+msgstr "Exporter"
+
+#. Export as LaTeX: the title of the export window
+#. screen: dialogs--export-latex
+#. screen: ui-dialog--small
+#: src/components/ExportLatexModal.tsx
+msgid "Export as LaTeX"
+msgstr "Exporter en LaTeX"
+
+#. File menu item: exports the notebook as a LaTeX document. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Export as LaTeX..."
+msgstr "Exporter en LaTeX…"
+
+#. Button in the plot viewer window: saves the chart as a PNG image. max-length:14
+#. screen: outputs--plot-viewer-tab
+#: src/components/PlotViewer.tsx
+msgid "Export PNG"
+msgstr "Exporter en PNG"
+
+#. Button in the plot viewer window: saves the chart as an SVG image. max-length:14
+#. screen: outputs--plot-viewer-tab
+#: src/components/PlotViewer.tsx
+msgid "Export SVG"
+msgstr "Exporter en SVG"
+
+#. Export as LaTeX button, while the export runs
+#: src/components/ExportLatexModal.tsx
+msgid "Exporting..."
+msgstr "Export en cours…"
+
+#. Shown in place of a chart whose data in the cell output is not valid JSON
+#: src/components/PlotlyChart.tsx
+msgid "Failed to parse plot data"
+msgstr "Échec de l'analyse des données du graphique"
+
+#. Shown in place of a chart that could not be drawn. reason is the error text from the chart library, in English
+#. Shown in place of a chart that could not be drawn. reason is the error text from the chart library, in English
+#: src/components/CellOutput.tsx src/components/PlotlyChart.tsx
+msgid "Failed to render plot: {reason}"
+msgstr "Échec du rendu du graphique : {reason}"
+
+#. Menu bar: the File menu. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "File"
+msgstr "Fichier"
+
+#. Command palette: placeholder of the search box while it lists one category of functions; categoryLabel is the category name, such as Calculus; Backspace is the key
+#: src/components/CommandPalette.tsx
+msgid "Filter {categoryLabel}... (Backspace to go back)"
+msgstr "Filtrer {categoryLabel}… (Retour arrière pour revenir)"
+
+#. Edit menu item: opens the find bar. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Find"
+msgstr "Rechercher"
+
+#. Edit menu item: opens the find bar with its replace field. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Find and Replace"
+msgstr "Rechercher et remplacer"
+
+#. Find bar: placeholder of the box for the text to find in the notebook's cells
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Find..."
+msgstr "Rechercher…"
+
+#. Settings: Markdown indent button; text cells start at the left edge
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Flush"
+msgstr "Sans retrait"
+
+#. Settings: the label of the menu that chooses the size of code text
+#. screen: dialogs--settings-notebook
+#. screen: ui-fields--rows
+#: src/components/settings/NotebookSection.tsx
+msgid "Font size"
+msgstr "Taille de police"
+
+#. Docs panel: tooltip of the arrow button that goes forward to the next page
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#. screen: panels--docs-empty
+#. screen: panels--docs-function
+#. screen: panels--docs-package-function
+#. screen: screens--whole-window
+#: src/components/DocsPanel.tsx
+msgid "Forward"
+msgstr "Suivant"
+
+#. Settings, Maxima section: status. version is Maxima's version, such as 5.50.0; path is the program
+#. screen: dialogs--settings-maxima
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/MaximaSection.tsx
+msgid "Found Maxima {version} at {path}"
+msgstr "Maxima {version} trouvé à {path}"
+
+#. Settings, Maxima section: status, before or without Maxima's version. path is the program
+#: src/components/settings/MaximaSection.tsx
+msgid "Found Maxima at {path}"
+msgstr "Maxima trouvé à {path}"
+
+#. Settings: tooltip beside the WSL distro menu. found is where the maxima program is in the distro
+#: src/components/settings/MaximaSection.tsx
+msgid "Found: {found}"
+msgstr "Trouvé : {found}"
+
+#. Keyboard Shortcuts list: what the Up and Down arrows do at the edge of a cell
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "From a cell's first or last line, to the gap beside it, then the next cell"
+msgstr "De la première ou de la dernière ligne d'une cellule, vers l'espace voisin, puis la cellule suivante"
+
+#. Tooltip of a dimmed cell output that was saved in the file and not produced by this session
+#. screen: outputs--running-and-queued
+#: src/components/Cell.tsx
+msgid "From an earlier session. Run the cell to update it."
+msgstr "Issue d'une session précédente. Exécutez la cellule pour la mettre à jour."
+
+#. Heading in the + menu between cells, above the suggested next steps for the result above, such as Simplify. run is that result's run number, as in its Out [n] label. max-length:20
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#: src/components/CellGap.tsx
+msgid "From Out [{run}]"
+msgstr "Depuis Out [{run}]"
+
+#. Settings, Maxima section: under the found Maxima, where its path came from. envVar is an environment variable's name
+#: src/components/settings/MaximaSection.tsx
+msgid "From the {envVar} environment variable."
+msgstr "Depuis la variable d'environnement {envVar}."
+
+#. Settings, Maxima section: under the found Maxima, where its path came from
+#: src/components/settings/MaximaSection.tsx
+msgid "From the Maxima path setting."
+msgstr "Depuis le paramètre du chemin de Maxima."
+
+#. Heading in the + menu between cells, above the suggested next steps for the result above. max-length:24
+#: src/components/CellGap.tsx
+msgid "From the result above"
+msgstr "Du résultat ci-dessus"
+
+#. Docs panel: note when there is no package of full documentation in the help's language. language is a language name
+#. screen: docs-panel--no-pack-yet
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "Full documentation in {language} isn't available yet."
+msgstr "La documentation complète en {language} n'est pas encore disponible."
+
+#. Docs panel: note when the help's language has summaries but no full documentation installed; an mxpm command follows. language is a language name
+#. screen: docs-panel--summary-above-english
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "Full documentation in {language} isn't installed. To install it, run:"
+msgstr "La documentation complète en {language} n'est pas installée. Pour l'installer, exécutez :"
+
+#. Command palette: heading of the Maxima functions and packages that match, below the commands
+#: src/components/CommandPalette.tsx
+msgid "Functions"
+msgstr "Fonctions"
+
+#. Docs panel: heading above the list of functions on a package page; functionCount is how many there are
+#: src/components/DocsPanel.tsx
+msgid "Functions ({functionCount})"
+msgstr "Fonctions ({functionCount})"
+
+#. Settings sidebar: language, theme and the variable panel. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/sections.ts
+msgid "General"
+msgstr "Général"
+
+#. Settings: tooltip of the Regenerate button for the MCP token
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Generate new token (restarts MCP server)"
+msgstr "Générer un nouveau jeton (redémarre le serveur MCP)"
+
+#. Menu bar: the Help menu. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "Help"
+msgstr "Aide"
+
+#. Settings: the label of the menu that chooses the language of the docs panel's help
+#. screen: dialogs--settings
+#: src/components/settings/HelpLanguageRow.tsx
+msgid "Help language"
+msgstr "Langue de l'aide"
+
+#. Docs panel: a link under the notes about the help's language; opens Settings at General, where Help language is. max-length:28
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "Help language settings"
+msgstr "Paramètres de l'aide"
+
+#. Application menu (macOS): hides Aximar's windows. max-length:30
+#: src/commands/menu-model.ts
+msgid "Hide Aximar"
+msgstr "Masquer Aximar"
+
+#. Button under an error explanation: hides the error exactly as Maxima printed it
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Hide Maxima's error"
+msgstr "Masquer l'erreur de Maxima"
+
+#. Button on a note in a cell's output: hides the lines Maxima printed, which the note explains
+#: src/components/TextWithNotes.tsx
+msgid "Hide Maxima's text"
+msgstr "Masquer le texte de Maxima"
+
+#. Button: hides Maxima's English error message, shown below its translation
+#. Button: hides Maxima's English error message, shown below its translation
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Hide original"
+msgstr "Masquer l'original"
+
+#. Application menu (macOS): hides the other apps' windows. max-length:30
+#: src/commands/menu-model.ts
+msgid "Hide Others"
+msgstr "Masquer les autres"
+
+#. Settings: argument help button; shows a function's arguments as a hint while typing
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Hint"
+msgstr "Indice"
+
+#. Settings, Notebook section: hint under Argument help. Hint, Snippet and Active hint are the buttons' labels
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Hint shows the arguments, Snippet inserts them, Active hint follows the cursor."
+msgstr "Aide affiche les arguments, Gabarit les insère, Aide active suit le curseur."
+
+#. Tooltip of the Show sources checkbox in Settings
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/TranslationSection.tsx
+msgid "Hold Alt and point at text to see its English, note and source file"
+msgstr "Maintenez Alt et pointez un texte pour voir son contenu en anglais, sa note et son fichier source"
+
+#. Maxima Not Found dialog: the last paragraph, above an Open Settings button. envVar is the name of an environment variable
+#: src/hooks/useMaxima.ts
+msgid "If Maxima is installed somewhere else, give its path in Settings, or set the {envVar} environment variable."
+msgstr "Si Maxima est installé ailleurs, indiquez son chemin dans les Paramètres, ou définissez la variable d'environnement {envVar}."
+
+#. Alt text of an image in a cell's output
+#: src/components/CellOutput.tsx
+msgid "Image output"
+msgstr "Image de sortie"
+
+#. Label left of the input of a code cell that has not run yet, as in Jupyter. max-length:6
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: editor--argument-help
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--completion
+#. screen: editor--insert-menu
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#: src/components/Cell.tsx
+msgid "In"
+msgstr "In"
+
+#. Label left of a code cell's input while it waits in a Run All, as in Jupyter's In [*] for running. The · stays as it is. max-length:10
+#. screen: outputs--running-and-queued
+#: src/components/Cell.tsx
+msgid "In [·]"
+msgstr "In [·]"
+
+#. Label left of a code cell's input, as in Jupyter. execNum is how many cells the session had run when this one last ran. max-length:10
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "In [{execNum}]"
+msgstr "In [{execNum}]"
+
+#. Label left of a code cell's input while it runs, as in Jupyter. The * stays as it is. max-length:10
+#. screen: outputs--running-and-queued
+#: src/components/Cell.tsx
+msgid "In [*]"
+msgstr "In [*]"
+
+#. Settings, Maxima section: under the found Maxima, where Aximar found it
+#. screen: dialogs--settings-maxima
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/MaximaSection.tsx
+msgid "In a standard install location."
+msgstr "Dans un emplacement d'installation standard."
+
+#. Keyboard Shortcuts dialog: heading of the keys the cell editor handles itself
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "In cells"
+msgstr "Dans les cellules"
+
+#. Export as LaTeX: checkbox label; when on, the export includes each cell's Maxima input
+#. screen: dialogs--export-latex
+#. screen: ui-dialog--small
+#: src/components/ExportLatexModal.tsx
+msgid "Include code input"
+msgstr "Inclure le code saisi"
+
+#. Export as LaTeX: checkbox label; when on, the export includes plots as image files
+#. screen: dialogs--export-latex
+#. screen: ui-fields--rows
+#: src/components/ExportLatexModal.tsx
+msgid "Include plots"
+msgstr "Inclure les graphiques"
+
+#. Tooltip of the + in the margin between two cells: opens a menu of cell types to insert there
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--argument-help
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--completion
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: editor--new-notebook
+#. screen: outputs--markdown
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/CellGap.tsx
+msgid "Insert a cell"
+msgstr "Insérer une cellule"
+
+#. Tooltip of the + between two cells when the result above has suggested next steps, such as Simplify
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/CellGap.tsx
+msgid "Insert a cell, or a next step for the result above"
+msgstr "Insérer une cellule, ou une étape suivante pour le résultat ci-dessus"
+
+#. Maxima Not Found dialog, on an unknown system. siteUrl is Maxima's web site
+#: src/hooks/useMaxima.ts
+msgid "Install Maxima from {siteUrl}"
+msgstr "Installez Maxima depuis {siteUrl}"
+
+#. Maxima Not Found dialog, on macOS. brewCommand is the shell command that installs Maxima
+#: src/hooks/useMaxima.ts
+msgid ""
+"Install Maxima using Homebrew:\n"
+"\n"
+"  {brewCommand}"
+msgstr ""
+"Installez Maxima avec Homebrew :\n"
+"\n"
+"  {brewCommand}"
+
+#. Maxima Not Found dialog, on Linux. aptCommand and dnfCommand are the shell commands that install Maxima on each distribution
+#: src/hooks/useMaxima.ts
+msgid ""
+"Install Maxima using your package manager:\n"
+"\n"
+"  Ubuntu/Debian: {aptCommand}\n"
+"  Fedora: {dnfCommand}"
+msgstr ""
+"Installez Maxima avec votre gestionnaire de paquets :\n"
+"\n"
+"  Ubuntu/Debian : {aptCommand}\n"
+"  Fedora : {dnfCommand}"
+
+#. Session menu item and toolbar button: asks the running cell to stop. It works only when the computation checks for it; Restart always stops Maxima. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Interrupt"
+msgstr "Interrompre"
+
+#. File type in the Open and Save dialogs, for .ipynb files
+#: src/lib/notebooks-client.ts
+msgid "Jupyter Notebook"
+msgstr "Notebook Jupyter"
+
+#. Settings, General section, Linux only: hint under Use the system title bar
+#: src/components/settings/GeneralSection.tsx
+msgid "Keep the desktop's title bar and menu bar, with the tabs below them. Takes effect when Aximar restarts."
+msgstr "Conserve la barre de titre et la barre de menus du bureau, avec les onglets en dessous. Pris en compte au redémarrage d'Aximar."
+
+#. Help menu item: lists every keyboard shortcut. max-length:30
+#. Title of the dialog that lists every keyboard shortcut
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts src/components/ShortcutsDialog.tsx
+msgid "Keyboard Shortcuts"
+msgstr "Raccourcis clavier"
+
+#. Variable panel button: unbinds every variable, like Maxima's kill(all). max-length:12
+#. screen: screens--whole-window
+#: src/components/VariablePanel.tsx
+msgid "Kill All"
+msgstr "Tout effacer"
+
+#. Settings: the label of the language picker
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "Language"
+msgstr "Langue"
+
+#. Export as LaTeX: the file type in the save dialog
+#: src/components/ExportLatexModal.tsx
+msgid "LaTeX Document"
+msgstr "Document LaTeX"
+
+#. Shown in place of a result whose LaTeX could not be drawn. latex is the LaTeX source, which stays as it is
+#: src/components/KatexOutput.tsx
+msgid "LaTeX render error: {latex}"
+msgstr "Erreur de rendu LaTeX : {latex}"
+
+#. Settings, Maxima section: hint under Maxima path
+#. screen: dialogs--settings-maxima
+#. screen: ui-fields--rows
+#: src/components/settings/MaximaSection.tsx
+msgid "Leave it empty and Aximar finds Maxima itself."
+msgstr "Laissez vide pour qu'Aximar trouve Maxima lui-même."
+
+#. Keyboard Shortcuts list: what Escape does
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "Leave the cell, or remove the caret between cells"
+msgstr "Quitter la cellule, ou retirer le curseur entre deux cellules"
+
+#. Settings: label of the left print margin field
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Left"
+msgstr "Gauche"
+
+#. Settings, AI assistants section: hint under MCP server
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Lets AI assistants read and run your notebooks."
+msgstr "Permet aux assistants IA de lire et d'exécuter vos notebooks."
+
+#. Settings, General section: the label of the row that opens the open-source licences
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "Licences"
+msgstr "Licences"
+
+#. Settings: theme button for the light theme
+#. screen: dialogs--settings
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/GeneralSection.tsx
+msgid "Light"
+msgstr "Clair"
+
+#. Settings, AI assistants section: the MCP server's status. address is its address and port, such as 127.0.0.1:19542
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Listening on {address}."
+msgstr "Écoute sur {address}."
+
+#. Settings, Translation section: chooses a .po file to show in the window
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/TranslationSection.tsx
+msgid "Load translation file..."
+msgstr "Charger un fichier de traduction…"
+
+#. Docs panel: shown while a documentation page loads
+#: src/components/DocsPanel.tsx
+msgid "Loading..."
+msgstr "Chargement…"
+
+#. Settings: backend button; runs Maxima installed on this computer
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "Local"
+msgstr "Local"
+
+#. View menu item and toolbar toggle: shows or hides the log panel. max-length:24
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Log"
+msgstr "Journal"
+
+#. Tooltip of the pencil button on a raw cell: turns it into a code cell that can be edited and run
+#: src/components/RawCell.tsx
+msgid "Make this a code cell"
+msgstr "Convertir en cellule de code"
+
+#. Item in the menu of the + between cells: inserts a Markdown text cell. max-length:16
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--suggestions-off
+#: src/components/CellGap.tsx
+msgid "Markdown"
+msgstr "Markdown"
+
+#. Settings: the label of the buttons that choose the font of text cells
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Markdown font"
+msgstr "Police Markdown"
+
+#. Settings: the label of the buttons that choose how far text cells are indented
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Markdown indent"
+msgstr "Retrait Markdown"
+
+#. Find bar: tooltip of the Aa button that makes the search case-sensitive
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Match Case"
+msgstr "Respecter la casse"
+
+#. Settings sidebar: where Maxima runs and how long a cell may take. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/sections.ts
+msgid "Maxima"
+msgstr "Maxima"
+
+#. Settings: shown beside the WSL distro menu when the distro has the maxima program
+#: src/components/settings/MaximaSection.tsx
+msgid "maxima found"
+msgstr "maxima trouvé"
+
+#. Settings: shown beside the WSL distro menu when the distro has no maxima program
+#: src/components/settings/MaximaSection.tsx
+msgid "maxima not found"
+msgstr "maxima introuvable"
+
+#. Title of the error dialog shown when Aximar can't find the Maxima program
+#: src/hooks/useMaxima.ts
+msgid "Maxima Not Found"
+msgstr "Maxima introuvable"
+
+#. Settings: tooltip beside the WSL distro menu when the distro has no maxima program
+#: src/components/settings/MaximaSection.tsx
+msgid "maxima not found in this distro"
+msgstr "maxima introuvable dans cette distribution"
+
+#. File type in the Open and Save dialogs, for .macnb files
+#: src/lib/notebooks-client.ts
+msgid "Maxima Notebook"
+msgstr "Notebook Maxima"
+
+#. Log window: tab that shows the raw text Maxima read and printed. max-length:16
+#. screen: panels--log-app
+#. screen: panels--log-events
+#. screen: panels--log-maxima-output
+#: src/components/LogPanel.tsx
+msgid "Maxima Output"
+msgstr "Sortie de Maxima"
+
+#. Settings: the label of the field for the location of the maxima program
+#. screen: dialogs--settings-maxima
+#. screen: ui-fields--rows
+#: src/components/settings/MaximaSection.tsx
+msgid "Maxima path"
+msgstr "Chemin de Maxima"
+
+#. Window menu (Windows): makes the window fill the screen, or back. max-length:30
+#. Windows title bar: tooltip of the button that makes the window fill the screen
+#: src/components/MenuBar.tsx src/components/WindowControls.tsx
+msgid "Maximize"
+msgstr "Agrandir"
+
+#. Settings: the label of the field for the address and port the MCP server listens on
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "MCP listen address"
+msgstr "Adresse d'écoute MCP"
+
+#. Settings: the label of the checkbox that turns on Aximar's MCP server for AI tools
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "MCP server"
+msgstr "Serveur MCP"
+
+#. Settings: the label of the secret that AI tools send to Aximar's MCP server
+#. screen: ui-fields--rows
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "MCP token"
+msgstr "Jeton MCP"
+
+#. Window menu item: minimises the window to the Dock or taskbar. max-length:30
+#. Windows title bar: tooltip of the button that minimises the window to the taskbar
+#: src/commands/menu-model.ts src/components/WindowControls.tsx
+msgid "Minimize"
+msgstr "Réduire"
+
+#. Settings: Markdown font button for the monospace font
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Mono"
+msgstr "Mono"
+
+#. Tooltip of a code cell's down-arrow button
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "Move cell down"
+msgstr "Descendre la cellule"
+
+#. Tooltip of a code cell's up-arrow button
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "Move cell up"
+msgstr "Monter la cellule"
+
+#. Cell menu item: moves the cell down one place. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#. screen: editor--cell-context-menu
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Move Down"
+msgstr "Descendre"
+
+#. Window menu item: moves the active tab to a window of its own. max-length:30
+#: src/commands/registry.ts
+msgid "Move Tab to New Window"
+msgstr "Onglet vers nouvelle fenêtre"
+
+#. Tab context menu item: moves the notebook tab into a new window
+#: src/components/TabBar.tsx
+msgid "Move to New Window"
+msgstr "Déplacer vers une nouvelle fenêtre"
+
+#. Cell menu item: moves the cell up one place. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#. screen: editor--cell-context-menu
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Move Up"
+msgstr "Monter"
+
+#. Screen reader label of the caret between two cells, where typing starts a new cell. # starts a Markdown heading and stays as it is
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--new-notebook
+#: src/components/CellGap.tsx
+msgid "New cell: type to start a code cell, or # for a Markdown heading"
+msgstr "Nouvelle cellule : tapez pour démarrer une cellule de code, ou # pour un titre Markdown"
+
+#. Cell menu item: inserts a Maxima code cell below the active cell. max-length:30
+#: src/commands/registry.ts
+msgid "New Code Cell"
+msgstr "Nouvelle cellule de code"
+
+#. Cell context menu item: inserts a Maxima code cell above this cell. max-length:30
+#. screen: editor--cell-context-menu
+#: src/commands/registry.ts
+msgid "New Code Cell Above"
+msgstr "Cellule de code au-dessus"
+
+#. Cell context menu item: inserts a Maxima code cell below this cell. max-length:30
+#. screen: editor--cell-context-menu
+#: src/commands/registry.ts
+msgid "New Code Cell Below"
+msgstr "Cellule de code en dessous"
+
+#. File menu item: opens the starter notebook chooser. max-length:30
+#: src/commands/registry.ts
+msgid "New from Template..."
+msgstr "Nouveau depuis un modèle…"
+
+#. Cell menu item: inserts a Markdown text cell below the active cell. max-length:30
+#: src/commands/registry.ts
+msgid "New Markdown Cell"
+msgstr "Nouvelle cellule Markdown"
+
+#. Cell context menu item: inserts a Markdown text cell below this cell. max-length:30
+#. screen: editor--cell-context-menu
+#: src/commands/registry.ts
+msgid "New Markdown Cell Below"
+msgstr "Cellule Markdown en dessous"
+
+#. File menu item: opens an empty notebook in a new tab. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "New Notebook"
+msgstr "Nouveau notebook"
+
+#. Tab bar: tooltip of the + button that opens a new notebook tab. newTabShortcut is its keyboard shortcut in the platform's names, such as ⌘N or Ctrl+N
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/components/TabBar.tsx
+msgid "New notebook ({newTabShortcut})"
+msgstr "Nouveau notebook ({newTabShortcut})"
+
+#. File menu item: opens a new window. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "New Window"
+msgstr "Nouvelle fenêtre"
+
+#. Keyboard Shortcuts list: what Ctrl+Tab and Ctrl+Shift+Tab do
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "Next and previous tab"
+msgstr "Onglet suivant et précédent"
+
+#. Find bar: tooltip of the down arrow button that selects the next match; Enter is the shortcut
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Next Match (Enter)"
+msgstr "Occurrence suivante (Entrée)"
+
+#. Settings, Notebook section: hint under Suggested next steps. Integrate is one of the suggestions' labels
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Next steps for a result, such as Integrate, in the + menu between cells. Turn them off so students write each step themselves."
+msgstr "Étapes suivantes d'un résultat, comme Intégrer, dans le menu + entre les cellules. Désactivez-les pour que les élèves écrivent chaque étape eux-mêmes."
+
+#. Window menu item: switches to the next notebook tab. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Next Tab"
+msgstr "Onglet suivant"
+
+#. Settings: theme button for a second dark theme, tinted violet with pastel colours. A word for night or the night sky
+#: src/components/settings/GeneralSection.tsx
+msgid "Night"
+msgstr "Nuit"
+
+#. Variable panel: shown when the Maxima session has no bound variables
+#. screen: window--variables
+#: src/components/VariablePanel.tsx
+msgid "No bound variables"
+msgstr "Aucune variable liée"
+
+#. Log window: shown in the Events tab before Maxima has sent any protocol frame
+#: src/components/LogPanel.tsx
+msgid "No envelope frames"
+msgstr "Aucune trame d'enveloppe"
+
+#. Command palette: shown when a search finds no Maxima function or package
+#: src/components/CommandPalette.tsx
+msgid "No functions or packages found"
+msgstr "Aucune fonction ou paquet trouvé"
+
+#. Log window: shown in the App Log tab when it is empty
+#. Status bar at the bottom of the window: shown when the app log is empty
+#: src/components/LogPanel.tsx
+msgid "No log entries"
+msgstr "Aucune entrée de journal"
+
+#. Command palette: shown when no command matches what the user typed after >
+#: src/components/CommandPalette.tsx
+msgid "No matching commands"
+msgstr "Aucune commande correspondante"
+
+#. Command palette: shown when no math symbol matches what the user typed
+#: src/components/CommandPalette.tsx
+msgid "No matching symbols"
+msgstr "Aucun symbole correspondant"
+
+#. Log window: shown in the Maxima Output tab before Maxima has read or printed anything
+#: src/components/LogPanel.tsx
+msgid "No Maxima output"
+msgstr "Aucune sortie de Maxima"
+
+#. Find bar: shown beside the search box when the text appears in no cell. max-length:12
+#: src/components/FindBar.tsx
+msgid "No results"
+msgstr "0 résultat"
+
+#. Settings: shown beside Claude Code until the user presses Check; Aximar doesn't run claude without being asked
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Not checked"
+msgstr "Non vérifié"
+
+#. Settings: shown beside an AI tool whose configuration does not include Aximar's MCP server
+#: src/components/settings/AiClients.tsx
+msgid "Not configured"
+msgstr "Non configuré"
+
+#. Export as LaTeX: the file name offered in the save dialog when the notebook has no title, before .tex
+#: src/components/ExportLatexModal.tsx
+msgid "notebook"
+msgstr "notebook"
+
+#. Settings sidebar: font size, cell style, argument help and text cells. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/sections.ts
+msgid "Notebook"
+msgstr "Notebook"
+
+#. Settings, Maxima section: under the found Maxima, where Aximar found it. PATH is the list of folders the system searches for programs
+#: src/components/settings/MaximaSection.tsx
+msgid "On PATH."
+msgstr "Dans le PATH."
+
+#. Log window: a button on an entry that opens the Settings section that helps with it. name is the section's name, such as AI assistants
+#. screen: panels--log-app
+#: src/components/LogPanel.tsx
+msgid "Open {name} settings"
+msgstr "Ouvrir les paramètres de {name}"
+
+#. Maxima Not Found dialog: the button that opens the Maxima section of Settings
+#: src/hooks/useMaxima.ts
+msgid "Open Settings"
+msgstr "Ouvrir les paramètres"
+
+#. File menu item: opens a notebook or plot file. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Open..."
+msgstr "Ouvrir…"
+
+#. Label left of the output of a code cell with no run number, as in Jupyter. max-length:6
+#: src/components/Cell.tsx
+msgid "Out"
+msgstr "Out"
+
+#. Label left of a code cell's output, as in Jupyter. execNum is how many cells the session had run when this one last ran. max-length:10
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "Out [{execNum}]"
+msgstr "Out [{execNum}]"
+
+#. Docs panel: badge beside a name that marks the page as a Maxima package
+#: src/components/DocsPanel.tsx
+msgid "Package"
+msgstr "Paquet"
+
+#. Docs panel: badge beside a function name that marks it as provided by a loadable package
+#. screen: panels--docs-package-function
+#: src/components/DocsPanel.tsx
+msgid "Package Function"
+msgstr "Fonction de paquet"
+
+#. Footer of the hover tooltip of a function from a Maxima package. pkgName is the package name
+#: src/lib/maxima-hover-tooltip.ts
+msgid "Package: {pkgName}"
+msgstr "Paquet : {pkgName}"
+
+#. Command palette: list entry that opens the list of loadable Maxima packages
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "Packages"
+msgstr "Paquets"
+
+#. Settings: theme button for a light theme on warm off-white, like paper
+#. screen: dialogs--settings
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/GeneralSection.tsx
+msgid "Paper"
+msgstr "Papier"
+
+#. Edit menu item: pastes text. max-length:24
+#: src/commands/menu-model.ts
+msgid "Paste"
+msgstr "Coller"
+
+#. Command palette: short badge before a name that marks a Maxima package or a function from one. max-length:4
+#. Docs panel search results: short badge before a name that marks a Maxima package or a function from one. max-length:4
+#: src/components/CommandPalette.tsx src/components/DocsPanel.tsx
+msgid "pkg"
+msgstr "pqt"
+
+#. Tab title for an opened plot file whose file name could not be read
+#: src/lib/file-commands.ts
+msgid "Plot"
+msgstr "Graphique"
+
+#. Alt text of a plot image in a cell's output
+#. screen: outputs--svg-plot
+#: src/components/CellOutput.tsx
+msgid "Plot output"
+msgstr "Sortie graphique"
+
+#. Find bar: tooltip of the up arrow button that selects the previous match; Shift+Enter is the shortcut
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Previous Match (Shift+Enter)"
+msgstr "Occurrence précédente (Maj+Entrée)"
+
+#. Window menu item: switches to the previous notebook tab. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Previous Tab"
+msgstr "Onglet précédent"
+
+#. Settings: the label of the menu that chooses the size of text when printing
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Print font size"
+msgstr "Taille de police d'impression"
+
+#. Settings: the label of the four print margin fields, in millimetres
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Print margins (mm)"
+msgstr "Marges d'impression (mm)"
+
+#. File menu item: prints the notebook. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Print..."
+msgstr "Imprimer…"
+
+#. Settings sidebar: print font size and margins. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/sections.ts
+msgid "Printing"
+msgstr "Impression"
+
+#. Docs panel: on the page of a function from a package; packageName is the package name, a link to its page
+#. screen: panels--docs-package-function
+#: src/components/DocsPanel.tsx
+msgid "Provided by the <0>{packageName}</0> package."
+msgstr "Fourni par le paquet <0>{packageName}</0>."
+
+#. Application menu (macOS): quits Aximar. max-length:30
+#: src/commands/menu-model.ts
+msgid "Quit Aximar"
+msgstr "Quitter Aximar"
+
+#. Label left of a raw cell from a Jupyter file, in the place of In for a code cell. max-length:6
+#: src/components/RawCell.tsx
+msgid "Raw"
+msgstr "Brut"
+
+#. Tooltip of the Raw label beside a raw cell from a Jupyter file
+#: src/components/RawCell.tsx
+msgid "Raw cell: kept as it is, never run"
+msgstr "Cellule brute : conservée telle quelle, jamais exécutée"
+
+#. Toolbar: session status when Maxima is ready to run cells. max-length:12
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#: src/components/Toolbar.tsx
+msgid "Ready"
+msgstr "Prêt"
+
+#. Settings button: adds Aximar's MCP server to an AI tool's configuration again, with the current address and token
+#. screen: dialogs--settings-ai-assistants
+#: src/components/settings/AiClients.tsx
+msgid "Reconfigure"
+msgstr "Reconfigurer"
+
+#. Edit menu item: redoes the last undone change. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Redo"
+msgstr "Rétablir"
+
+#. Settings button: replaces the MCP token with a new random one
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Regenerate"
+msgstr "Régénérer"
+
+#. Docs panel: heading above the other functions in the same package
+#. screen: panels--docs-package-function
+#: src/components/DocsPanel.tsx
+msgid "Related Functions"
+msgstr "Fonctions associées"
+
+#. Find bar: button that replaces the selected match with the replacement text
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Replace"
+msgstr "Remplacer"
+
+#. Find bar: tooltip of the All button that replaces every match in every cell
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Replace All"
+msgstr "Tout remplacer"
+
+#. Find bar: placeholder of the box for the replacement text
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Replace..."
+msgstr "Remplacer par…"
+
+#. Help menu item: opens a new issue on Aximar's GitHub page. max-length:30
+#: src/commands/registry.ts
+msgid "Report an Issue"
+msgstr "Signaler un problème"
+
+#. Command palette: under a function from a package that is not loaded yet; load(...) is Maxima code and stays as it is; packageName is the package name
+#: src/components/CommandPalette.tsx
+msgid "requires load(\"{packageName}\")"
+msgstr "nécessite load(\"{packageName}\")"
+
+#. Hover tooltip of a function from a Maxima package. pkgName is the package name; load(...) is Maxima code and stays as it is
+#. Note beside a completion for a function from a Maxima package. pkgName is the package name; load(...) is Maxima code and stays as it is
+#: src/lib/maxima-completions.ts src/lib/maxima-hover-tooltip.ts
+msgid "requires load(\"{pkgName}\")"
+msgstr "nécessite load(\"{pkgName}\")"
+
+#. Session menu item and toolbar button: restarts Maxima, clearing its variables. max-length:24
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Restart"
+msgstr "Redémarrer"
+
+#. Windows title bar: tooltip of the button that returns a maximised window to its size
+#: src/components/WindowControls.tsx
+msgid "Restore Down"
+msgstr "Restaurer"
+
+#. Settings: label of the right print margin field
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Right"
+msgstr "Droite"
+
+#. Cell menu item: runs the cell and moves on to the next one. max-length:30
+#. screen: dialogs--command-palette-commands
+#. screen: editor--cell-context-menu
+#: src/commands/registry.ts
+msgid "Run"
+msgstr "Exécuter"
+
+#. Cell menu item and toolbar button: runs every cell in order. max-length:30
+#. screen: dialogs--command-palette-commands
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Run All"
+msgstr "Tout exécuter"
+
+#. Cell menu item: runs the cell and keeps the cursor in it. max-length:30
+#. screen: dialogs--command-palette-commands
+#. screen: editor--cell-context-menu
+#: src/commands/registry.ts
+msgid "Run and Stay"
+msgstr "Exécuter et rester"
+
+#. Tooltip of a code cell's run button. Shift+Enter is the keyboard shortcut; keep it as it is
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--argument-help
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--completion
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Cell.tsx
+msgid "Run cell (Shift+Enter)"
+msgstr "Exécuter la cellule (Shift+Enter)"
+
+#. Keyboard Shortcuts list: what Shift+Enter does in a cell
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "Run the cell and move on"
+msgstr "Exécute la cellule et passe à la suivante"
+
+#. Keyboard Shortcuts list: what Cmd+Enter or Ctrl+Enter does in a cell
+#. screen: dialogs--keyboard-shortcuts
+#: src/components/ShortcutsDialog.tsx
+msgid "Run the cell and stay in it"
+msgstr "Exécute la cellule et reste dedans"
+
+#. Settings: the first choice for Help language; the help follows the Language setting above it. max-length:32
+#. screen: dialogs--settings
+#: src/components/settings/HelpLanguageRow.tsx
+msgid "Same as Aximar's language"
+msgstr "Identique à la langue d'Aximar"
+
+#. Settings: Markdown font button for the system sans-serif font
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Sans-serif"
+msgstr "Sans empattement"
+
+#. Button in the Unsaved Changes dialog: saves the notebooks, then closes them
+#. File menu item: saves the notebook. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts src/lib/unsaved-changes.ts
+msgid "Save"
+msgstr "Enregistrer"
+
+#. File menu item: saves the notebook under a new name. max-length:30
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/registry.ts
+msgid "Save As..."
+msgstr "Enregistrer sous…"
+
+#. Button in the plot viewer window: saves the chart's Plotly data as a JSON file. max-length:14
+#. screen: outputs--plot-viewer-tab
+#: src/components/PlotViewer.tsx
+msgid "Save JSON"
+msgstr "Enreg. JSON"
+
+#. Tooltip of a button above a plot: saves it to a file. format is SVG, PNG or JSON
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--svg-plot
+#. screen: screens--showcase
+#: src/components/CellOutput.tsx
+msgid "Save the plot as {format}"
+msgstr "Enregistrer le graphique en {format}"
+
+#. Command palette: placeholder of the search box; typing > lists only commands, and a backslash switches to the list of math symbols
+#. screen: dialogs--command-palette-commands
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "Search commands and functions (> for commands, \\ for symbols)..."
+msgstr "Rechercher des commandes et des fonctions (> pour les commandes, \\ pour les symboles)…"
+
+#. Command palette: placeholder while it lists only commands, after the user typed >
+#: src/components/CommandPalette.tsx
+msgid "Search commands..."
+msgstr "Rechercher des commandes…"
+
+#. Docs panel: shown when no page is open; Docs is the name of the button on a function's hover tooltip
+#. screen: panels--docs-empty
+#: src/components/DocsPanel.tsx
+msgid "Search for a function or click “Docs” on a hover tooltip to view documentation."
+msgstr "Recherchez une fonction ou cliquez sur « Doc » dans une infobulle pour afficher la documentation."
+
+#. Docs panel: placeholder of the search box at the top of the panel
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#. screen: panels--docs-empty
+#. screen: panels--docs-function
+#. screen: panels--docs-package-function
+#. screen: screens--whole-window
+#: src/components/DocsPanel.tsx
+msgid "Search functions..."
+msgstr "Rechercher des fonctions…"
+
+#. Docs panel: heading above links to related functions
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--not-in-the-help-language
+#. screen: docs-panel--old-translation
+#. screen: docs-panel--summary-above-english
+#. screen: panels--docs-function
+#. screen: screens--whole-window
+#: src/components/DocsPanel.tsx
+msgid "See Also"
+msgstr "Voir aussi"
+
+#. Edit menu item: selects all the text in the field. max-length:24
+#: src/commands/menu-model.ts
+msgid "Select All"
+msgstr "Tout sélectionner"
+
+#. Tooltip of the place that selects a cell: the bracket right of it in bracket style, the margin with its In and Out labels in card style. Shift+click selects every cell up to it; Cmd+click adds it to the selection
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--print-and-tex
+#. screen: cells--selection
+#. screen: editor--argument-help
+#. screen: editor--caret-between-cells
+#. screen: editor--caret-bracket-style
+#. screen: editor--cell-context-menu
+#. screen: editor--completion
+#. screen: editor--find-and-replace
+#. screen: editor--insert-menu
+#. screen: outputs--markdown
+#. screen: outputs--next-steps-menu
+#. screen: outputs--plotly-plot
+#. screen: outputs--reactive-controls
+#. screen: outputs--running-and-queued
+#. screen: outputs--silent-and-empty
+#. screen: outputs--suggestions-off
+#. screen: outputs--svg-plot
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#: src/components/Notebook.tsx
+msgid "Select cell (Shift+click for a range, Cmd+click to add)"
+msgstr "Sélectionner la cellule (Maj+clic pour une plage, Cmd+clic pour ajouter)"
+
+#. Tooltip of the place that selects a cell, on a selected cell: the bracket right of it in bracket style, the margin with its In and Out labels in card style. Cmd+click removes it from the selection
+#. screen: cells--bracket-selection
+#. screen: cells--selection
+#: src/components/Notebook.tsx
+msgid "Selected (Cmd+click to deselect)"
+msgstr "Sélectionnée (Cmd+clic pour désélectionner)"
+
+#. Settings: Markdown font button for the system serif font
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Serif"
+msgstr "Avec empattement"
+
+#. Application menu (macOS): the system's Services submenu. max-length:30
+#: src/commands/menu-model.ts
+msgid "Services"
+msgstr "Services"
+
+#. Menu bar: the menu that interrupts and restarts Maxima. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "Session"
+msgstr "Session"
+
+#. Settings: the title of the settings window
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/SettingsShell.tsx
+msgid "Settings"
+msgstr "Paramètres"
+
+#. Menu item: opens the Settings window. In the Aximar menu on macOS, the Edit menu elsewhere. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/commands/registry.ts
+msgid "Settings..."
+msgstr "Paramètres…"
+
+#. Application menu (macOS): shows every app's windows. max-length:30
+#: src/commands/menu-model.ts
+msgid "Show All"
+msgstr "Tout afficher"
+
+#. Settings button: opens a window listing the open-source code and fonts Aximar uses, with their licences
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "Show licences"
+msgstr "Afficher les licences"
+
+#. Button under an error explanation: shows the error exactly as Maxima printed it, below Aximar's explanation
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: errors--all-explanations
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Show Maxima's error"
+msgstr "Afficher l'erreur de Maxima"
+
+#. Button on a note in a cell's output: shows the lines Maxima printed, which the note explains
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: notes--all-notes
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: src/components/TextWithNotes.tsx
+msgid "Show Maxima's text"
+msgstr "Afficher le texte de Maxima"
+
+#. Button: shows Maxima's English error message below its translation
+#. Button: shows Maxima's English error message below its translation
+#. screen: errors--maxima-error-without-explanation
+#. screen: errors--translated-maxima-error
+#: src/components/EnhancedErrorOutput.tsx
+msgid "Show original"
+msgstr "Afficher l'original"
+
+#. Settings, Translation section: when on, holding Alt and pointing at text shows its English, note and source file
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/TranslationSection.tsx
+msgid "Show sources"
+msgstr "Afficher les sources"
+
+#. Settings, General section: hint under Variable panel open by default
+#. screen: dialogs--settings
+#. screen: ui-fields--rows
+#: src/components/settings/GeneralSection.tsx
+msgid "Show the variable panel when Aximar starts."
+msgstr "Affiche le panneau des variables au démarrage d'Aximar."
+
+#. Settings: argument help button; completing a function inserts its arguments as placeholders to fill in
+#. screen: dialogs--settings-notebook
+#. screen: ui-segmentedcontrol--options
+#: src/components/settings/NotebookSection.tsx
+msgid "Snippet"
+msgstr "Gabarit"
+
+#. Template chooser button: closes the chooser and keeps the empty notebook
+#. screen: dialogs--templates
+#: src/components/TemplateChooser.tsx
+msgid "Start with empty notebook"
+msgstr "Commencer avec un notebook vide"
+
+#. Template chooser: the title of the window that offers example notebooks
+#. screen: dialogs--templates
+#: src/components/TemplateChooser.tsx
+msgid "Starter Notebooks"
+msgstr "Notebooks de démarrage"
+
+#. Toolbar: session status while Maxima starts up. max-length:12
+#. screen: screens--first-run
+#: src/components/Toolbar.tsx
+msgid "Starting"
+msgstr "Démarrage"
+
+#. Settings, AI assistants section: the MCP server's status while it starts
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "Starting..."
+msgstr "Démarrage…"
+
+#. Settings: stops showing the translation file, going back to the language setting
+#: src/components/settings/TranslationSection.tsx
+msgid "Stop preview"
+msgstr "Arrêter l'aperçu"
+
+#. Toolbar: session status when Maxima is not running. max-length:12
+#: src/components/Toolbar.tsx
+msgid "Stopped"
+msgstr "Arrêté"
+
+#. Settings: the label of the checkbox that shows suggested next steps for a result (such as Integrate or Plot) in the + menu between cells
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "Suggested next steps"
+msgstr "Étapes suivantes suggérées"
+
+#. Settings, Notebook section: hint under Tabs kept ready. MB is megabytes
+#: src/components/settings/NotebookSection.tsx
+msgid "Switching to one of your most recently used tabs shows it at once; other tabs draw their cells and charts again. Each tab kept uses memory, tens of MB for one full of charts."
+msgstr "Passer à l'un de vos onglets les plus récemment utilisés l'affiche aussitôt ; les autres onglets redessinent leurs cellules et leurs graphiques. Chaque onglet conservé occupe de la mémoire, des dizaines de Mo pour un onglet plein de graphiques."
+
+#. Command palette: list entry that opens the list of math symbols, such as Greek letters
+#. screen: dialogs--command-palette-open
+#: src/components/CommandPalette.tsx
+msgid "Symbols"
+msgstr "Symboles"
+
+#. Settings: the label of the menu that chooses how many recently used notebook tabs stay drawn, so switching back to one is instant
+#: src/components/settings/NotebookSection.tsx
+msgid "Tabs kept ready"
+msgstr "Onglets gardés prêts"
+
+#. Settings, AI assistants section: hint under MCP listen address
+#: src/components/settings/AiAssistantsSection.tsx
+msgid "The address and port AI assistants connect to."
+msgstr "L'adresse et le port auxquels se connectent les assistants IA."
+
+#. Settings: shown beside Claude Code when its claude command took too long to answer
+#. screen: ui-statusbox--all-tones
+#: src/components/settings/AiClients.tsx
+msgid "The check timed out"
+msgstr "La vérification a expiré"
+
+#. Settings, Maxima section: hint under Docker image
+#: src/components/settings/MaximaSection.tsx
+msgid "The container image that holds Maxima."
+msgstr "L'image de conteneur qui contient Maxima."
+
+#. Settings, Notebook section: hint under Markdown font
+#. screen: dialogs--settings-notebook
+#: src/components/settings/NotebookSection.tsx
+msgid "The font of text cells."
+msgstr "La police des cellules de texte."
+
+#. Docs panel: note between a translated summary and the full documentation, which is in another language. bodyName is a language name, such as English
+#. screen: docs-panel--no-pack-yet
+#. screen: docs-panel--summary-above-english
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "The full documentation below is in {bodyName}."
+msgstr "La documentation complète ci-dessous est en {bodyName}."
+
+#. Settings, General section: hint under Help language
+#. screen: dialogs--settings
+#: src/components/settings/HelpLanguageRow.tsx
+msgid "The language of function help in the docs panel. Where a function has no help in it, the English shows."
+msgstr "La langue de l'aide des fonctions dans le panneau de documentation. Quand une fonction n'a pas d'aide dans cette langue, l'anglais s'affiche."
+
+#. Settings, General section: hint under Language
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "The language of the window, the menus and Maxima's messages."
+msgstr "La langue de la fenêtre, des menus et des messages de Maxima."
+
+#. Settings, Maxima section: hint under WSL distro
+#: src/components/settings/MaximaSection.tsx
+msgid "The Linux distribution that runs Maxima."
+msgstr "La distribution Linux qui exécute Maxima."
+
+#. Settings, General section: hint under Licences
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "The open-source software and fonts Aximar uses, and their licences."
+msgstr "Les logiciels libres et les polices qu'utilise Aximar, avec leurs licences."
+
+#. Settings, Maxima section: hint under Container engine
+#: src/components/settings/MaximaSection.tsx
+msgid "The program that runs the Maxima container."
+msgstr "Le programme qui exécute le conteneur Maxima."
+
+#. Settings, Notebook section: hint under Font size
+#. screen: dialogs--settings-notebook
+#. screen: ui-fields--rows
+#: src/components/settings/NotebookSection.tsx
+msgid "The size of code and output text."
+msgstr "La taille du texte du code et des sorties."
+
+#. Settings, Printing section: hint under Print font size
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "The size of text on paper."
+msgstr "La taille du texte sur papier."
+
+#. Settings, Printing section: hint under Print margins
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "The space around each printed page."
+msgstr "L'espace autour de chaque page imprimée."
+
+#. Settings: the label of the theme buttons
+#. screen: dialogs--settings
+#: src/components/settings/GeneralSection.tsx
+msgid "Theme"
+msgstr "Thème"
+
+#. Docs panel: note above a function's documentation when the help's language has nothing for it. helpName and english are language names, such as Spanish and English
+#. screen: docs-panel--not-in-the-help-language
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "This function isn't documented in {helpName}. Its documentation is in {english}."
+msgstr "Cette fonction n'est pas documentée en {helpName}. Sa documentation est en {english}."
+
+#. Trust banner above the notebook, shown when an untrusted notebook tries to run a cell that calls functions such as system or batch. functions is a comma-separated list of those Maxima function names
+#. screen: cells--trust-banner-shown
+#: src/components/TrustBanner.tsx
+msgid "This notebook uses dangerous functions: <0>{functions}</0>. Trust it to allow execution."
+msgstr "Ce notebook utilise des fonctions dangereuses : <0>{functions}</0>. Faites-lui confiance pour autoriser l'exécution."
+
+#. Docs panel: note above a translation whose signatures differ from the English documentation's; the English signatures follow. english is a language name
+#. screen: docs-panel--old-translation
+#: src/components/docs/DocsLanguageNotes.tsx
+msgid "This translation may be out of date. The {english} documentation lists these signatures:"
+msgstr "Cette traduction est peut-être obsolète. La documentation en {english} indique ces signatures :"
+
+#. Find bar: tooltip of the button that shows or hides the replace row
+#. screen: editor--find-and-replace
+#: src/components/FindBar.tsx
+msgid "Toggle Replace"
+msgstr "Afficher ou masquer le remplacement"
+
+#. Settings: label of the top print margin field
+#. screen: dialogs--settings-printing
+#: src/components/settings/PrintingSection.tsx
+msgid "Top"
+msgstr "Haut"
+
+#. Settings sidebar: tools for translators. max-length:16
+#. screen: dialogs--settings
+#. screen: dialogs--settings-ai-assistants
+#. screen: dialogs--settings-maxima
+#. screen: dialogs--settings-notebook
+#. screen: dialogs--settings-printing
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/sections.ts
+msgid "Translation"
+msgstr "Traduction"
+
+#. File type in the open dialog for a translation preview
+#: src/components/settings/TranslationSection.tsx
+msgid "Translation file"
+msgstr "Fichier de traduction"
+
+#. Settings, Translation section: shows a translation file from disk in the window as the translator saves it
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/TranslationSection.tsx
+msgid "Translation preview"
+msgstr "Aperçu de la traduction"
+
+#. Trust banner button: marks the notebook as trusted so its cells may call dangerous functions
+#. screen: cells--trust-banner-shown
+#: src/components/TrustBanner.tsx
+msgid "Trust Notebook"
+msgstr "Faire confiance au notebook"
+
+#. Settings, Translation section: hint under Translation preview. A .po file is a translation file; keep .po as it is
+#. screen: dialogs--settings-translation
+#. screen: dialogs--settings-translation-error
+#: src/components/settings/TranslationSection.tsx
+msgid "Try out a translation: Aximar shows its window and menus with the text from a .po file, and updates them each time you save the file."
+msgstr "Essayez une traduction : Aximar affiche sa fenêtre et ses menus avec le texte d'un fichier .po, et les met à jour à chaque enregistrement du fichier."
+
+#. Command palette: placeholder of the search box while it lists math symbols; \alpha and the others are LaTeX names and stay as they are
+#: src/components/CommandPalette.tsx
+msgid "Type symbol name (e.g. \\alpha, \\leq, \\nabla)..."
+msgstr "Saisissez un nom de symbole (p. ex. \\alpha, \\leq, \\nabla)…"
+
+#. Edit menu item: undoes the last change to the notebook, or to the text field being typed in. max-length:24
+#. screen: dialogs--keyboard-shortcuts
+#. screen: window--shortcuts
+#: src/commands/registry.ts
+msgid "Undo"
+msgstr "Annuler"
+
+#. Title of the dialog asking whether to save notebooks before closing them
+#: src/lib/unsaved-changes.ts
+msgid "Unsaved Changes"
+msgstr "Modifications non enregistrées"
+
+#. Tab and toolbar: the name shown for a notebook that has not been saved to a file
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#: src/lib/tab-title.ts
+msgid "Untitled"
+msgstr "Sans titre"
+
+#. Settings, Linux only: the label of the checkbox that keeps the desktop's own title bar and menu bar instead of the tabs in the title bar
+#: src/components/settings/GeneralSection.tsx
+msgid "Use the system title bar"
+msgstr "Utiliser la barre de titre du système"
+
+#. Settings: the label of the checkbox that opens the variable panel when Aximar starts
+#. screen: dialogs--settings
+#. screen: ui-fields--rows
+#: src/components/settings/GeneralSection.tsx
+msgid "Variable panel open by default"
+msgstr "Panneau des variables ouvert par défaut"
+
+#. Variable panel: the title of the panel that lists the variables bound in the Maxima session
+#. View menu item and toolbar toggle: shows or hides the variables panel. max-length:24
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--first-run
+#. screen: screens--maxima-not-found
+#. screen: screens--showcase
+#. screen: screens--whole-window
+#. screen: window--toolbar-and-tabs
+#. screen: window--toolbar-panels-open
+#. screen: window--toolbar-running
+#. screen: window--variables
+#: src/commands/registry.ts src/components/VariablePanel.tsx
+msgid "Variables"
+msgstr "Variables"
+
+#. Menu bar: the menu that shows and hides the panels. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "View"
+msgstr "Affichage"
+
+#. Command palette: tooltip of the ? button that opens a function's documentation
+#: src/components/CommandPalette.tsx
+msgid "View docs"
+msgstr "Voir la documentation"
+
+#. Command palette: tooltip of the ? button that opens a package's documentation
+#: src/components/CommandPalette.tsx
+msgid "View package docs"
+msgstr "Voir la documentation du paquet"
+
+#. Help menu item: opens the release notes on GitHub. max-length:30
+#: src/commands/registry.ts
+msgid "What's New"
+msgstr "Nouveautés"
+
+#. Settings, Maxima section: hint under Backend
+#. screen: dialogs--settings-maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "Where Maxima runs."
+msgstr "Où s'exécute Maxima."
+
+#. Menu bar: the Window menu. max-length:12
+#. screen: dialogs--keyboard-shortcuts
+#: src/commands/menu-model.ts
+msgid "Window"
+msgstr "Fenêtre"
+
+#. Settings: the label of the menu that chooses the Linux distribution under WSL that runs Maxima
+#: src/components/settings/MaximaSection.tsx
+msgid "WSL distro"
+msgstr "Distribution WSL"
+
+#. Unsaved Changes dialog: the line under the question
+#: src/lib/unsaved-changes.ts
+msgid "Your changes will be lost if you don't save them."
+msgstr "Vos modifications seront perdues si vous ne les enregistrez pas."
+
+#. Window menu item: makes the window fill the screen, or back. max-length:30
+#: src/commands/menu-model.ts
+msgid "Zoom"
+msgstr "Zoom"
+
+#. i18n: Maxima: "expt: undefined: 0 to a negative exponent." or "Division by 0"
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: errors--all-explanations
+#. screen: errors--translated-maxima-error
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.division_by_zero.title"
+msgid "Division by Zero"
+msgstr "Division par zéro"
+
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: errors--all-explanations
+#. screen: errors--translated-maxima-error
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.division_by_zero.explanation"
+msgid "The expression involves division by zero or raising zero to a negative power, which is undefined."
+msgstr "L'expression comporte une division par zéro ou élève zéro à une puissance négative, ce qui n'est pas défini."
+
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: errors--all-explanations
+#. screen: errors--translated-maxima-error
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.division_by_zero.suggestion"
+msgid "Check your denominator or exponent for cases where the value might be zero."
+msgstr "Vérifiez si le dénominateur ou l'exposant peut valoir zéro."
+
+#. i18n: Maxima: "incorrect syntax: Premature termination of input at ;."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.incomplete_input.title"
+msgid "Incomplete Expression"
+msgstr "Expression incomplète"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.incomplete_input.explanation"
+msgid "The expression ended unexpectedly. This usually means a missing closing parenthesis, bracket, or semicolon."
+msgstr "L'expression s'est terminée de façon inattendue. Il manque généralement une parenthèse fermante, un crochet fermant ou un point-virgule."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.incomplete_input.suggestion"
+msgid "Check that all parentheses `()` and brackets `[]` are matched, and the expression ends with `;` or `$`"
+msgstr "Vérifiez que toutes les parenthèses `()` et tous les crochets `[]` sont appariés, et que l'expression se termine par `;` ou `$`"
+
+#. i18n: Maxima: "incorrect syntax: Missing )", or another closing delimiter
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_missing.title"
+msgid "Syntax Error"
+msgstr "Erreur de syntaxe"
+
+#. i18n: delimiter is a closing bracket, such as ) or ]
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_missing.explanation"
+msgid "A closing `{delimiter}` is missing."
+msgstr "Il manque un `{delimiter}` fermant."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_missing.suggestion"
+msgid "Check that every opening bracket has its closing `{delimiter}`, in the right order."
+msgstr "Vérifiez que chaque délimiteur ouvrant a son `{delimiter}` fermant, dans le bon ordre."
+
+#. i18n: token is what Maxima read where an expression should start, such as !
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_operator.explanation.prefix"
+msgid "`{token}` can't start an expression here. Check for a missing operand or a misplaced operator."
+msgstr "`{token}` ne peut pas commencer une expression ici. Vérifiez s'il manque un opérande ou si un opérateur est mal placé."
+
+#. i18n: token is the value Maxima read after another value, as y in "x y"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_operator.explanation.infix"
+msgid "Two values appear next to each other without an operator between them, before `{token}`."
+msgstr "Deux valeurs se suivent sans opérateur entre elles, avant `{token}`."
+
+#. i18n: Maxima: "incorrect syntax: y is not an infix operator" or "! is not a prefix operator"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_operator.title"
+msgid "Syntax Error"
+msgstr "Erreur de syntaxe"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax_operator.suggestion"
+msgid "Check for missing `*`, `+`, or other operators. Ensure all parentheses are matched."
+msgstr "Vérifiez s'il manque `*`, `+` ou un autre opérateur. Assurez-vous que toutes les parenthèses sont appariées."
+
+#. i18n: Maxima: any other "incorrect syntax: ..." message
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax.title"
+msgid "Syntax Error"
+msgstr "Erreur de syntaxe"
+
+#. i18n: message is Maxima's own description of the error, in English
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax.explanation"
+msgid "The expression contains a syntax error: {message}. Check for missing operators, unmatched parentheses, or misplaced characters."
+msgstr "L'expression contient une erreur de syntaxe : {message}. Vérifiez s'il manque des opérateurs, si des parenthèses ne sont pas appariées ou si des caractères sont mal placés."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.syntax.suggestion"
+msgid "Check for missing `*`, `+`, or other operators. Ensure all parentheses are matched."
+msgstr "Vérifiez s'il manque `*`, `+` ou un autre opérateur. Assurez-vous que toutes les parenthèses sont appariées."
+
+#. i18n: Maxima: "Too many arguments supplied to f(x); found: [1, 2]" or "Too few ..."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.title"
+msgid "Wrong Argument Count"
+msgstr "Nombre d'arguments incorrect"
+
+#. i18n: func is the function's name; definition is its name and parameters
+#. as defined, such as f(x); found is the list of arguments it was given
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.explanation"
+msgid "`{func}` is defined as `{definition}`, but was called with `{found}`."
+msgstr "`{func}` est définie comme `{definition}`, mais a été appelée avec `{found}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.suggestion"
+msgid "Call `{func}` with the arguments `{definition}` names, or change its definition."
+msgstr "Appelez `{func}` avec les arguments que nomme `{definition}`, ou modifiez sa définition."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.explanation.too_few"
+msgid "Too few arguments were passed to `{func}`."
+msgstr "Trop peu d'arguments ont été passés à `{func}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.explanation.too_many"
+msgid "Too many arguments were passed to `{func}`."
+msgstr "Trop d'arguments ont été passés à `{func}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.suggestion.describe"
+msgid "Check the documentation for `{func}` with `describe({func})`."
+msgstr "Consultez la documentation de `{func}` avec `describe({func})`."
+
+#. i18n: signatures is one or more ways to call the function, separated by semicolons
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.arg_count.suggestion.signatures"
+msgid "Correct usage: `{signatures}`"
+msgstr "Utilisation correcte : `{signatures}`"
+
+#. i18n: Maxima: "unbound variable x" or "undefined variable x"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.undefined_variable.title"
+msgid "Undefined Variable"
+msgstr "Variable non définie"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.undefined_variable.explanation"
+msgid "The variable `{name}` has not been assigned a value."
+msgstr "La variable `{name}` n'a reçu aucune valeur."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.undefined_variable.suggestion"
+msgid "Assign it first with `{name}: value;` or use it as a symbolic variable."
+msgstr "Affectez-lui d'abord une valeur avec `{name}: valeur;` ou utilisez-la comme variable symbolique."
+
+#. i18n: Maxima: "funcall: no such function: f" or "The function f is not known to Maxima"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.unknown_function.title"
+msgid "Unknown Function"
+msgstr "Fonction inconnue"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.unknown_function.explanation.in_package"
+msgid "`{func}` is provided by the `{package}` package, which needs to be loaded first."
+msgstr "`{func}` est fournie par le paquet `{package}`, qui doit d'abord être chargé."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.unknown_function.suggestion.in_package"
+msgid "Add `load(\"{package}\")$` before using this function."
+msgstr "Ajoutez `load(\"{package}\")$` avant d'utiliser cette fonction."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.unknown_function.explanation"
+msgid "`{func}` is not a known Maxima function."
+msgstr "`{func}` n'est pas une fonction Maxima connue."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.unknown_function.suggestion"
+msgid "Check the spelling or use `describe(\"{func}\")` to search."
+msgstr "Vérifiez l'orthographe, ou utilisez `describe(\"{func}\")` pour chercher."
+
+#. i18n: Maxima: "Maxima encountered a Lisp error: The value 1 is not of type LIST"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp_type.title"
+msgid "Wrong Kind of Value"
+msgstr "Type de valeur incorrect"
+
+#. i18n: value is the value given, such as 1; lisp_type is a Lisp
+#. type name, such as list or number, which stays in English
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp_type.explanation"
+msgid "A function inside Maxima expected a value of type `{lisp_type}` but got `{value}`."
+msgstr "Une fonction interne de Maxima attendait une valeur de type `{lisp_type}`, mais a reçu `{value}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp_type.suggestion"
+msgid "Check the arguments of the functions in this cell, especially Lisp functions called with `?`, which don't check their arguments."
+msgstr "Vérifiez les arguments des fonctions de cette cellule, surtout les fonctions Lisp appelées avec `?`, qui ne vérifient pas leurs arguments."
+
+#. i18n: Maxima: "Maxima encountered a Lisp error: Control stack exhausted ..."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.recursion.title"
+msgid "Runaway Recursion"
+msgstr "Récursion infinie"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.recursion.explanation"
+msgid "A function called itself, directly or through others, until Maxima ran out of room for the calls."
+msgstr "Une fonction s'est appelée elle-même, directement ou par l'intermédiaire d'autres, jusqu'à ce que Maxima n'ait plus de place pour les appels."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.recursion.suggestion"
+msgid "Check that each recursive function has a case that stops it, such as `f(0) := 1`."
+msgstr "Vérifiez que chaque fonction récursive a un cas d'arrêt, comme `f(0) := 1`."
+
+#. i18n: Maxima: "Maxima encountered a Lisp error: arithmetic error FLOATING-POINT-OVERFLOW signalled"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.float_overflow.title"
+msgid "Number Too Large"
+msgstr "Nombre trop grand"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.float_overflow.explanation"
+msgid "A floating-point result was too large to represent."
+msgstr "Un résultat en virgule flottante était trop grand pour être représenté."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.float_overflow.suggestion"
+msgid "Keep the computation exact, or use `bfloat()` for very large numbers."
+msgstr "Gardez le calcul exact, ou utilisez `bfloat()` pour les très grands nombres."
+
+#. i18n: Maxima: "Maxima encountered a Lisp error:" and any other condition
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp.title"
+msgid "Internal Error"
+msgstr "Erreur interne"
+
+#. i18n: condition is the Lisp system's description of the error, in English
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp.explanation"
+msgid "Maxima encountered an internal error in the underlying Lisp system: {condition}"
+msgstr "Maxima a rencontré une erreur interne dans le système Lisp sous-jacent : {condition}"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.lisp.suggestion"
+msgid "Try restarting the Maxima session. If the error persists, the expression may be too complex or trigger a bug in Maxima."
+msgstr "Essayez de redémarrer la session Maxima. Si l'erreur persiste, l'expression est peut-être trop complexe ou déclenche un bogue de Maxima."
+
+#. i18n: Maxima: "log: encountered log(0)."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.log_zero.title"
+msgid "Logarithm of Zero"
+msgstr "Logarithme de zéro"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.log_zero.explanation"
+msgid "The expression takes the logarithm of 0, which is undefined."
+msgstr "L'expression prend le logarithme de 0, qui n'est pas défini."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.log_zero.suggestion"
+msgid "Check the argument of `log` for values that make it 0, or take a limit instead."
+msgstr "Vérifiez si l'argument de `log` peut valoir 0, ou calculez plutôt une limite."
+
+#. i18n: Maxima: "part: fell off the end.", or the same from inpart or rest
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_index.title"
+msgid "Index Out of Range"
+msgstr "Indice hors limites"
+
+#. i18n: func is the Maxima function, such as part or inpart
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_index.explanation"
+msgid "`{func}` asked for a part beyond the end of the expression or list."
+msgstr "`{func}` a demandé une partie au-delà de la fin de l'expression ou de la liste."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_index.suggestion"
+msgid "Check the index against `length()` of the expression or list."
+msgstr "Comparez l'indice à `length()` de l'expression ou de la liste."
+
+#. i18n: Maxima: "part: argument must be a non-atomic expression; found x"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_atom.title"
+msgid "No Parts to Take"
+msgstr "Aucune partie à prendre"
+
+#. i18n: func is the Maxima function, such as part; found is what it was given, such as x
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_atom.explanation"
+msgid "`{func}` needs an expression with parts, such as a list or a sum, but got `{found}`."
+msgstr "`{func}` a besoin d'une expression qui a des parties, comme une liste ou une somme, mais a reçu `{found}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.part_atom.suggestion"
+msgid "Check that the variable holds the list or expression you meant."
+msgstr "Vérifiez que la variable contient bien la liste ou l'expression voulue."
+
+#. i18n: Maxima: "assignment: cannot assign to 2"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.assign_target.title"
+msgid "Can't Assign"
+msgstr "Affectation impossible"
+
+#. i18n: target is what the cell tried to assign to, such as 2 or %pi
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.assign_target.explanation"
+msgid "The left side of `:` must be a variable name, but it is `{target}`."
+msgstr "Le côté gauche de `:` doit être un nom de variable, mais c'est `{target}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.assign_target.suggestion"
+msgid "To write an equation, use `=` instead of `:`, as in `x^2 = 4`."
+msgstr "Pour écrire une équation, utilisez `=` au lieu de `:`, comme dans `x^2 = 4`."
+
+#. i18n: Maxima: "first: empty argument.", or the same from last and others
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.empty_list.title"
+msgid "Empty List"
+msgstr "Liste vide"
+
+#. i18n: func is the Maxima function, such as first or last
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.empty_list.explanation"
+msgid "`{func}` was given an empty list, which has no elements to take."
+msgstr "`{func}` a reçu une liste vide, qui n'a aucun élément à prendre."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.empty_list.suggestion"
+msgid "Check where the list comes from, for example a `solve()` that found no solutions."
+msgstr "Vérifiez d'où vient la liste, par exemple un `solve()` qui n'a trouvé aucune solution."
+
+#. i18n: Maxima: "allroots: expected a polynomial; found sin(x)"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.not_polynomial.title"
+msgid "Not a Polynomial"
+msgstr "Pas un polynôme"
+
+#. i18n: func is the Maxima function, such as allroots; found is the expression given
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.not_polynomial.explanation"
+msgid "`{func}` works only on polynomials, but got `{found}`."
+msgstr "`{func}` ne fonctionne que sur des polynômes, mais a reçu `{found}`."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.not_polynomial.suggestion"
+msgid "For other equations, try `find_root()` over an interval, or `solve()`."
+msgstr "Pour les autres équations, essayez `find_root()` sur un intervalle, ou `solve()`."
+
+#. i18n: Maxima: "algsys: Couldn't reduce system to a polynomial in one variable."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.algsys_failed.title"
+msgid "Can't Solve the System"
+msgstr "Système non résoluble"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.algsys_failed.explanation"
+msgid "`algsys`, which `solve` uses for systems, couldn't turn the equations into a polynomial in one variable."
+msgstr "`algsys`, que `solve` utilise pour les systèmes, n'a pas pu ramener les équations à un polynôme en une variable."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.algsys_failed.suggestion"
+msgid "For a numerical answer, try `mnewton()` from `load(mnewton)` with a starting point."
+msgstr "Pour une réponse numérique, essayez `mnewton()` de `load(mnewton)` avec un point de départ."
+
+#. i18n: Maxima: "defint: integral is divergent."
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.divergent_integral.title"
+msgid "Divergent Integral"
+msgstr "Intégrale divergente"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.divergent_integral.explanation"
+msgid "The definite integral does not converge to a finite value."
+msgstr "L'intégrale définie ne converge pas vers une valeur finie."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.divergent_integral.suggestion"
+msgid "Check the integration bounds and integrand. The function may have singularities or not decay fast enough."
+msgstr "Vérifiez les bornes d'intégration et la fonction à intégrer. La fonction peut avoir des singularités ou ne pas décroître assez vite."
+
+#. i18n: Maxima: "solve: inconsistent equations" and similar
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.inconsistent_equations.title"
+msgid "Inconsistent Equations"
+msgstr "Équations incompatibles"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.inconsistent_equations.explanation"
+msgid "The system of equations has no solution: the equations contradict each other."
+msgstr "Le système d'équations n'a pas de solution : les équations se contredisent."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.inconsistent_equations.suggestion"
+msgid "Check that the equations are correct and compatible."
+msgstr "Vérifiez que les équations sont correctes et compatibles."
+
+#. i18n: Aximar stopped a cell that ran longer than the evaluation timeout
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.timeout.title"
+msgid "Timed Out"
+msgstr "Délai dépassé"
+
+#. i18n: seconds is the timeout from Settings, such as 30
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.timeout.explanation"
+msgid "The cell ran for longer than {seconds} seconds, so Aximar stopped it."
+msgstr "La cellule s'est exécutée plus de {seconds} secondes, donc Aximar l'a arrêtée."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.timeout.suggestion"
+msgid "Raise the evaluation timeout in Settings, or try a smaller or numeric version of the computation."
+msgstr "Augmentez le délai d'évaluation dans les Paramètres, ou essayez une version plus petite ou numérique du calcul."
+
+#. i18n: the user stopped a running cell
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.cancelled.title"
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.cancelled.explanation"
+msgid "The cell was stopped before it finished."
+msgstr "La cellule a été arrêtée avant la fin."
+
+#. i18n: Maxima: "Maxima needs to know: Is a positive or zero?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pz.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression, such as a or b*c-1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pz.explanation"
+msgid "Maxima needs to know whether `{expr}` is positive or zero to go on."
+msgstr "Maxima doit savoir si `{expr}` est positif ou nul pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(a > 0)$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pz.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is a negative or zero?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_nz.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression, such as a or b*c-1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_nz.explanation"
+msgid "Maxima needs to know whether `{expr}` is negative or zero to go on."
+msgstr "Maxima doit savoir si `{expr}` est négatif ou nul pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(a < 0)$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_nz.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is k positive or negative?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pn.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression, such as k or b*c-1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pn.explanation"
+msgid "Maxima needs to know whether `{expr}` is positive or negative to go on."
+msgstr "Maxima doit savoir si `{expr}` est positif ou négatif pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(k > 0)$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign_pn.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is x zero or nonzero?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.zero.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression, such as x or b*c-1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.zero.explanation"
+msgid "Maxima needs to know whether `{expr}` is zero to go on."
+msgstr "Maxima doit savoir si `{expr}` est nul pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(notequal(x, 0))$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.zero.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is a positive, negative or zero?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression, such as a or b*c-1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign.explanation"
+msgid "Maxima needs to know whether `{expr}` is positive, negative or zero to go on."
+msgstr "Maxima doit savoir si `{expr}` est positif, négatif ou nul pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(a > 0)$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.sign.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is a equal to -1?"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.equal.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: a and b are Maxima expressions, such as a and -1
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.equal.explanation"
+msgid "Maxima needs to know whether `{a}` equals `{b}` to go on."
+msgstr "Maxima doit savoir si `{a}` est égal à `{b}` pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as assume(notequal(a, -1))$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.equal.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: Is n an integer?", or another property
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.property.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: expr is a Maxima expression; property is a Maxima
+#. feature name such as integer or even, which stays in English
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.property.explanation"
+msgid "Maxima needs to know whether `{expr}` has the property `{property}` to go on."
+msgstr "Maxima doit savoir si `{expr}` a la propriété `{property}` pour continuer."
+
+#. i18n: line is Maxima code that answers the question, such as declare(n, integer)$
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.property.suggestion"
+msgid "Add `{line}` before this line, or in a cell above, and run it again."
+msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
+
+#. i18n: Maxima: "Maxima needs to know: ..." with any other question
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.other.title"
+msgid "Maxima Needs to Know"
+msgstr "Maxima a besoin de savoir"
+
+#. i18n: question is Maxima's question, in English
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.other.explanation"
+msgid "Maxima asked \"{question}\" and can't get an answer from a cell."
+msgstr "Maxima a demandé « {question} » et ne peut pas obtenir de réponse depuis une cellule."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "question.other.suggestion"
+msgid "Use `assume()` or `declare()` before this line to tell Maxima what it needs, then run the cell again."
+msgstr "Utilisez `assume()` ou `declare()` avant cette ligne pour indiquer à Maxima ce dont il a besoin, puis exécutez de nouveau la cellule."
+
+#. i18n: Maxima: "matrix: all rows must be the same length." or "incompatible dimensions"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.matrix_dimension.title"
+msgid "Matrix Dimension Error"
+msgstr "Erreur de dimension de matrice"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.matrix_dimension.explanation"
+msgid "Matrix rows have different lengths, or the matrices have incompatible dimensions for the operation."
+msgstr "Les lignes de la matrice ont des longueurs différentes, ou les matrices ont des dimensions incompatibles avec l'opération."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.matrix_dimension.suggestion"
+msgid "Ensure all rows have the same number of elements and matrices have compatible dimensions."
+msgstr "Assurez-vous que toutes les lignes ont le même nombre d'éléments et que les matrices ont des dimensions compatibles."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.package_not_found.explanation"
+msgid "The package `{package}` could not be found or loaded."
+msgstr "Le paquet `{package}` est introuvable ou n'a pas pu être chargé."
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.package_not_found.explanation.unnamed"
+msgid "The package could not be found or loaded."
+msgstr "Le paquet est introuvable ou n'a pas pu être chargé."
+
+#. i18n: Maxima: "loadfile: failed to load x" or "Cannot find file x"
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.package_not_found.title"
+msgid "Package Not Found"
+msgstr "Paquet introuvable"
+
+#. screen: errors--all-explanations
+#: crates/aximar-core/src/maxima/errors.rs
+msgctxt "error.package_not_found.suggestion"
+msgid "Check the package name. Common packages: `draw`, `simplex`, `lsquares`, `descriptive`, `distrib`."
+msgstr "Vérifiez le nom du paquet. Paquets courants : `draw`, `simplex`, `lsquares`, `descriptive`, `distrib`."
+
+#. i18n: Maxima: "rat: replaced 0.5 by 1/2 = 0.5", one line per number.
+#. replacements lists them, such as "0.25 → 1/4, 0.5 → 1/2"
+#. screen: cells--bracket-selection
+#. screen: cells--notebook
+#. screen: cells--selection
+#. screen: notes--all-notes
+#. screen: screens--drop-mixed
+#. screen: screens--drop-notebooks
+#. screen: screens--drop-refused
+#. screen: screens--whole-window
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.rat_replaced.text"
+msgid "Maxima replaced decimals with exact fractions: `{replacements}`."
+msgstr "Maxima a remplacé des décimaux par des fractions exactes : `{replacements}`."
+
+#. i18n: Maxima printed "rat: replaced ..." more than 3 times. count is how
+#. many (always more than 3); examples lists the first few, such as
+#. "0.1 → 1/10, 0.2 → 1/5". "ratprint: false$" is Maxima code
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.rat_replaced.text.many"
+msgid "Maxima replaced {count} decimals with exact fractions, such as `{examples}`. Add `ratprint: false$` to hide these messages."
+msgstr "Maxima a remplacé {count} décimaux par des fractions exactes, comme `{examples}`. Ajoutez `ratprint: false$` pour masquer ces messages."
+
+#. i18n: Maxima: "solve: using arc-trig functions to get a solution. Some solutions will be lost."
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.solve_arc_trig.text"
+msgid "`solve` used inverse trigonometric functions, so it gives only some of the solutions."
+msgstr "`solve` a utilisé des fonctions trigonométriques inverses, donc il ne donne qu'une partie des solutions."
+
+#. i18n: Maxima: "solve: dependent equations eliminated: (2)".
+#. equations lists their positions, such as (2)
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.solve_dependent.text"
+msgid "`solve` dropped equations that follow from the others: {equations}."
+msgstr "`solve` a écarté des équations qui découlent des autres : {equations}."
+
+#. i18n: Maxima: "Principal Value", from integrate
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.principal_value.text"
+msgid "The integral diverges inside the range, so the result is its Cauchy principal value."
+msgstr "L'intégrale diverge à l'intérieur de l'intervalle, donc le résultat est sa valeur principale de Cauchy."
+
+#. i18n: Maxima: "plot2d: expression evaluates to non-numeric value somewhere in plotting range."
+#. function is plot2d or plot3d
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.plot_non_numeric.text"
+msgid "`{function}` left out points where the expression has no real value."
+msgstr "`{function}` a omis les points où l'expression n'a pas de valeur réelle."
+
+#. i18n: Maxima: "quad_qags: Numerical evaluation of f at 0.0 is not a float or is not defined".
+#. function is a quadrature function; expr a Maxima expression; point a number
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.quadrature_undefined.text"
+msgid "`{function}` couldn't evaluate `{expr}` at `{point}`, so the result may be inaccurate."
+msgstr "`{function}` n'a pas pu évaluer `{expr}` en `{point}`, donc le résultat peut être imprécis."
+
+#. i18n: Maxima: "expt: undefined: 0 to a negative exponent.", in a cell
+#. that still has a result
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.zero_power.text"
+msgid "Maxima met 0 to a negative power on the way, and carried on without that part."
+msgstr "Maxima a rencontré 0 à une puissance négative en chemin, et a continué sans cette partie."
+
+#. i18n: Maxima: "tellsimp: warning: rule will treat '+' as noncommutative and nonassociative."
+#. screen: notes--all-notes
+#: crates/aximar-core/src/maxima/notes.rs
+msgctxt "note.tellsimp_noncommutative.text"
+msgid "`tellsimp` will treat the rule's main operator as noncommutative and nonassociative, so the rule matches only terms in the order it was written."
+msgstr "`tellsimp` traitera l'opérateur principal de la règle comme non commutatif et non associatif, donc la règle ne correspond qu'aux termes dans l'ordre où elle a été écrite."
+
+#. i18n: The About panel (macOS and Linux): where to find the open-source licences. Settings, General and Licences name the window, section and row
+#: src-tauri/src/menu.rs
+msgid "Open-source licences: Settings, General, Licences"
+msgstr "Licences open source : Paramètres, Général, Licences"
