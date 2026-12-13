@@ -12,6 +12,7 @@ import { useUiStore } from "../store/uiStore";
 import { useLogStore } from "../store/logStore";
 import { useSettingsStore } from "../store/settingsStore";
 import { useFindStore } from "../store/findStore";
+import { useMarkdownEditStore } from "../store/markdownEditStore";
 import { nbDeleteCell, nbMoveCell, nbRedo, nbUndo, createWindow } from "../lib/notebook-commands";
 import { cancelEvaluation } from "../lib/maxima-client";
 import { flushNotebook } from "../lib/dirty-inputs";
@@ -19,6 +20,8 @@ import { afterRun, goTo, insertAt } from "../lib/cell-caret";
 import { openNewNotebook } from "../lib/new-notebook";
 import { openFromDisk, saveActive, saveActiveAs } from "../lib/file-commands";
 import { closeActiveTab, closeWindow, moveTabToNewWindow, stepTab } from "../lib/tab-commands";
+import { formatEditing } from "../lib/markdown-edit";
+import { insertLink, toggleInline, toggleLines } from "../lib/markdown-format";
 import { currentPlatform, matches, type Platform, type Shortcut } from "./shortcut";
 
 export type MenuName = "app" | "file" | "edit" | "cell" | "session" | "view" | "window" | "help";
@@ -44,6 +47,8 @@ export interface CommandState {
   canRedo: boolean;
   /** Focus is in a text field outside the cells, which undoes its own typing */
   inTextField: boolean;
+  /** A Markdown cell is open for editing, so the format commands can act on its text */
+  markdownEditing: boolean;
   running: boolean;
   tabCount: number;
   variablesOpen: boolean;
@@ -99,6 +104,7 @@ const NEW_ISSUE = "https://github.com/cmsd2/aximar/issues/new";
 
 const hasCell = (s: CommandState) => s.isNotebook && s.activeCellId !== null;
 const codeCell = (s: CommandState) => hasCell(s) && s.activeCellType === "code";
+const editingMarkdown = (s: CommandState) => s.markdownEditing;
 
 export const COMMANDS: Command[] = [
   // Aximar (macOS); Settings is in Edit elsewhere
@@ -316,6 +322,83 @@ export const COMMANDS: Command[] = [
     },
   },
 
+  // Format bar: the format bar and the palette, with no menu.  Mod+B and Mod+I
+  // are the Markdown textarea's keys (MarkdownCell.tsx), so they are never bound.
+  {
+    id: "format.bold",
+    label: msg({ message: "Bold", comment: "Format bar button: makes the selected text bold in a Markdown cell, or starts bold text at the cursor. max-length:24" }),
+    editorShortcut: "Mod+B",
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleInline(v, s, e, "bold")),
+  },
+  {
+    id: "format.italic",
+    label: msg({ message: "Italic", comment: "Format bar button: makes the selected text italic in a Markdown cell, or starts italic text at the cursor. max-length:24" }),
+    editorShortcut: "Mod+I",
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleInline(v, s, e, "italic")),
+  },
+  {
+    id: "format.strike",
+    label: msg({ message: "Strikethrough", comment: "Format bar button: strikes through the selected text in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleInline(v, s, e, "strike")),
+  },
+  {
+    id: "format.code",
+    label: msg({ message: "Code", comment: "Format bar button: marks the selected text as code in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleInline(v, s, e, "code")),
+  },
+  {
+    id: "format.math",
+    label: msg({ message: "Formula", comment: "Format bar button: marks the selected text as a LaTeX formula, between dollar signs, in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleInline(v, s, e, "math")),
+  },
+  {
+    id: "format.h1",
+    label: msg({ message: "Heading 1", comment: "Format bar button: makes the line a top-level heading in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "heading", 1)),
+  },
+  {
+    id: "format.h2",
+    label: msg({ message: "Heading 2", comment: "Format bar button: makes the line a second-level heading in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "heading", 2)),
+  },
+  {
+    id: "format.h3",
+    label: msg({ message: "Heading 3", comment: "Format bar button: makes the line a third-level heading in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "heading", 3)),
+  },
+  {
+    id: "format.bullets",
+    label: msg({ message: "Bulleted List", comment: "Format bar button: makes the selected lines a bulleted list in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "bullet")),
+  },
+  {
+    id: "format.numbered",
+    label: msg({ message: "Numbered List", comment: "Format bar button: makes the selected lines a numbered list in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "number")),
+  },
+  {
+    id: "format.quote",
+    label: msg({ message: "Quote", comment: "Format bar button: makes the selected lines a block quote in a Markdown cell. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => toggleLines(v, s, e, "quote")),
+  },
+  {
+    id: "format.link",
+    label: msg({ message: "Link", comment: "Format bar button: turns the selected text into a Markdown link, with the address selected to type over. max-length:24" }),
+    enabled: editingMarkdown,
+    run: () => void formatEditing((v, s, e) => insertLink(v, s, e)),
+  },
+
   // Session
   {
     id: "session.interrupt",
@@ -511,6 +594,7 @@ export function readCommandState(): CommandState {
     canUndo: isNotebook && tab.canUndo,
     canRedo: isNotebook && tab.canRedo,
     inTextField: inOwnTextField(),
+    markdownEditing: useMarkdownEditStore.getState().cellId !== null,
     running: isNotebook && (tab.sessionStatus === "Busy" || cells.some((c) => c.status === "running")),
     tabCount: Object.keys(nb.notebooks).length,
     variablesOpen: ui.variablesOpen,
