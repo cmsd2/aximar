@@ -319,6 +319,11 @@ msgstr "Précédent"
 msgid "Backend"
 msgstr "Moteur"
 
+#. Format bar button: makes the selected text bold in a Markdown cell, or starts bold text at the cursor. max-length:24
+#: src/commands/registry.ts
+msgid "Bold"
+msgstr "Gras"
+
 #. Settings: label of the bottom print margin field
 #. screen: dialogs--settings-printing
 #: src/components/settings/PrintingSection.tsx
@@ -335,6 +340,11 @@ msgstr "Crochet"
 #: src/components/CommandPalette.tsx
 msgid "Browse packages... (Backspace to go back)"
 msgstr "Parcourir les paquets… (Retour arrière pour revenir)"
+
+#. Format bar button: makes the selected lines a bulleted list in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Bulleted List"
+msgstr "Liste à puces"
 
 #. Toolbar: session status while Maxima runs a cell. max-length:12
 #. screen: window--toolbar-running
@@ -506,11 +516,12 @@ msgstr "Fermer les variables"
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
+#. Format bar button: marks the selected text as code in a Markdown cell. max-length:24
 #. Item in the menu of the + between cells: inserts a Maxima code cell. max-length:16
 #. screen: editor--insert-menu
 #. screen: outputs--next-steps-menu
 #. screen: outputs--suggestions-off
-#: src/components/CellGap.tsx
+#: src/commands/registry.ts src/components/CellGap.tsx
 msgid "Code"
 msgstr "Code"
 
@@ -993,6 +1004,11 @@ msgstr "Sans retrait"
 msgid "Font size"
 msgstr "Taille de police"
 
+#. Format bar button: marks the selected text as a LaTeX formula, between dollar signs, in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Formula"
+msgstr "Formule"
+
 #. Docs panel: tooltip of the arrow button that goes forward to the next page
 #. screen: docs-panel--no-pack-yet
 #. screen: docs-panel--not-in-the-help-language
@@ -1096,6 +1112,21 @@ msgstr "Général"
 #: src/components/settings/AiAssistantsSection.tsx
 msgid "Generate new token (restarts MCP server)"
 msgstr "Générer un nouveau jeton (redémarre le serveur MCP)"
+
+#. Format bar button: makes the line a top-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 1"
+msgstr "Titre 1"
+
+#. Format bar button: makes the line a second-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 2"
+msgstr "Titre 2"
+
+#. Format bar button: makes the line a third-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 3"
+msgstr "Titre 3"
 
 #. Menu bar: the Help menu. max-length:12
 #. screen: dialogs--keyboard-shortcuts
@@ -1357,6 +1388,11 @@ msgstr ""
 msgid "Interrupt"
 msgstr "Interrompre"
 
+#. Format bar button: makes the selected text italic in a Markdown cell, or starts italic text at the cursor. max-length:24
+#: src/commands/registry.ts
+msgid "Italic"
+msgstr "Italique"
+
 #. File type in the Open and Save dialogs, for .ipynb files
 #: src/lib/notebooks-client.ts
 msgid "Jupyter Notebook"
@@ -1434,6 +1470,11 @@ msgstr "Licences"
 msgid "Light"
 msgstr "Clair"
 
+#. Format bar button: turns the selected text into a Markdown link, with the address selected to type over. max-length:24
+#: src/commands/registry.ts
+msgid "Link"
+msgstr "Lien"
+
 #. Settings, AI assistants section: the MCP server's status. address is its address and port, such as 127.0.0.1:19542
 #. screen: dialogs--settings-ai-assistants
 #: src/components/settings/AiAssistantsSection.tsx
@@ -1491,6 +1532,11 @@ msgstr "Markdown"
 #: src/components/settings/NotebookSection.tsx
 msgid "Markdown font"
 msgstr "Police Markdown"
+
+#. Screen reader name of the row of formatting buttons for Markdown cells. max-length:30
+#: src/components/FormatBar.tsx
+msgid "Markdown formatting"
+msgstr "Mise en forme Markdown"
 
 #. Settings: the label of the buttons that choose how far text cells are indented
 #. screen: dialogs--settings-notebook
@@ -1829,6 +1875,11 @@ msgstr "notebook"
 msgid "Notebook"
 msgstr "Notebook"
 
+#. Format bar button: makes the selected lines a numbered list in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Numbered List"
+msgstr "Liste numérotée"
+
 #. Settings, Maxima section: under the found Maxima, where Aximar found it. PATH is the list of folders the system searches for programs
 #: src/components/settings/MaximaSection.tsx
 msgid "On PATH."
@@ -1985,6 +2036,11 @@ msgstr "Fourni par le paquet <0>{packageName}</0>."
 #: src/commands/menu-model.ts
 msgid "Quit Aximar"
 msgstr "Quitter Aximar"
+
+#. Format bar button: makes the selected lines a block quote in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Quote"
+msgstr "Citation"
 
 #. Label left of a raw cell from a Jupyter file, in the place of In for a code cell. max-length:6
 #: src/components/RawCell.tsx
@@ -2436,6 +2492,11 @@ msgstr "Arrêter l'aperçu"
 msgid "Stopped"
 msgstr "Arrêté"
 
+#. Format bar button: strikes through the selected text in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Strikethrough"
+msgstr "Barré"
+
 #. Settings: the label of the checkbox that shows suggested next steps for a result (such as Integrate or Plot) in the + menu between cells
 #. screen: dialogs--settings-notebook
 #: src/components/settings/NotebookSection.tsx
@@ -2787,12 +2848,14 @@ msgstr "Erreur de syntaxe"
 #. i18n: delimiter is a closing bracket, such as ) or ]
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.syntax_missing.explanation"
 msgid "A closing `{delimiter}` is missing."
 msgstr "Il manque un `{delimiter}` fermant."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.syntax_missing.suggestion"
 msgid "Check that every opening bracket has its closing `{delimiter}`, in the right order."
 msgstr "Vérifiez que chaque délimiteur ouvrant a son `{delimiter}` fermant, dans le bon ordre."
@@ -2800,6 +2863,7 @@ msgstr "Vérifiez que chaque délimiteur ouvrant a son `{delimiter}` fermant, da
 #. i18n: token is what Maxima read where an expression should start, such as !
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.syntax_operator.explanation.prefix"
 msgid "`{token}` can't start an expression here. Check for a missing operand or a misplaced operator."
 msgstr "`{token}` ne peut pas commencer une expression ici. Vérifiez s'il manque un opérande ou si un opérateur est mal placé."
@@ -2807,6 +2871,7 @@ msgstr "`{token}` ne peut pas commencer une expression ici. Vérifiez s'il manqu
 #. i18n: token is the value Maxima read after another value, as y in "x y"
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.syntax_operator.explanation.infix"
 msgid "Two values appear next to each other without an operator between them, before `{token}`."
 msgstr "Deux valeurs se suivent sans opérateur entre elles, avant `{token}`."
@@ -2834,6 +2899,7 @@ msgstr "Erreur de syntaxe"
 #. i18n: message is Maxima's own description of the error, in English
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.syntax.explanation"
 msgid "The expression contains a syntax error: {message}. Check for missing operators, unmatched parentheses, or misplaced characters."
 msgstr "L'expression contient une erreur de syntaxe : {message}. Vérifiez s'il manque des opérateurs, si des parenthèses ne sont pas appariées ou si des caractères sont mal placés."
@@ -2855,30 +2921,35 @@ msgstr "Nombre d'arguments incorrect"
 #. as defined, such as f(x); found is the list of arguments it was given
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.explanation"
 msgid "`{func}` is defined as `{definition}`, but was called with `{found}`."
 msgstr "`{func}` est définie comme `{definition}`, mais a été appelée avec `{found}`."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.suggestion"
 msgid "Call `{func}` with the arguments `{definition}` names, or change its definition."
 msgstr "Appelez `{func}` avec les arguments que nomme `{definition}`, ou modifiez sa définition."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.explanation.too_few"
 msgid "Too few arguments were passed to `{func}`."
 msgstr "Trop peu d'arguments ont été passés à `{func}`."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.explanation.too_many"
 msgid "Too many arguments were passed to `{func}`."
 msgstr "Trop d'arguments ont été passés à `{func}`."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.suggestion.describe"
 msgid "Check the documentation for `{func}` with `describe({func})`."
 msgstr "Consultez la documentation de `{func}` avec `describe({func})`."
@@ -2886,6 +2957,7 @@ msgstr "Consultez la documentation de `{func}` avec `describe({func})`."
 #. i18n: signatures is one or more ways to call the function, separated by semicolons
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.arg_count.suggestion.signatures"
 msgid "Correct usage: `{signatures}`"
 msgstr "Utilisation correcte : `{signatures}`"
@@ -2899,12 +2971,14 @@ msgstr "Variable non définie"
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.undefined_variable.explanation"
 msgid "The variable `{name}` has not been assigned a value."
 msgstr "La variable `{name}` n'a reçu aucune valeur."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.undefined_variable.suggestion"
 msgid "Assign it first with `{name}: value;` or use it as a symbolic variable."
 msgstr "Affectez-lui d'abord une valeur avec `{name}: valeur;` ou utilisez-la comme variable symbolique."
@@ -2918,24 +2992,28 @@ msgstr "Fonction inconnue"
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.unknown_function.explanation.in_package"
 msgid "`{func}` is provided by the `{package}` package, which needs to be loaded first."
 msgstr "`{func}` est fournie par le paquet `{package}`, qui doit d'abord être chargé."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.unknown_function.suggestion.in_package"
 msgid "Add `load(\"{package}\")$` before using this function."
 msgstr "Ajoutez `load(\"{package}\")$` avant d'utiliser cette fonction."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.unknown_function.explanation"
 msgid "`{func}` is not a known Maxima function."
 msgstr "`{func}` n'est pas une fonction Maxima connue."
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.unknown_function.suggestion"
 msgid "Check the spelling or use `describe(\"{func}\")` to search."
 msgstr "Vérifiez l'orthographe, ou utilisez `describe(\"{func}\")` pour chercher."
@@ -2951,6 +3029,7 @@ msgstr "Type de valeur incorrect"
 #. type name, such as list or number, which stays in English
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.lisp_type.explanation"
 msgid "A function inside Maxima expected a value of type `{lisp_type}` but got `{value}`."
 msgstr "Une fonction interne de Maxima attendait une valeur de type `{lisp_type}`, mais a reçu `{value}`."
@@ -3009,6 +3088,7 @@ msgstr "Erreur interne"
 #. i18n: condition is the Lisp system's description of the error, in English
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.lisp.explanation"
 msgid "Maxima encountered an internal error in the underlying Lisp system: {condition}"
 msgstr "Maxima a rencontré une erreur interne dans le système Lisp sous-jacent : {condition}"
@@ -3048,6 +3128,7 @@ msgstr "Indice hors limites"
 #. i18n: func is the Maxima function, such as part or inpart
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.part_index.explanation"
 msgid "`{func}` asked for a part beyond the end of the expression or list."
 msgstr "`{func}` a demandé une partie au-delà de la fin de l'expression ou de la liste."
@@ -3068,6 +3149,7 @@ msgstr "Aucune partie à prendre"
 #. i18n: func is the Maxima function, such as part; found is what it was given, such as x
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.part_atom.explanation"
 msgid "`{func}` needs an expression with parts, such as a list or a sum, but got `{found}`."
 msgstr "`{func}` a besoin d'une expression qui a des parties, comme une liste ou une somme, mais a reçu `{found}`."
@@ -3088,6 +3170,7 @@ msgstr "Affectation impossible"
 #. i18n: target is what the cell tried to assign to, such as 2 or %pi
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.assign_target.explanation"
 msgid "The left side of `:` must be a variable name, but it is `{target}`."
 msgstr "Le côté gauche de `:` doit être un nom de variable, mais c'est `{target}`."
@@ -3108,6 +3191,7 @@ msgstr "Liste vide"
 #. i18n: func is the Maxima function, such as first or last
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.empty_list.explanation"
 msgid "`{func}` was given an empty list, which has no elements to take."
 msgstr "`{func}` a reçu une liste vide, qui n'a aucun élément à prendre."
@@ -3128,6 +3212,7 @@ msgstr "Pas un polynôme"
 #. i18n: func is the Maxima function, such as allroots; found is the expression given
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.not_polynomial.explanation"
 msgid "`{func}` works only on polynomials, but got `{found}`."
 msgstr "`{func}` ne fonctionne que sur des polynômes, mais a reçu `{found}`."
@@ -3205,6 +3290,7 @@ msgstr "Délai dépassé"
 #. i18n: seconds is the timeout from Settings, such as 30
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.timeout.explanation"
 msgid "The cell ran for longer than {seconds} seconds, so Aximar stopped it."
 msgstr "La cellule s'est exécutée plus de {seconds} secondes, donc Aximar l'a arrêtée."
@@ -3238,6 +3324,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: expr is a Maxima expression, such as a or b*c-1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_pz.explanation"
 msgid "Maxima needs to know whether `{expr}` is positive or zero to go on."
 msgstr "Maxima doit savoir si `{expr}` est positif ou nul pour continuer."
@@ -3245,6 +3332,7 @@ msgstr "Maxima doit savoir si `{expr}` est positif ou nul pour continuer."
 #. i18n: line is Maxima code that answers the question, such as assume(a > 0)$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_pz.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3259,6 +3347,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: expr is a Maxima expression, such as a or b*c-1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_nz.explanation"
 msgid "Maxima needs to know whether `{expr}` is negative or zero to go on."
 msgstr "Maxima doit savoir si `{expr}` est négatif ou nul pour continuer."
@@ -3266,6 +3355,7 @@ msgstr "Maxima doit savoir si `{expr}` est négatif ou nul pour continuer."
 #. i18n: line is Maxima code that answers the question, such as assume(a < 0)$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_nz.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3280,6 +3370,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: expr is a Maxima expression, such as k or b*c-1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_pn.explanation"
 msgid "Maxima needs to know whether `{expr}` is positive or negative to go on."
 msgstr "Maxima doit savoir si `{expr}` est positif ou négatif pour continuer."
@@ -3287,6 +3378,7 @@ msgstr "Maxima doit savoir si `{expr}` est positif ou négatif pour continuer."
 #. i18n: line is Maxima code that answers the question, such as assume(k > 0)$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign_pn.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3301,6 +3393,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: expr is a Maxima expression, such as x or b*c-1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.zero.explanation"
 msgid "Maxima needs to know whether `{expr}` is zero to go on."
 msgstr "Maxima doit savoir si `{expr}` est nul pour continuer."
@@ -3308,6 +3401,7 @@ msgstr "Maxima doit savoir si `{expr}` est nul pour continuer."
 #. i18n: line is Maxima code that answers the question, such as assume(notequal(x, 0))$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.zero.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3322,6 +3416,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: expr is a Maxima expression, such as a or b*c-1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign.explanation"
 msgid "Maxima needs to know whether `{expr}` is positive, negative or zero to go on."
 msgstr "Maxima doit savoir si `{expr}` est positif, négatif ou nul pour continuer."
@@ -3329,6 +3424,7 @@ msgstr "Maxima doit savoir si `{expr}` est positif, négatif ou nul pour continu
 #. i18n: line is Maxima code that answers the question, such as assume(a > 0)$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.sign.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3343,6 +3439,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: a and b are Maxima expressions, such as a and -1
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.equal.explanation"
 msgid "Maxima needs to know whether `{a}` equals `{b}` to go on."
 msgstr "Maxima doit savoir si `{a}` est égal à `{b}` pour continuer."
@@ -3350,6 +3447,7 @@ msgstr "Maxima doit savoir si `{a}` est égal à `{b}` pour continuer."
 #. i18n: line is Maxima code that answers the question, such as assume(notequal(a, -1))$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.equal.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3365,6 +3463,7 @@ msgstr "Maxima a besoin de savoir"
 #. feature name such as integer or even, which stays in English
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.property.explanation"
 msgid "Maxima needs to know whether `{expr}` has the property `{property}` to go on."
 msgstr "Maxima doit savoir si `{expr}` a la propriété `{property}` pour continuer."
@@ -3372,6 +3471,7 @@ msgstr "Maxima doit savoir si `{expr}` a la propriété `{property}` pour contin
 #. i18n: line is Maxima code that answers the question, such as declare(n, integer)$
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.property.suggestion"
 msgid "Add `{line}` before this line, or in a cell above, and run it again."
 msgstr "Ajoutez `{line}` avant cette ligne, ou dans une cellule au-dessus, puis exécutez-la de nouveau."
@@ -3386,6 +3486,7 @@ msgstr "Maxima a besoin de savoir"
 #. i18n: question is Maxima's question, in English
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "question.other.explanation"
 msgid "Maxima asked \"{question}\" and can't get an answer from a cell."
 msgstr "Maxima a demandé « {question} » et ne peut pas obtenir de réponse depuis une cellule."
@@ -3417,6 +3518,7 @@ msgstr "Assurez-vous que toutes les lignes ont le même nombre d'éléments et q
 
 #. screen: errors--all-explanations
 #: crates/aximar-core/src/maxima/errors.rs
+#, rust-format
 msgctxt "error.package_not_found.explanation"
 msgid "The package `{package}` could not be found or loaded."
 msgstr "Le paquet `{package}` est introuvable ou n'a pas pu être chargé."
@@ -3451,6 +3553,7 @@ msgstr "Vérifiez le nom du paquet. Paquets courants : `draw`, `simplex`, `lsqu
 #. screen: screens--drop-refused
 #. screen: screens--whole-window
 #: crates/aximar-core/src/maxima/notes.rs
+#, rust-format
 msgctxt "note.rat_replaced.text"
 msgid "Maxima replaced decimals with exact fractions: `{replacements}`."
 msgstr "Maxima a remplacé des décimaux par des fractions exactes : `{replacements}`."
@@ -3460,6 +3563,7 @@ msgstr "Maxima a remplacé des décimaux par des fractions exactes : `{replacem
 #. "0.1 → 1/10, 0.2 → 1/5". "ratprint: false$" is Maxima code
 #. screen: notes--all-notes
 #: crates/aximar-core/src/maxima/notes.rs
+#, rust-format
 msgctxt "note.rat_replaced.text.many"
 msgid "Maxima replaced {count} decimals with exact fractions, such as `{examples}`. Add `ratprint: false$` to hide these messages."
 msgstr "Maxima a remplacé {count} décimaux par des fractions exactes, comme `{examples}`. Ajoutez `ratprint: false$` pour masquer ces messages."
@@ -3475,6 +3579,7 @@ msgstr "`solve` a utilisé des fonctions trigonométriques inverses, donc il ne 
 #. equations lists their positions, such as (2)
 #. screen: notes--all-notes
 #: crates/aximar-core/src/maxima/notes.rs
+#, rust-format
 msgctxt "note.solve_dependent.text"
 msgid "`solve` dropped equations that follow from the others: {equations}."
 msgstr "`solve` a écarté des équations qui découlent des autres : {equations}."
@@ -3490,6 +3595,7 @@ msgstr "L'intégrale diverge à l'intérieur de l'intervalle, donc le résultat 
 #. function is plot2d or plot3d
 #. screen: notes--all-notes
 #: crates/aximar-core/src/maxima/notes.rs
+#, rust-format
 msgctxt "note.plot_non_numeric.text"
 msgid "`{function}` left out points where the expression has no real value."
 msgstr "`{function}` a omis les points où l'expression n'a pas de valeur réelle."
@@ -3498,6 +3604,7 @@ msgstr "`{function}` a omis les points où l'expression n'a pas de valeur réell
 #. function is a quadrature function; expr a Maxima expression; point a number
 #. screen: notes--all-notes
 #: crates/aximar-core/src/maxima/notes.rs
+#, rust-format
 msgctxt "note.quadrature_undefined.text"
 msgid "`{function}` couldn't evaluate `{expr}` at `{point}`, so the result may be inaccurate."
 msgstr "`{function}` n'a pas pu évaluer `{expr}` en `{point}`, donc le résultat peut être imprécis."

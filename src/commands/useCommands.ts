@@ -5,6 +5,7 @@ import { useMaxima } from "../hooks/useMaxima";
 import { useNotebookStore } from "../store/notebookStore";
 import { useUiStore } from "../store/uiStore";
 import { useLogStore } from "../store/logStore";
+import { useMarkdownEditStore } from "../store/markdownEditStore";
 import { command, isEnabled, readCommandState, type CommandState } from "./registry";
 
 /** A function that runs a command by id, if it is enabled; `cellId` for the cell context menu */
@@ -52,7 +53,12 @@ export function useCommandState(): CommandState {
         const next = readCommandState();
         return same(prev, next) ? prev : next;
       });
-    const unsubscribe = [useNotebookStore.subscribe(update), useUiStore.subscribe(update), useLogStore.subscribe(update)];
+    const unsubscribe = [
+      useNotebookStore.subscribe(update),
+      useUiStore.subscribe(update),
+      useLogStore.subscribe(update),
+      useMarkdownEditStore.subscribe(update),
+    ];
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", update);
     update();

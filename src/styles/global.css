@@ -600,6 +600,34 @@
   align-self: center;
 }
 
+/* The Markdown format bar, under the toolbar: the toolbar's shade, with
+   16px icons in its buttons.  Beside the menu bar it takes the command
+   bar's colour, as the toolbar there does. */
+.format-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-half);
+  padding: var(--space-1) var(--space-4);
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--chrome-border);
+  flex-shrink: 0;
+}
+
+.command-bar + .format-bar {
+  padding-inline: var(--space-2);
+  background: var(--bg-primary);
+  border-bottom-color: var(--border-color);
+}
+
+.format-bar .toolbar-separator {
+  margin: 0 var(--space-1);
+}
+
+.format-bar .toolbar-icon svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
 .theme-btn {
   padding: 6px 10px;
   background: transparent;
@@ -3743,6 +3771,7 @@
   /* Hide non-content UI */
   .tab-bar,
   .toolbar,
+  .format-bar,
   .find-bar,
   .variable-panel,
   .log-panel,
