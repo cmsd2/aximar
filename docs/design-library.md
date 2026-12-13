@@ -47,7 +47,7 @@ query, `:root:not([data-theme])`, so it leaves Light and Paper alone.
 | Errors | `--error-color`, on `--bg-primary` or `--error-bg` |
 | Running | `--running-color` |
 | Behind dialogs | `--overlay-bg` |
-| The tab bar and toolbar under the title bar | `--chrome-bg`, `--chrome-border` |
+| The tab bar, toolbar and Markdown format bar under the title bar | `--chrome-bg`, `--chrome-border` |
 | The title bar the page draws | `--chrome-title-bg` |
 
 `--chrome-bg` and `--chrome-border` are `--bg-secondary` and
