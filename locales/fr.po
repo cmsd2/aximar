@@ -925,13 +925,13 @@ msgstr "Exporter en LaTeX…"
 #. screen: outputs--plot-viewer-tab
 #: src/components/PlotViewer.tsx
 msgid "Export PNG"
-msgstr "Exporter PNG"
+msgstr "Exporter en PNG"
 
 #. Button in the plot viewer window: saves the chart as an SVG image. max-length:14
 #. screen: outputs--plot-viewer-tab
 #: src/components/PlotViewer.tsx
 msgid "Export SVG"
-msgstr "Exporter SVG"
+msgstr "Exporter en SVG"
 
 #. Export as LaTeX button, while the export runs
 #: src/components/ExportLatexModal.tsx
