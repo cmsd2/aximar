@@ -17,11 +17,20 @@ a glance.";
 /// How to turn Maxima's answer into the one the user sees.
 const PRESENTING: &str = "Maxima's form of a result is not always the clearest. It may \
 return `gamma_incomplete` or `expintegral_e` where a standard function (Ci, Si, erf) reads \
-better. Present the clearer form, and confirm in Maxima that it equals Maxima's answer. To \
-test whether two expressions are equal, `ratsimp` of their difference may not reach 0 when \
-they contain special functions or complex exponentials: try `trigsimp` or `radcan`, or \
-compare numerically at a few points. When presenting a result in chat, write the LaTeX \
-yourself. The `latex` field holds Maxima's TeX for the final value only.";
+better. Present the clearer form, and confirm in Maxima that it equals Maxima's answer. \
+When presenting a result in chat, write the LaTeX yourself. The `latex` field holds \
+Maxima's TeX for the final value only.";
+
+/// Simplifying, and testing two expressions for equality.
+const SIMPLIFYING: &str = "To simplify an expression, or to test whether two are equal by \
+simplifying their difference, use the fullsimp package (from mxpm) when it is installed. \
+`file_search(\"fullsimp\")` returns its path, or `false` when it is missing. Then \
+`load(\"fullsimp\")$ fullsimp(e);` searches Maxima's simplifiers for the smallest form and \
+discards any form that disagrees with `e` numerically. Without it, apply a few routines and \
+keep the smallest result: `ratsimp`, `trigsimp`, `trigreduce`, `factor`, `radcan`. To show a \
+difference is zero, `ratsimp(exponentialize(d))` or `ratsimp(trigreduce(d))` settles most \
+trig identities where `trigsimp` stops short. `radcan` and `logcontract` can pick the wrong \
+branch, so check what they return numerically at a few real and complex points.";
 
 const GREEK_NOTEBOOK: &str = "Prefer Unicode Greek letters (α, β, γ, δ, θ, λ, μ, π, σ, φ, \
 ω, etc.) in Maxima code, markdown cells and comments, and when presenting results. Write π \
@@ -64,6 +73,7 @@ pub(crate) fn notebook() -> String {
         WHEN_TO_USE,
         NOTEBOOK_TOOLS,
         PRESENTING,
+        SIMPLIFYING,
         GREEK_NOTEBOOK,
         PITFALLS,
         PACKAGES,
@@ -77,6 +87,7 @@ pub(crate) fn session() -> String {
         WHEN_TO_USE,
         SESSION_TOOLS,
         PRESENTING,
+        SIMPLIFYING,
         GREEK_SESSION,
         PITFALLS,
         PACKAGES,
