@@ -117,3 +117,47 @@ export function insertLink(value: string, start: number, end: number): Edit {
   const urlEnd = start + sel.length + 3 + url.length;
   return { from: start, to: end, insert: `[${sel}](${url})`, selStart: urlEnd, selEnd: urlEnd };
 }
+
+// A list item's marker: indent, then -, * or + or a number with . or ), the
+// space after it, and a task box if there is one
+const ITEM = /^([ \t]*)([-*+]|(\d{1,9})([.)]))([ \t]+)(\[[ xX]\][ \t]+)?/;
+// A thematic break such as - - - or * * *, which starts like a list item
+const BREAK = /^[ \t]*([-*_])([ \t]*\1){2,}[ \t]*$/;
+// A line that opens or closes a fenced code block
+const FENCE = /^[ \t]*(```|~~~)/;
+
+/**
+ * Return on a list item: a new item below with the same marker (the next
+ * number, an empty task box), taking the text after the cursor with it.  On
+ * an item with no text, a blank line in its place ends the list.  Null when
+ * Return should only break the line: no list item, the cursor in the marker,
+ * a selection, or a code block.
+ */
+export function continueList(value: string, start: number, end: number): Edit | null {
+  if (start !== end) return null;
+  const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+  const found = value.indexOf("\n", start);
+  const lineEnd = found === -1 ? value.length : found;
+  const line = value.slice(lineStart, lineEnd);
+
+  const m = ITEM.exec(line);
+  if (!m || BREAK.test(line)) return null;
+  if (start - lineStart < m[0].length) return null;
+  const fences = value
+    .slice(0, lineStart)
+    .split("\n")
+    .filter((l) => FENCE.test(l)).length;
+  if (fences % 2 === 1) return null;
+
+  if (line.slice(m[0].length).trim() === "") {
+    // A blank line, then the cursor: text on the line straight after an item
+    // would join that item's paragraph
+    return { from: lineStart, to: lineEnd, insert: "\n", selStart: lineStart + 1, selEnd: lineStart + 1 };
+  }
+
+  const [, indent, bullet, num, delim, space, task] = m;
+  const marker = num === undefined ? bullet : String(Number(num) + 1) + delim;
+  const insert = "\n" + indent + marker + space + (task ? "[ ]" + task.slice(3) : "");
+  const cursor = start + insert.length;
+  return { from: start, to: start, insert, selStart: cursor, selEnd: cursor };
+}

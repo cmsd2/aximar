@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEdit, insertLink, toggleInline, toggleLines } from "./markdown-format";
+import { applyEdit, continueList, insertLink, toggleInline, toggleLines } from "./markdown-format";
 
 /** The text after the edit, and what is selected in it */
 function run(value: string, edit: ReturnType<typeof toggleInline>) {
@@ -108,5 +108,78 @@ describe("insertLink", () => {
     const r = run("x", insertLink("x", 1, 1));
     expect(r.text).toBe("x[](https://)");
     expect(r.cursor).toBe(2);
+  });
+});
+
+describe("continueList", () => {
+  /** The text after Return with the cursor at |, with the cursor shown as | */
+  function enter(withCursor: string): string | null {
+    const at = withCursor.indexOf("|");
+    const value = withCursor.replace("|", "");
+    const edit = continueList(value, at, at);
+    if (!edit) return null;
+    const text = applyEdit(value, edit);
+    return text.slice(0, edit.selStart) + "|" + text.slice(edit.selStart);
+  }
+
+  it("continues_a_bulleted_list_with_the_same_marker", () => {
+    expect(enter("- un|")).toBe("- un\n- |");
+    expect(enter("* un|")).toBe("* un\n* |");
+    expect(enter("+ un|")).toBe("+ un\n+ |");
+  });
+
+  it("numbers_the_next_item", () => {
+    expect(enter("1. un\n2. deux|")).toBe("1. un\n2. deux\n3. |");
+    expect(enter("9) neuf|")).toBe("9) neuf\n10) |");
+  });
+
+  it("keeps_the_indent_and_the_space_after_the_marker", () => {
+    expect(enter("- un\n  -   deux|")).toBe("- un\n  -   deux\n  -   |");
+  });
+
+  it("takes_the_text_after_the_cursor_into_the_new_item", () => {
+    expect(enter("- un |deux")).toBe("- un \n- |deux");
+  });
+
+  it("continues_an_item_in_the_middle_of_a_list", () => {
+    expect(enter("- un|\n- deux")).toBe("- un\n- |\n- deux");
+  });
+
+  it("gives_a_task_item_an_empty_box", () => {
+    expect(enter("- [x] fait|")).toBe("- [x] fait\n- [ ] |");
+  });
+
+  it("ends_the_list_with_a_blank_line_on_an_empty_item", () => {
+    expect(enter("- un\n- |")).toBe("- un\n\n|");
+    expect(enter("1. un\n2. |")).toBe("1. un\n\n|");
+    expect(enter("- un\n  - |")).toBe("- un\n\n|");
+    expect(enter("- [ ] |")).toBe("\n|");
+    expect(enter("- un\n- |\n- deux")).toBe("- un\n\n|\n- deux");
+  });
+
+  it("leaves_return_alone_outside_a_list_item", () => {
+    expect(enter("texte|")).toBe(null);
+    expect(enter("-texte|")).toBe(null);
+    expect(enter("1.texte|")).toBe(null);
+    expect(enter("# Titre|")).toBe(null);
+  });
+
+  it("leaves_return_alone_in_the_marker", () => {
+    expect(enter("|- un")).toBe(null);
+    expect(enter("-| un")).toBe(null);
+  });
+
+  it("leaves_return_alone_after_a_thematic_break", () => {
+    expect(enter("* * *|")).toBe(null);
+    expect(enter("- - -|")).toBe(null);
+  });
+
+  it("leaves_return_alone_in_a_code_block", () => {
+    expect(enter("```\n- un|\n```")).toBe(null);
+    expect(enter("```\nx\n```\n- un|")).toBe("```\nx\n```\n- un\n- |");
+  });
+
+  it("leaves_return_alone_with_a_selection", () => {
+    expect(continueList("- un", 2, 4)).toBe(null);
   });
 });

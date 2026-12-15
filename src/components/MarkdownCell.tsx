@@ -17,6 +17,8 @@ import { useMarkdownEditStore } from "../store/markdownEditStore";
 import { COMMANDS } from "../commands/registry";
 import { currentPlatform, matches } from "../commands/shortcut";
 import { useRunCommand } from "../commands/useCommands";
+import { continueList } from "../lib/markdown-format";
+import { editTextarea } from "../lib/markdown-edit";
 import { MarkdownLink } from "./MarkdownLink";
 
 /** Links show their address and open outside the window (MarkdownLink.tsx) */
@@ -111,6 +113,13 @@ export function MarkdownCell({ cell, selectBracket }: MarkdownCellProps) {
           e.preventDefault();
           setEditing(false);
           useNotebookStore.getState().setInsertionPoint(point);
+        }
+      } else if (e.key === "Enter" && plain && !e.nativeEvent.isComposing) {
+        // In a list, the next item, or the end of the list on an empty one
+        const edit = continueList(ta.value, ta.selectionStart, ta.selectionEnd);
+        if (edit) {
+          e.preventDefault();
+          editTextarea(ta, edit);
         }
       } else if (e.key === "Enter" && e.shiftKey) {
         e.preventDefault();

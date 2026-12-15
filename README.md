@@ -104,6 +104,7 @@ Aximar looks for the `maxima` binary in these locations (local backend):
 - **Type a Maxima expression** in a cell (e.g. `integrate(x^2, x);`)
 - **Shift+Enter** runs the cell and moves to the next one; on the last cell it puts the caret below, where typing starts a new cell
 - **Ctrl/Cmd+Enter** runs the cell and stays in it
+- **Enter in a Markdown list** starts the next item, with the next number in a numbered list; Enter on an empty item ends the list
 - **Insert a cell** by clicking the gap between two cells and typing (`#` starts a Markdown cell), or from the Cell menu. The gap's + opens a menu: a code cell, a Markdown cell, or a next step for the result above, which adds a cell and runs it. Tab at the caret opens the same menu
 - **Run All**, **Interrupt** and **Restart** are on the toolbar and in the Cell and Session menus; Restart clears Maxima's state, not your cells
 - **Right-click a cell** for its commands: run, insert, move and delete

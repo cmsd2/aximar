@@ -11,6 +11,7 @@ A row of buttons under the toolbar that formats the text of the Markdown cell be
 - Link turns the selected text into a Markdown link whose address starts `https://`, with the cursor after it to type the rest. Without a scheme the address would be relative, and the cell's link couldn't open it.
 - Ctrl+B (Cmd+B on macOS) and Ctrl+I (Cmd+I) do the same as Bold and Italic. They are the cell's own keys, so the menu bar never binds them.
 - The formula format writes LaTeX between dollar signs, which the cell's view renders with KaTeX.
+- Return on a list item starts the next one with the same marker: the next number in a numbered list, an empty box in a task list. The text after the cursor moves into the new item. Return on an item with no text ends the list, leaving a blank line so the next paragraph stays out of the last item. Return in a fenced code block, or on a `- - -` rule, only breaks the line. `continueList` in `markdown-format.ts` does this, called from the cell's key handler.
 
 ## How it is built
 
