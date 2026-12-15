@@ -9,8 +9,8 @@
  */
 
 /* NOTE: aximar bundles this file and pushes it through session init
-   (see crates/aximar-core/src/maxima/plotting.rs).  It is ax-plots 0.3.2
-   (cmsd2/ax-plots ax-plots.mac at tag v0.3.2, 0d5c264) with two local
+   (see crates/aximar-core/src/maxima/plotting.rs).  It is ax-plots 0.3.4
+   (cmsd2/ax-plots ax-plots.mac at tag v0.3.4, 3ae59a1) with two local
    changes:
 
    - The companion Lisp helpers are shipped via :lisp stdin, and the
@@ -464,15 +464,51 @@ ax__sample_parametric_2d(_ax_xexpr, _ax_yexpr, _ax_tvar, _ax_tlo, _ax_thi, _ax_n
   _ax_ts: makelist(_ax_tlo + _ax_i * _ax_h, _ax_i, 0, _ax_n - 1),
   map(lambda([_ax_e], ax__values_along(_ax_e, _ax_tvar, _ax_ts)), [_ax_xexpr, _ax_yexpr]))$
 
-/* Sample an implicit equation f(x,y)=0 on a grid: returns [xs, ys, z_matrix]
-   where z_matrix contains lhs-rhs evaluated on the grid, suitable for
-   contour-at-zero rendering. */
-ax__sample_implicit_2d(_ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n) := block(
-  [_ax_fexpr],
-  /* Convert equation lhs=rhs to lhs-rhs */
-  if op(_ax_eqn) = "=" then _ax_fexpr: lhs(_ax_eqn) - rhs(_ax_eqn)
-  else _ax_fexpr: _ax_eqn,
-  ax__sample_2d(_ax_fexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n, _ax_n))$
+/* The expression whose zeros are the curve of implicit equation EQN:
+   lhs - rhs for an equation, EQN itself otherwise */
+ax__implicit_fexpr(_ax_eqn) :=
+  if not atom(_ax_eqn) and op(_ax_eqn) = "=" then lhs(_ax_eqn) - rhs(_ax_eqn) else _ax_eqn$
+
+/* Whether F, as written, divides by something that depends on XVAR or
+   YVAR.  (x^2 - y^2)/(x - y) does, though rat cancels the x - y. */
+ax__divides_by(_ax_f, _ax_xvar, _ax_yvar) :=
+  if atom(_ax_f) then false
+  else if op(_ax_f) = "/" and not freeof(_ax_xvar, _ax_yvar, part(_ax_f, 2)) then true
+  else if op(_ax_f) = "^" and numberp(part(_ax_f, 2)) and part(_ax_f, 2) < 0
+          and not freeof(_ax_xvar, _ax_yvar, part(_ax_f, 1)) then true
+  else some(lambda([_ax_a], ax__divides_by(_ax_a, _ax_xvar, _ax_yvar)), args(_ax_f))$
+
+/* An expression with the same zeros as F, a function of XVAR and YVAR,
+   but without poles where it can have one: for F a rational function of
+   XVAR and YVAR that divides by one of them, the numerator of F in lowest
+   terms.  The numerator and denominator then have no common factor, so
+   they vanish together only at single points (as x*(y - 1)/(x - 1) = 1
+   at (1, 1)), and the curve runs through those as it would through any
+   other.  Any other F is returned as it is: ax__implicit_paths leaves out
+   its poles itself.  A polynomial keeps the form it was written in, since
+   expanding one like (x - 1)^8 loses accuracy near its zeros.  See
+   doc/design/implicit-curves.md for why each test is there. */
+ax__implicit_zero_fn(_ax_f, _ax_xvar, _ax_yvar) := block(
+  [_ax_r, ratprint: false],
+  _ax_r: errcatch(rat(_ax_f)),
+  if _ax_r = [] then return(_ax_f),
+  _ax_r: first(_ax_r),
+  if not ax__divides_by(_ax_f, _ax_xvar, _ax_yvar)
+     or not every(lambda([_ax_v], _ax_v = _ax_xvar or _ax_v = _ax_yvar
+                                  or freeof(_ax_xvar, _ax_yvar, _ax_v)),
+                  showratvars(_ax_r))
+    then _ax_f
+    else ratdisrep(ratnumer(_ax_r)))$
+
+/* The curves of implicit equation EQN on an N x N grid: returns [xs, ys],
+   the points of each piece of the curve with false between pieces.
+   ax__implicit_paths (ax_plotting.lisp) traces them from the grid,
+   evaluating f again near the curve to place each point on it. */
+ax__implicit_curves_2d(_ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n) := block(
+  [_ax_fexpr: ax__implicit_zero_fn(ax__implicit_fexpr(_ax_eqn), _ax_xvar, _ax_yvar), _ax_data],
+  _ax_data: ax__sample_2d(_ax_fexpr, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n, _ax_n),
+  ax__implicit_paths(_ax_data[1], _ax_data[2], _ax_data[3],
+                     _ax_fexpr, _ax_xvar, _ax_yvar, ax__converter(_ax_fexpr)))$
 
 /* Sample a vector field (Fx, Fy) on a 2D grid.
    Returns [xs, ys, fxmat, fymat] where fxmat[i][j] = Fx(xs[i], ys[j]),
@@ -1429,29 +1465,22 @@ ax__trace_lines_3d(_ax_obj, _ax_style) := block(
   _ax_parts: append(_ax_parts, ax__build_trace_style(_ax_style, "lines")),
   sconcat("{", simplode(_ax_parts, ","), "}"))$
 
-/* 2D implicit trace: implicit(eqn, xvar, xlo, xhi, yvar, ylo, yhi) → contour at 0 */
+/* 2D implicit trace: implicit(eqn, xvar, xlo, xhi, yvar, ylo, yhi) → the
+   curve where the equation holds, as a line (see ax__implicit_paths) */
 ax__trace_implicit_2d(_ax_obj, _ax_style) := block(
-  [_ax_a, _ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n, _ax_data, _ax_xs, _ax_ys, _ax_zmat, _ax_parts, _ax_c],
+  [_ax_a, _ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n, _ax_data, _ax_parts],
   _ax_a: args(_ax_obj),
   _ax_eqn: _ax_a[1], _ax_xvar: _ax_a[2], _ax_xlo: _ax_a[3], _ax_xhi: _ax_a[4], _ax_yvar: _ax_a[5], _ax_ylo: _ax_a[6], _ax_yhi: _ax_a[7],
   _ax_n: ax__style_get(_ax_style, 'nticks),
   if _ax_n = false or _ax_n > 200 then _ax_n: 100, /* sensible default for 2D grid */
-  _ax_data: ax__sample_implicit_2d(_ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n),
-  _ax_xs: _ax_data[1], _ax_ys: _ax_data[2], _ax_zmat: _ax_data[3],
-  _ax_c: ax__style_get(_ax_style, 'color),
+  _ax_data: ax__implicit_curves_2d(_ax_eqn, _ax_xvar, _ax_xlo, _ax_xhi, _ax_yvar, _ax_ylo, _ax_yhi, _ax_n),
   _ax_parts: [
-    sconcat("\"x\":", ax__float_list_to_json(_ax_xs)),
-    sconcat("\"y\":", ax__float_list_to_json(_ax_ys)),
-    sconcat("\"z\":", ax__float_matrix_to_json(_ax_zmat)),
-    "\"type\":\"contour\"",
-    "\"showscale\":false",
-    "\"autocontour\":false",
-    "\"contours\":{\"start\":0,\"end\":0,\"size\":1,\"coloring\":\"none\"}"
+    sconcat("\"x\":", ax__float_list_to_json(_ax_data[1])),
+    sconcat("\"y\":", ax__float_list_to_json(_ax_data[2])),
+    "\"type\":\"scatter\"",
+    "\"mode\":\"lines\"",
+    sconcat("\"line\":", ax__build_line_style(_ax_style))
   ],
-  if _ax_c # false then
-    _ax_parts: endcons(sconcat("\"line\":{\"color\":", ax__json_string(ax__color_to_css(_ax_c)), ",\"width\":2}"), _ax_parts)
-  else
-    _ax_parts: endcons("\"line\":{\"color\":\"#1f77b4\",\"width\":2}", _ax_parts),
   _ax_parts: append(_ax_parts, ax__build_trace_style(_ax_style, string(_ax_eqn))),
   sconcat("{", simplode(_ax_parts, ","), "}"))$
 
