@@ -5,6 +5,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { confirmClose } from "./lib/unsaved-changes";
 import { TabBar } from "./components/TabBar";
 import { Toolbar } from "./components/Toolbar";
+import { FormatBar } from "./components/FormatBar";
 import { VariablePanel } from "./components/VariablePanel";
 import { NotebookStack } from "./components/NotebookStack";
 import { CommandPalette } from "./components/CommandPalette";
@@ -225,6 +226,7 @@ function App() {
       ) : (
         isNotebookTab && <Toolbar />
       )}
+      {isNotebookTab && <FormatBar />}
       {isNotebookTab && <FindBar />}
       {isNotebookTab && <VariablePanel open={variablesOpen} />}
       <div className="main-content">

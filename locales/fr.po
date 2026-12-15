@@ -319,6 +319,11 @@ msgstr "Précédent"
 msgid "Backend"
 msgstr "Moteur"
 
+#. Format bar button: makes the selected text bold in a Markdown cell, or starts bold text at the cursor. max-length:24
+#: src/commands/registry.ts
+msgid "Bold"
+msgstr "Gras"
+
 #. Settings: label of the bottom print margin field
 #. screen: dialogs--settings-printing
 #: src/components/settings/PrintingSection.tsx
@@ -335,6 +340,11 @@ msgstr "Crochet"
 #: src/components/CommandPalette.tsx
 msgid "Browse packages... (Backspace to go back)"
 msgstr "Parcourir les paquets… (Retour arrière pour revenir)"
+
+#. Format bar button: makes the selected lines a bulleted list in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Bulleted List"
+msgstr "Liste à puces"
 
 #. Toolbar: session status while Maxima runs a cell. max-length:12
 #. screen: window--toolbar-running
@@ -506,11 +516,12 @@ msgstr "Fermer les variables"
 msgid "Close Window"
 msgstr "Fermer la fenêtre"
 
+#. Format bar button: marks the selected text as code in a Markdown cell. max-length:24
 #. Item in the menu of the + between cells: inserts a Maxima code cell. max-length:16
 #. screen: editor--insert-menu
 #. screen: outputs--next-steps-menu
 #. screen: outputs--suggestions-off
-#: src/components/CellGap.tsx
+#: src/commands/registry.ts src/components/CellGap.tsx
 msgid "Code"
 msgstr "Code"
 
@@ -993,6 +1004,11 @@ msgstr "Sans retrait"
 msgid "Font size"
 msgstr "Taille de police"
 
+#. Format bar button: marks the selected text as a LaTeX formula, between dollar signs, in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Formula"
+msgstr "Formule"
+
 #. Docs panel: tooltip of the arrow button that goes forward to the next page
 #. screen: docs-panel--no-pack-yet
 #. screen: docs-panel--not-in-the-help-language
@@ -1096,6 +1112,21 @@ msgstr "Général"
 #: src/components/settings/AiAssistantsSection.tsx
 msgid "Generate new token (restarts MCP server)"
 msgstr "Générer un nouveau jeton (redémarre le serveur MCP)"
+
+#. Format bar button: makes the line a top-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 1"
+msgstr "Titre 1"
+
+#. Format bar button: makes the line a second-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 2"
+msgstr "Titre 2"
+
+#. Format bar button: makes the line a third-level heading in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Heading 3"
+msgstr "Titre 3"
 
 #. Menu bar: the Help menu. max-length:12
 #. screen: dialogs--keyboard-shortcuts
@@ -1357,6 +1388,11 @@ msgstr ""
 msgid "Interrupt"
 msgstr "Interrompre"
 
+#. Format bar button: makes the selected text italic in a Markdown cell, or starts italic text at the cursor. max-length:24
+#: src/commands/registry.ts
+msgid "Italic"
+msgstr "Italique"
+
 #. File type in the Open and Save dialogs, for .ipynb files
 #: src/lib/notebooks-client.ts
 msgid "Jupyter Notebook"
@@ -1434,6 +1470,11 @@ msgstr "Licences"
 msgid "Light"
 msgstr "Clair"
 
+#. Format bar button: turns the selected text into a Markdown link, with the address selected to type over. max-length:24
+#: src/commands/registry.ts
+msgid "Link"
+msgstr "Lien"
+
 #. Settings, AI assistants section: the MCP server's status. address is its address and port, such as 127.0.0.1:19542
 #. screen: dialogs--settings-ai-assistants
 #: src/components/settings/AiAssistantsSection.tsx
@@ -1491,6 +1532,11 @@ msgstr "Markdown"
 #: src/components/settings/NotebookSection.tsx
 msgid "Markdown font"
 msgstr "Police Markdown"
+
+#. Screen reader name of the row of formatting buttons for Markdown cells. max-length:30
+#: src/components/FormatBar.tsx
+msgid "Markdown formatting"
+msgstr "Mise en forme Markdown"
 
 #. Settings: the label of the buttons that choose how far text cells are indented
 #. screen: dialogs--settings-notebook
@@ -1829,6 +1875,11 @@ msgstr "notebook"
 msgid "Notebook"
 msgstr "Notebook"
 
+#. Format bar button: makes the selected lines a numbered list in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Numbered List"
+msgstr "Liste numérotée"
+
 #. Settings, Maxima section: under the found Maxima, where Aximar found it. PATH is the list of folders the system searches for programs
 #: src/components/settings/MaximaSection.tsx
 msgid "On PATH."
@@ -1985,6 +2036,11 @@ msgstr "Fourni par le paquet <0>{packageName}</0>."
 #: src/commands/menu-model.ts
 msgid "Quit Aximar"
 msgstr "Quitter Aximar"
+
+#. Format bar button: makes the selected lines a block quote in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Quote"
+msgstr "Citation"
 
 #. Label left of a raw cell from a Jupyter file, in the place of In for a code cell. max-length:6
 #: src/components/RawCell.tsx
@@ -2435,6 +2491,11 @@ msgstr "Arrêter l'aperçu"
 #: src/components/Toolbar.tsx
 msgid "Stopped"
 msgstr "Arrêté"
+
+#. Format bar button: strikes through the selected text in a Markdown cell. max-length:24
+#: src/commands/registry.ts
+msgid "Strikethrough"
+msgstr "Barré"
 
 #. Settings: the label of the checkbox that shows suggested next steps for a result (such as Integrate or Plot) in the + menu between cells
 #. screen: dialogs--settings-notebook

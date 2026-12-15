@@ -11,7 +11,7 @@ export type { Icon } from "@tabler/icons-react";
 export { IconAdjustments } from "@tabler/icons-react";
 /** Settings sidebar: Notebook */
 export { IconNotebook } from "@tabler/icons-react";
-/** Settings sidebar: Maxima */
+/** Settings sidebar: Maxima.  Format bar: formula */
 export { IconMathFunction } from "@tabler/icons-react";
 /** Settings sidebar: Printing */
 export { IconPrinter } from "@tabler/icons-react";
@@ -67,3 +67,25 @@ export { IconArrowRight } from "@tabler/icons-react";
 export { IconAlertCircle } from "@tabler/icons-react";
 /** A failed cell's output: before the suggestion of what to try */
 export { IconBulb } from "@tabler/icons-react";
+/** Format bar: bold */
+export { IconBold } from "@tabler/icons-react";
+/** Format bar: italic */
+export { IconItalic } from "@tabler/icons-react";
+/** Format bar: strikethrough */
+export { IconStrikethrough } from "@tabler/icons-react";
+/** Format bar: code */
+export { IconCode } from "@tabler/icons-react";
+/** Format bar: heading 1 */
+export { IconH1 } from "@tabler/icons-react";
+/** Format bar: heading 2 */
+export { IconH2 } from "@tabler/icons-react";
+/** Format bar: heading 3 */
+export { IconH3 } from "@tabler/icons-react";
+/** Format bar: bulleted list */
+export { IconList } from "@tabler/icons-react";
+/** Format bar: numbered list */
+export { IconListNumbers } from "@tabler/icons-react";
+/** Format bar: quote */
+export { IconQuote } from "@tabler/icons-react";
+/** Format bar: link */
+export { IconLink } from "@tabler/icons-react";
