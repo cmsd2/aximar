@@ -70,6 +70,13 @@ Maxima sessions persist across requests in both modes. Each request, or each MCP
 aximar-mcp --http --stateless --preload none --address 0.0.0.0 --port 8081 --token "$AXIMAR_TOKEN"
 ```
 
+The token is the only thing between a client and Maxima, and Maxima can run any program as the server's user: the dangerous-function check blocks the calls it can see, but `:lisp` lines and functions passed by name get past it (see `docs/security.md`). So on anything but loopback:
+
+- Give the token only to clients you would let run programs on the server, and to clients that may see each other's state, since they share Maxima sessions.
+- Serve it behind TLS (a reverse proxy or the platform's front), since the server speaks plain HTTP and sends the token in every request.
+- Run Maxima in a container with `AXIMAR_BACKEND=docker`, which has no network and a memory limit.
+- The server prints its token when it starts, and `--token` is on its command line, where other users of the machine can read it with `ps`. Run it where no one else lists its processes, such as a container of its own, and keep its output out of shared logs.
+
 ### Connected mode (embedded in Tauri app)
 
 When the Aximar desktop app is running, it can host an MCP streamable HTTP server that shares the GUI's Maxima session and notebook state, so MCP-triggered changes appear live in the app.
