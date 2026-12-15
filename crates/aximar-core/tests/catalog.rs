@@ -19,11 +19,28 @@ static PLACEHOLDER: LazyLock<Regex> =
 /// Weblate writes it
 static MAX_LENGTH: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bmax-length:(\d+)\b").unwrap());
 
+/// A simple placeholder, `{name}`, which the window fills with a value
+static SIMPLE_PLACEHOLDER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\{\s*[A-Za-z0-9_]+\s*\}").unwrap());
+
+/// How many characters a placeholder counts for against a length limit: the
+/// limits are for the text as shown, with a value such as 12 or 345 in
+/// place of `{current}`
+const PLACEHOLDER_LENGTH: usize = 3;
+
 fn placeholders(text: &str) -> BTreeSet<&str> {
     PLACEHOLDER
         .captures_iter(text)
         .map(|c| c.get(1).unwrap().as_str())
         .collect()
+}
+
+/// A translation's length as the window shows it, counting each placeholder
+/// as a short value
+fn shown_length(text: &str) -> usize {
+    let placeholders = SIMPLE_PLACEHOLDER.find_iter(text).count();
+    let rest = SIMPLE_PLACEHOLDER.replace_all(text, "").chars().count();
+    rest + placeholders * PLACEHOLDER_LENGTH
 }
 
 fn max_length(entry: &POEntry) -> Option<usize> {
@@ -93,7 +110,7 @@ fn problems(po: &POFile) -> Vec<String> {
                 ));
             }
             if let Some(limit) = max_length(entry) {
-                let len = translation.chars().count();
+                let len = shown_length(translation);
                 if len > limit {
                     out.push(format!(
                         "{}: translation {translation:?} is {len} characters, over its limit of {limit}",
@@ -186,6 +203,22 @@ fn a_translation_over_its_limit_fails() {
     let problems = problems(&po);
     assert_eq!(problems.len(), 1, "{problems:?}");
     assert!(problems[0].contains("13 characters, over its limit of 8"));
+}
+
+#[test]
+fn a_placeholder_counts_as_a_short_value_against_the_limit() {
+    // "{current} sur {total}" shows as "12 sur 345": 3 + 5 + 3
+    let po = parse(&format!(
+        "{HEADER}#. max-length:12\nmsgid \"{{current}} of {{total}}\"\nmsgstr \"{{current}} sur {{total}}\"\n\n\
+         #. max-length:10\nmsgid \"In [{{n}}]\"\nmsgstr \"Entrée [{{n}}]\"\n"
+    ));
+    let problems = problems(&po);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(
+        problems[0].contains("is 12 characters, over its limit of 10"),
+        "{}",
+        problems[0]
+    );
 }
 
 #[test]
