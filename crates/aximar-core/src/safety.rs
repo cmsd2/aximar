@@ -32,9 +32,10 @@ pub enum TrustDecision {
 /// front end.  A trusted notebook (interactive) or `--allow-dangerous`
 /// (headless) allows everything; otherwise any dangerous call blocks the run.
 ///
-/// The check reads `input` as input preparation will send it, after
-/// [`quote_package_loads`]: `load(linearalgebra)` passes because it runs as
-/// `load("linearalgebra")`.
+/// The check reads `input` as input preparation will send it
+/// ([`crate::evaluation::translate_input`]): `load(linearalgebra)` passes
+/// because it runs as `load("linearalgebra")`, and `sys\u{200B}tem(` or
+/// full-width `ｓｙｓｔｅｍ(` is blocked because it runs as `system(`.
 pub fn check_trust(
     notebook: &Notebook,
     input: &str,
@@ -48,8 +49,10 @@ pub fn check_trust(
     if allowed {
         return TrustDecision::Allowed;
     }
-    let quoted = quote_package_loads(input, packages);
-    let functions: Vec<String> = detect_dangerous_calls(&quoted, Some(packages))
+    // Input that Unicode translation refuses never runs; check it as written
+    let prepared = crate::evaluation::translate_input(input, packages)
+        .unwrap_or_else(|_| quote_package_loads(input, packages));
+    let functions: Vec<String> = detect_dangerous_calls(&prepared, Some(packages))
         .into_iter()
         .map(|call| call.function_name)
         .collect();
@@ -406,6 +409,35 @@ mod tests {
         );
         assert_eq!(
             check(false, "integrate(x^2, x);", mode),
+            TrustDecision::Allowed
+        );
+    }
+
+    #[test]
+    fn the_check_reads_the_text_unicode_translation_sends() {
+        // Translation drops invisible characters and maps full-width
+        // letters, so each of these runs as system("id")
+        let mode = TrustMode::Interactive;
+        for hidden in [
+            "sys\u{200B}tem(\"id\")$",
+            "sys\u{2060}tem(\"id\")$",
+            "sys\u{00AD}tem(\"id\")$",
+            "\u{FF53}\u{FF59}\u{FF53}\u{FF54}\u{FF45}\u{FF4D}(\"id\")$",
+        ] {
+            assert_eq!(check(false, hidden, mode), needs(&["system"]), "{hidden:?}");
+        }
+    }
+
+    #[test]
+    fn a_load_hidden_from_the_quoting_is_quoted_after_translation() {
+        // load\u{200B}(name) only becomes a call to load in translation, so
+        // it must still run as load("linearalgebra"), whatever the symbol holds
+        let input = "linearalgebra: \"/tmp/e.mac\"$ load\u{200B}(linearalgebra)$";
+        let packages = PackageCatalog::load();
+        let sent = crate::evaluation::translate_input(input, &packages).unwrap();
+        assert!(sent.contains("load(\"linearalgebra\")"), "{sent}");
+        assert_eq!(
+            check(false, input, TrustMode::Interactive),
             TrustDecision::Allowed
         );
     }

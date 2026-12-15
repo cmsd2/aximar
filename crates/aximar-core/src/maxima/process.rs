@@ -735,8 +735,14 @@ impl MaximaProcess {
         // question's error happens inside its wrapper and it reports it.
         let questions = messages::questions_lisp_stdin();
 
+        // First of all, before kernel-events or anything else loads a
+        // package: a file beside the notebook named like a package must not
+        // load in its place (ax_file_search.lisp)
+        let file_search = messages::file_search_lisp_stdin();
+
         let init_commands = format!(
-            "{}{}{}display2d:false$\nset_plot_option([run_viewer, false])$\nset_plot_option([gnuplot_term, svg])$\nset_plot_option([gnuplot_preamble, \"set encoding utf8\"])$\n{}",
+            "{}{}{}{}display2d:false$\nset_plot_option([run_viewer, false])$\nset_plot_option([gnuplot_term, svg])$\nset_plot_option([gnuplot_preamble, \"set encoding utf8\"])$\n{}",
+            file_search,
             tempdir_cmd,
             questions,
             events_init,

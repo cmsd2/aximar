@@ -24,6 +24,21 @@ see the `v*` releases on GitHub.
 
 ### aximar-core
 
+- **A file beside a notebook can't load in place of a package.** Maxima
+  starts in the notebook's folder and looks there first for any file it
+  loads, so a notebook shipped with a file named `stringproc` ran it when
+  session setup loaded stringproc, before any cell ran, and a file named
+  `distrib` ran when a cell loaded distrib, without the dangerous-function
+  check seeing anything. A guard sent when each Maxima process starts
+  leaves the working folder out of the search for a bare name and for
+  the files a package loads for itself. `load("helpers.mac")` still loads
+  the file beside the notebook.
+- **The dangerous-function check reads the text that runs.** It read a
+  cell before Unicode translation, which drops invisible characters and
+  maps full-width letters, so `sys` + zero-width space + `tem("id")` and
+  `ｓｙｓｔｅｍ("id")` passed the check and ran as `system("id")`.
+  Translation now comes first, then the quoting of package loads, and the
+  check reads the result.
 - **Bundled ax-plots re-synced to 0.3.4.** `implicit` curves are traced
   by ax-plots and drawn as a line, where Plotly drew them as a contour of
   the grid: they stay smooth near poles and through turns tighter than a

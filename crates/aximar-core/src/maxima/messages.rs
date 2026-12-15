@@ -12,6 +12,7 @@ use crate::maxima::plotting::lisp_stdin_line;
 
 const AX_MESSAGES_LISP: &str = include_str!("ax_messages.lisp");
 const AX_QUESTIONS_LISP: &str = include_str!("ax_questions.lisp");
+const AX_FILE_SEARCH_LISP: &str = include_str!("ax_file_search.lisp");
 
 const TAG: &str = "__AXIMAR_MSG__";
 const TAG_END: &str = "__AXIMAR_MSG_END__";
@@ -20,6 +21,14 @@ const TAG_END: &str = "__AXIMAR_MSG_END__";
 pub fn messages_lisp_stdin() -> &'static str {
     static CACHED: OnceLock<String> = OnceLock::new();
     CACHED.get_or_init(|| lisp_stdin_line(AX_MESSAGES_LISP))
+}
+
+/// The guard that keeps a file beside the notebook from loading in place of
+/// a package, as a single `:lisp` line for each process's start, before
+/// anything loads a package (see `ax_file_search.lisp`)
+pub fn file_search_lisp_stdin() -> &'static str {
+    static CACHED: OnceLock<String> = OnceLock::new();
+    CACHED.get_or_init(|| lisp_stdin_line(AX_FILE_SEARCH_LISP))
 }
 
 /// The override that turns Maxima's questions into errors, as a single
