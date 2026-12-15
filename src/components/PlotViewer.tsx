@@ -33,19 +33,19 @@ export function PlotViewer({ plotData }: PlotViewerProps) {
         <Button size="sm" onClick={() => handleExport("svg")}>
           {t({
             message: "Export SVG",
-            comment: "Button in the plot viewer window: saves the chart as an SVG image. max-length:14",
+            comment: "Button in the plot viewer window: saves the chart as an SVG image. max-length:24",
           })}
         </Button>
         <Button size="sm" onClick={() => handleExport("png")}>
           {t({
             message: "Export PNG",
-            comment: "Button in the plot viewer window: saves the chart as a PNG image. max-length:14",
+            comment: "Button in the plot viewer window: saves the chart as a PNG image. max-length:24",
           })}
         </Button>
         <Button size="sm" onClick={handleSaveJson}>
           {t({
             message: "Save JSON",
-            comment: "Button in the plot viewer window: saves the chart's Plotly data as a JSON file. max-length:14",
+            comment: "Button in the plot viewer window: saves the chart's Plotly data as a JSON file. max-length:24",
           })}
         </Button>
       </div>

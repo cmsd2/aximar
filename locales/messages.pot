@@ -913,13 +913,13 @@ msgstr ""
 msgid "Export as LaTeX..."
 msgstr ""
 
-#. Button in the plot viewer window: saves the chart as a PNG image. max-length:14
+#. Button in the plot viewer window: saves the chart as a PNG image. max-length:24
 #. screen: outputs--plot-viewer-tab
 #: src/components/PlotViewer.tsx
 msgid "Export PNG"
 msgstr ""
 
-#. Button in the plot viewer window: saves the chart as an SVG image. max-length:14
+#. Button in the plot viewer window: saves the chart as an SVG image. max-length:24
 #. screen: outputs--plot-viewer-tab
 #: src/components/PlotViewer.tsx
 msgid "Export SVG"
@@ -2175,7 +2175,7 @@ msgstr ""
 msgid "Save As..."
 msgstr ""
 
-#. Button in the plot viewer window: saves the chart's Plotly data as a JSON file. max-length:14
+#. Button in the plot viewer window: saves the chart's Plotly data as a JSON file. max-length:24
 #. screen: outputs--plot-viewer-tab
 #: src/components/PlotViewer.tsx
 msgid "Save JSON"
