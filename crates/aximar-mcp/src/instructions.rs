@@ -26,14 +26,17 @@ const SIMPLIFYING: &str = "To simplify an expression, or to show two are equal b
 their difference `d` to 0, work up this ladder and stop at the first step that settles it. \
 (1) Cheap routines: `ratsimp(trigreduce(d))` and `ratsimp(exponentialize(d))` settle most \
 trig identities where `trigsimp` stops short. To simplify, apply `ratsimp`, `trigsimp`, \
-`trigreduce`, `factor` and `radcan`, and keep the smallest result. (2) If they leave a \
-residue, or a form that still looks reducible, use the fullsimp package. \
+`trigreduce`, `factor` and `radcan`, and keep the smallest result. (2) If a difference \
+comes back as anything other than `0`, it is a residue, even when you can see that it \
+cancels. Call fullsimp next instead of trying more variants of step 1. \
 `file_search(\"fullsimp\")` returns its path, or `false` when it is not installed. Then \
 `load(\"fullsimp\")$ fullsimp(d);` searches Maxima's simplifiers for the smallest form and \
-discards any form that disagrees with its input numerically. (3) If fullsimp is missing or \
-also leaves a residue, compare numerically at a few real and complex points, and say the \
-check was numeric. Never assert by hand that a residue is zero. `radcan` and `logcontract` \
-can pick the wrong branch, so check what they return numerically.";
+discards any form that disagrees with its input numerically. Use it the same way when a \
+simplified form still looks reducible. (3) If fullsimp is missing or also leaves a residue, \
+compare numerically at a few real and complex points. In the answer, say what Maxima \
+returned. Write that Maxima reduced a difference to 0 only when its output was `0`. If you \
+read the cancellation off a residue yourself, or checked numerically, say so. `radcan` and \
+`logcontract` can pick the wrong branch, so check what they return numerically.";
 
 const GREEK_NOTEBOOK: &str = "Prefer Unicode Greek letters (α, β, γ, δ, θ, λ, μ, π, σ, φ, \
 ω, etc.) in Maxima code, markdown cells and comments, and when presenting results. Write π \
