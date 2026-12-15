@@ -42,11 +42,11 @@ impl From<UnresolvedLabel> for InputError {
 }
 
 /// Prepare input for Maxima, the same way for cells and expressions from
-/// either front end: `load(linearalgebra)` with a known package's bare
-/// name becomes `load("linearalgebra")`, as the trust check expects (see
-/// [`quote_package_loads`]); Unicode is translated as
-/// `docs/unicode-input.md` sets out (`α` becomes `alpha`); then label
-/// references such as `%o4` become the session's labels.
+/// either front end: Unicode is translated as `docs/unicode-input.md` sets
+/// out (`α` becomes `alpha`); `load(linearalgebra)` with a known package's
+/// bare name becomes `load("linearalgebra")`, as the trust check expects
+/// (see [`quote_package_loads`]); then label references such as `%o4`
+/// become the session's labels.
 pub fn prepare_input(
     input: &str,
     labels: &LabelContext,
@@ -56,10 +56,15 @@ pub fn prepare_input(
 }
 
 /// Prepare input that keeps Maxima's own labels, as in a plain Maxima
-/// session: package loads are quoted and Unicode is translated, and `%o4`
+/// session: Unicode is translated, package loads are quoted, and `%o4`
 /// means Maxima's `%o4`.
+///
+/// Unicode goes first, since it drops invisible characters and maps
+/// full-width letters: `load\u{200B}(linearalgebra)` only becomes a call to
+/// `load` there, and must be quoted after.  The trust check reads this same
+/// text ([`crate::safety::check_trust`]).
 pub fn translate_input(input: &str, packages: &PackageCatalog) -> Result<String, InputError> {
-    Ok(unicode_to_maxima(&quote_package_loads(input, packages))?)
+    Ok(quote_package_loads(&unicode_to_maxima(input)?, packages))
 }
 
 /// Shared cell evaluation logic used by both Tauri and MCP transports.
