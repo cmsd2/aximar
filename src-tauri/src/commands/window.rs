@@ -77,9 +77,13 @@ const PAGE_FRAME_SCRIPT: &str = "window.__AXIMAR_PAGE_FRAME__ = true;";
 /// (`show_notebook_window`).  The window starts hidden, since GTK takes a
 /// title bar only before the window is first shown.  Edit > Paste reads
 /// the clipboard, as on Windows.
+///
+/// On every platform the window stays on the app's own pages
+/// (`stays_in_the_app`).
 pub fn notebook_window<'a, R: Runtime, M: Manager<R>>(
     builder: WebviewWindowBuilder<'a, R, M>,
 ) -> WebviewWindowBuilder<'a, R, M> {
+    let builder = builder.on_navigation(stays_in_the_app);
     #[cfg(windows)]
     {
         builder.decorations(false).enable_clipboard_access()
@@ -219,6 +223,20 @@ fn licences_url() -> WebviewUrl {
     WebviewUrl::App(LICENCES_PAGE.into())
 }
 
+/// Whether a notebook window may load `url`: only the app's own pages.  A
+/// link in a notebook opens in the browser, from a button that shows its
+/// address first (`src/components/MarkdownLink.tsx`).  Loaded in the window
+/// it would replace the notebook with a page the notebook's author chose,
+/// with no way back.  So a web page, a file, or a `data:` page the window
+/// is sent to some other way is refused.
+fn stays_in_the_app(url: &tauri::Url) -> bool {
+    match url.scheme() {
+        "http" | "https" => !is_outside_the_app(url),
+        "tauri" | "about" => true,
+        _ => false,
+    }
+}
+
 /// A web page outside the app, such as a crate's source on docs.rs.  The
 /// app's own pages are served from localhost, tauri.localhost or the
 /// tauri: scheme.
@@ -267,6 +285,30 @@ pub async fn open_licences(app: AppHandle) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_notebook_window_stays_on_the_app_s_own_pages() {
+        let url = |s: &str| tauri::Url::parse(s).unwrap();
+        for own in [
+            "http://localhost:1420/",
+            "http://localhost:1420/#section",
+            "tauri://localhost/index.html",
+            "http://tauri.localhost/",
+            "about:blank",
+        ] {
+            assert!(stays_in_the_app(&url(own)), "{own}");
+        }
+        for elsewhere in [
+            "https://example.com/",
+            "http://example.com/localhost",
+            "file:///etc/passwd",
+            "data:text/html,<p>hi</p>",
+            "mailto:someone@example.com",
+            "javascript:alert(1)",
+        ] {
+            assert!(!stays_in_the_app(&url(elsewhere)), "{elsewhere}");
+        }
+    }
 
     #[test]
     fn the_licences_window_shows_the_bundled_index() {
