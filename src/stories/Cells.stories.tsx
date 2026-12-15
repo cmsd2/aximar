@@ -97,30 +97,32 @@ export const BracketSelection: StoryObj = {
   render: () => <StoryNotebook />,
 };
 
+/** A Markdown cell holding `markdown`, with its first link clicked */
+function linkStory(markdown: string): StoryObj {
+  return {
+    loaders: [async () => seedNotebook([{ id: "m1", cell_type: "markdown", output: null, status: "idle", input: markdown }])],
+    render: () => (
+      <div style={{ height: 240, display: "flex", flexDirection: "column" }}>
+        <StoryNotebook />
+        <WaitFor
+          selector=".link-popover"
+          run={async () => {
+            let link: HTMLElement | null = null;
+            while (!(link = document.querySelector<HTMLElement>("#storybook-root .markdown-link"))) {
+              await new Promise((r) => setTimeout(r, 50));
+            }
+            link.click();
+          }}
+        />
+      </div>
+    ),
+  };
+}
+
 /** A link's address, shown on a click before anything opens */
-export const LinkAddress: StoryObj = {
-  loaders: [
-    async () =>
-      seedNotebook([
-        {
-          id: "m1", cell_type: "markdown", output: null, status: "idle",
-          input: "# Further reading\nSee [Maxima's manual](https://maxima.sourceforge.io/docs/manual/maxima_toc.html) for more.",
-        },
-      ]),
-  ],
-  render: () => (
-    <div style={{ height: 240, display: "flex", flexDirection: "column" }}>
-      <StoryNotebook />
-      <WaitFor
-        selector=".link-popover"
-        run={async () => {
-          let link: HTMLElement | null = null;
-          while (!(link = document.querySelector<HTMLElement>("#storybook-root .markdown-link"))) {
-            await new Promise((r) => setTimeout(r, 50));
-          }
-          link.click();
-        }}
-      />
-    </div>
-  ),
-};
+export const LinkAddress = linkStory(
+  "# Further reading\nSee [Maxima's manual](https://maxima.sourceforge.io/docs/manual/maxima_toc.html) for more.",
+);
+
+/** A link written without https://, which can't open: the box says what to add */
+export const LinkWithoutScheme = linkStory("# Further reading\nSee [the course notes](example.com/notes) for more.");

@@ -12,7 +12,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { i18n } from "../lib/i18n";
-import { canOpen, MarkdownLink } from "./MarkdownLink";
+import { addressKind, canOpen, MarkdownLink } from "./MarkdownLink";
 import { MarkdownCell } from "./MarkdownCell";
 
 describe("canOpen", () => {
@@ -20,6 +20,13 @@ describe("canOpen", () => {
     expect(canOpen("https://maxima.sourceforge.io/")).toBe(true);
     expect(canOpen("http://example.com")).toBe(true);
     expect(canOpen("mailto:someone@example.com")).toBe(true);
+  });
+
+  it("tells an address with no scheme from one with another scheme", () => {
+    expect(addressKind("example.com/page")).toBe("no-scheme");
+    expect(addressKind("url")).toBe("no-scheme");
+    expect(addressKind("file:///notes.txt")).toBe("other-scheme");
+    expect(addressKind("https://example.com")).toBe("openable");
   });
 
   it("leaves relative addresses, files and other schemes alone", () => {
@@ -106,12 +113,19 @@ describe("a link in a Markdown cell", () => {
     expect(button("Open in mail app")).toBeDefined();
   });
 
-  it("offers no Open for a relative address", () => {
-    render("url");
+  it("asks for https:// in front of an address with no scheme", () => {
+    render("example.com/page");
     click(link());
     expect(button("Open in browser")).toBeUndefined();
-    expect(popover()?.textContent).toContain("Aximar opens only web and email links.");
+    expect(popover()?.textContent).toContain("Add https:// to the start of this address to open it.");
     expect(button("Copy address")).toBeDefined();
+  });
+
+  it("names the schemes it opens for an address with another one", () => {
+    render("file:///notes.txt");
+    click(link());
+    expect(button("Open in browser")).toBeUndefined();
+    expect(popover()?.textContent).toContain("Aximar opens only addresses that start with https://, http:// or mailto:.");
   });
 
   it("says so when the link has no address", () => {

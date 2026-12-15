@@ -5,14 +5,23 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { Button } from "./ui/Button";
 import { IconCopy, IconExternalLink } from "./ui/icons";
 
-/** Web and email addresses: the links a click can open, in the browser or the mail app */
-export function canOpen(address: string): boolean {
+/**
+ * What a click can do with an address: open a web or email address, in the
+ * browser or the mail app; nothing for one with no scheme, such as `url`
+ * or `example.com/page`, which a link needs https:// in front of; nothing
+ * for another scheme, such as `file:`
+ */
+export function addressKind(address: string): "openable" | "no-scheme" | "other-scheme" {
   try {
-    return ["http:", "https:", "mailto:"].includes(new URL(address).protocol);
+    return ["http:", "https:", "mailto:"].includes(new URL(address).protocol) ? "openable" : "other-scheme";
   } catch {
-    // A relative address, such as `url` or `notes.md`, has no page to open
-    return false;
+    return "no-scheme";
   }
+}
+
+/** Web and email addresses: the links a click can open */
+export function canOpen(address: string): boolean {
+  return addressKind(address) === "openable";
 }
 
 /**
@@ -67,7 +76,8 @@ function LinkPopover({ address, anchor, onClose }: { address: string; anchor: DO
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ left: anchor.left, top: anchor.bottom + 4 });
   const [copied, setCopied] = useState(false);
-  const openable = canOpen(address);
+  const kind = addressKind(address);
+  const openable = kind === "openable";
   const email = openable && address.toLowerCase().startsWith("mailto:");
 
   // Under the link, or over it when there's no room below; inside the window
@@ -131,11 +141,19 @@ function LinkPopover({ address, anchor, onClose }: { address: string; anchor: DO
             comment: "Shown in place of the address when a link in a Markdown cell has none, or one Aximar removed as unsafe",
           })}
       </div>
-      {address && !openable && (
+      {address && kind === "no-scheme" && (
         <p className="link-popover-note">
           {t({
-            message: "Aximar opens only web and email links.",
-            comment: "Under the address of a link in a Markdown cell that is neither a web (http, https) nor an email (mailto) address, such as notes.md",
+            message: "Add https:// to the start of this address to open it.",
+            comment: "Under the address of a link in a Markdown cell that has no scheme, such as example.com/page, so it can't open. https:// stays as it is",
+          })}
+        </p>
+      )}
+      {address && kind === "other-scheme" && (
+        <p className="link-popover-note">
+          {t({
+            message: "Aximar opens only addresses that start with https://, http:// or mailto:.",
+            comment: "Under the address of a link in a Markdown cell with another scheme, such as file:///notes.txt, which Aximar won't open. https://, http:// and mailto: stay as they are",
           })}
         </p>
       )}

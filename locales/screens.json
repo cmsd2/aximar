@@ -200,6 +200,9 @@
   "7GW7bm": [
     "notes--all-notes"
   ],
+  "7Sq0rt": [
+    "cells--link-without-scheme"
+  ],
   "7V9N66": [
     "dialogs--settings-maxima",
     "ui-fields--rows"
@@ -412,7 +415,8 @@
     "notes--all-notes"
   ],
   "DzHUbu": [
-    "cells--link-address"
+    "cells--link-address",
+    "cells--link-without-scheme"
   ],
   "E28ch-": [
     "errors--all-explanations"
@@ -535,6 +539,7 @@
   "Kluw6D": [
     "cells--bracket-selection",
     "cells--link-address",
+    "cells--link-without-scheme",
     "cells--notebook",
     "cells--selection",
     "editor--find-and-replace",
@@ -604,6 +609,7 @@
   "MzfBMa": [
     "cells--bracket-selection",
     "cells--link-address",
+    "cells--link-without-scheme",
     "cells--notebook",
     "cells--print-and-tex",
     "cells--selection",
@@ -777,6 +783,7 @@
   "TEVR-M": [
     "cells--bracket-selection",
     "cells--link-address",
+    "cells--link-without-scheme",
     "cells--notebook",
     "cells--print-and-tex",
     "cells--selection",
@@ -1641,7 +1648,8 @@
     "ui-button--variants"
   ],
   "yzF66j": [
-    "cells--link-address"
+    "cells--link-address",
+    "cells--link-without-scheme"
   ],
   "z1XfrD": [
     "dialogs--export-latex",

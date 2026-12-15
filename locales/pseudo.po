@@ -183,6 +183,12 @@ msgstr ""
 msgid "Active hint"
 msgstr ""
 
+#. Under the address of a link in a Markdown cell that has no scheme, such as example.com/page, so it can't open. https:// stays as it is
+#. screen: cells--link-without-scheme
+#: src/components/MarkdownLink.tsx
+msgid "Add https:// to the start of this address to open it."
+msgstr ""
+
 #. The Copy address button under a link's address, after it copied the address to the clipboard. max-length:24
 #: src/components/MarkdownLink.tsx
 msgid "Address copied"
@@ -303,9 +309,9 @@ msgstr ""
 msgid "Aximar opens .macnb and .ipynb notebooks."
 msgstr ""
 
-#. Under the address of a link in a Markdown cell that is neither a web (http, https) nor an email (mailto) address, such as notes.md
+#. Under the address of a link in a Markdown cell with another scheme, such as file:///notes.txt, which Aximar won't open. https://, http:// and mailto: stay as they are
 #: src/components/MarkdownLink.tsx
-msgid "Aximar opens only web and email links."
+msgid "Aximar opens only addresses that start with https://, http:// or mailto:."
 msgstr ""
 
 #. Docs panel: tooltip of the arrow button that goes back to the previous page
@@ -656,6 +662,7 @@ msgstr ""
 
 #. Button under the address of a link in a Markdown cell: copies the address to the clipboard. max-length:24
 #. screen: cells--link-address
+#. screen: cells--link-without-scheme
 #: src/components/MarkdownLink.tsx
 msgid "Copy address"
 msgstr ""
@@ -864,6 +871,7 @@ msgstr ""
 #. Tooltip of the pencil button on a markdown cell: opens its text for editing
 #. screen: cells--bracket-selection
 #. screen: cells--link-address
+#. screen: cells--link-without-scheme
 #. screen: cells--notebook
 #. screen: cells--selection
 #. screen: editor--find-and-replace
@@ -1302,6 +1310,7 @@ msgstr ""
 #. Tooltip of the + in the margin between two cells: opens a menu of cell types to insert there
 #. screen: cells--bracket-selection
 #. screen: cells--link-address
+#. screen: cells--link-without-scheme
 #. screen: cells--notebook
 #. screen: cells--print-and-tex
 #. screen: cells--selection
@@ -1480,6 +1489,7 @@ msgstr ""
 #. Format bar button: turns the selected text into a Markdown link, with the address selected to type over. max-length:24
 #. Screen reader name of the box that shows a link's address in a Markdown cell. max-length:24
 #. screen: cells--link-address
+#. screen: cells--link-without-scheme
 #: src/commands/registry.ts src/components/MarkdownLink.tsx
 msgid "Link"
 msgstr ""
@@ -2333,6 +2343,7 @@ msgstr ""
 #. Tooltip of the place that selects a cell: the bracket right of it in bracket style, the margin with its In and Out labels in card style. Shift+click selects every cell up to it; Cmd+click adds it to the selection
 #. screen: cells--bracket-selection
 #. screen: cells--link-address
+#. screen: cells--link-without-scheme
 #. screen: cells--notebook
 #. screen: cells--print-and-tex
 #. screen: cells--selection
