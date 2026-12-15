@@ -89,3 +89,7 @@ export { IconListNumbers } from "@tabler/icons-react";
 export { IconQuote } from "@tabler/icons-react";
 /** Format bar: link */
 export { IconLink } from "@tabler/icons-react";
+/** A link's address box: open the link in the browser or mail app */
+export { IconExternalLink } from "@tabler/icons-react";
+/** A link's address box: copy the address */
+export { IconCopy } from "@tabler/icons-react";

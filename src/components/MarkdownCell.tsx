@@ -17,6 +17,10 @@ import { useMarkdownEditStore } from "../store/markdownEditStore";
 import { COMMANDS } from "../commands/registry";
 import { currentPlatform, matches } from "../commands/shortcut";
 import { useRunCommand } from "../commands/useCommands";
+import { MarkdownLink } from "./MarkdownLink";
+
+/** Links show their address and open outside the window (MarkdownLink.tsx) */
+const MARKDOWN_COMPONENTS = { a: MarkdownLink };
 
 interface MarkdownCellProps {
   cell: CellType;
@@ -151,7 +155,11 @@ export function MarkdownCell({ cell, selectBracket }: MarkdownCellProps) {
           onDoubleClick={() => setEditing(true)}
         >
           {cell.input.trim() ? (
-            <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath, remarkDisplayMath]} rehypePlugins={[rehypeKatex]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm, remarkMath, remarkDisplayMath]}
+              rehypePlugins={[rehypeKatex]}
+              components={MARKDOWN_COMPONENTS}
+            >
               {cell.input}
             </ReactMarkdown>
           ) : (

@@ -411,8 +411,14 @@
   "Dmg0rv": [
     "notes--all-notes"
   ],
+  "DzHUbu": [
+    "cells--link-address"
+  ],
   "E28ch-": [
     "errors--all-explanations"
+  ],
+  "E61ifw": [
+    "dialogs--settings-notebook"
   ],
   "EA6mqT": [
     "errors--all-explanations"
@@ -528,6 +534,7 @@
   ],
   "Kluw6D": [
     "cells--bracket-selection",
+    "cells--link-address",
     "cells--notebook",
     "cells--selection",
     "editor--find-and-replace",
@@ -596,6 +603,7 @@
   ],
   "MzfBMa": [
     "cells--bracket-selection",
+    "cells--link-address",
     "cells--notebook",
     "cells--print-and-tex",
     "cells--selection",
@@ -673,6 +681,9 @@
     "screens--drop-notebooks",
     "screens--drop-refused",
     "screens--whole-window"
+  ],
+  "OlJvOt": [
+    "dialogs--settings-notebook"
   ],
   "Orf4VY": [
     "errors--all-explanations"
@@ -765,6 +776,7 @@
   ],
   "TEVR-M": [
     "cells--bracket-selection",
+    "cells--link-address",
     "cells--notebook",
     "cells--print-and-tex",
     "cells--selection",
@@ -932,6 +944,9 @@
   ],
   "ZRseYj": [
     "dialogs--keyboard-shortcuts"
+  ],
+  "ZdWg0V": [
+    "cells--link-address"
   ],
   "Zw-Zv-": [
     "dialogs--settings-ai-assistants"
@@ -1244,6 +1259,10 @@
     "screens--drop-refused",
     "screens--showcase",
     "screens--whole-window"
+  ],
+  "jnd7HN": [
+    "dialogs--settings",
+    "ui-segmentedcontrol--options"
   ],
   "jpctdh": [
     "dialogs--keyboard-shortcuts"
@@ -1620,6 +1639,9 @@
     "dialogs--settings-translation",
     "dialogs--settings-translation-error",
     "ui-button--variants"
+  ],
+  "yzF66j": [
+    "cells--link-address"
   ],
   "z1XfrD": [
     "dialogs--export-latex",

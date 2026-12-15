@@ -185,6 +185,11 @@ msgstr "À propos d'Aximar"
 msgid "Active hint"
 msgstr "Aide interactive"
 
+#. The Copy address button under a link's address, after it copied the address to the clipboard. max-length:24
+#: src/components/MarkdownLink.tsx
+msgid "Address copied"
+msgstr ""
+
 #. Settings, AI assistants section: the heading that shows the MCP server's address and token when opened
 #. screen: dialogs--settings-ai-assistants
 #: src/components/settings/AiAssistantsSection.tsx
@@ -298,6 +303,13 @@ msgstr "Aide d'Aximar"
 #. screen: screens--drop-refused
 #: src/components/DropOverlay.tsx
 msgid "Aximar opens .macnb and .ipynb notebooks."
+msgstr "Aximar ouvre les notebooks .macnb et .ipynb."
+
+#. Under the address of a link in a Markdown cell that is neither a web (http, https) nor an email (mailto) address, such as notes.md
+#: src/components/MarkdownLink.tsx
+#, fuzzy
+#| msgid "Aximar opens .macnb and .ipynb notebooks."
+msgid "Aximar opens only web and email links."
 msgstr "Aximar ouvre les notebooks .macnb et .ipynb."
 
 #. Docs panel: tooltip of the arrow button that goes back to the previous page
@@ -646,6 +658,14 @@ msgstr "Copié !"
 msgid "Copy"
 msgstr "Copier"
 
+#. Button under the address of a link in a Markdown cell: copies the address to the clipboard. max-length:24
+#. screen: cells--link-address
+#: src/components/MarkdownLink.tsx
+#, fuzzy
+#| msgid "MCP listen address"
+msgid "Copy address"
+msgstr "Adresse d'écoute MCP"
+
 #. Tooltip of the TeX button above a result: copies the result's LaTeX to the clipboard
 #. screen: cells--bracket-selection
 #. screen: cells--notebook
@@ -851,6 +871,7 @@ msgstr "Édition"
 
 #. Tooltip of the pencil button on a markdown cell: opens its text for editing
 #. screen: cells--bracket-selection
+#. screen: cells--link-address
 #. screen: cells--notebook
 #. screen: cells--selection
 #. screen: editor--find-and-replace
@@ -1288,6 +1309,7 @@ msgstr "Inclure les graphiques"
 
 #. Tooltip of the + in the margin between two cells: opens a menu of cell types to insert there
 #. screen: cells--bracket-selection
+#. screen: cells--link-address
 #. screen: cells--notebook
 #. screen: cells--print-and-tex
 #. screen: cells--selection
@@ -1471,7 +1493,9 @@ msgid "Light"
 msgstr "Clair"
 
 #. Format bar button: turns the selected text into a Markdown link, with the address selected to type over. max-length:24
-#: src/commands/registry.ts
+#. Screen reader name of the box that shows a link's address in a Markdown cell. max-length:24
+#. screen: cells--link-address
+#: src/commands/registry.ts src/components/MarkdownLink.tsx
 msgid "Link"
 msgstr "Lien"
 
@@ -1801,6 +1825,8 @@ msgid "Next Tab"
 msgstr "Onglet suivant"
 
 #. Settings: theme button for a second dark theme, tinted violet with pastel colours. A word for night or the night sky
+#. screen: dialogs--settings
+#. screen: ui-segmentedcontrol--options
 #: src/components/settings/GeneralSection.tsx
 msgid "Night"
 msgstr "Nuit"
@@ -1890,6 +1916,17 @@ msgstr "Dans le PATH."
 #: src/components/LogPanel.tsx
 msgid "Open {name} settings"
 msgstr "Ouvrir les paramètres de {name}"
+
+#. Button under the address of a web link in a Markdown cell: opens it in the system's web browser. max-length:24
+#. screen: cells--link-address
+#: src/components/MarkdownLink.tsx
+msgid "Open in browser"
+msgstr ""
+
+#. Button under the address of an email link in a Markdown cell: writes to it in the system's mail app. max-length:24
+#: src/components/MarkdownLink.tsx
+msgid "Open in mail app"
+msgstr ""
 
 #. Maxima Not Found dialog: the button that opens the Maxima section of Settings
 #: src/hooks/useMaxima.ts
@@ -2310,6 +2347,7 @@ msgstr "Tout sélectionner"
 
 #. Tooltip of the place that selects a cell: the bracket right of it in bracket style, the margin with its In and Out labels in card style. Shift+click selects every cell up to it; Cmd+click adds it to the selection
 #. screen: cells--bracket-selection
+#. screen: cells--link-address
 #. screen: cells--notebook
 #. screen: cells--print-and-tex
 #. screen: cells--selection
@@ -2504,6 +2542,7 @@ msgid "Suggested next steps"
 msgstr "Étapes suivantes suggérées"
 
 #. Settings, Notebook section: hint under Tabs kept ready. MB is megabytes
+#. screen: dialogs--settings-notebook
 #: src/components/settings/NotebookSection.tsx
 msgid "Switching to one of your most recently used tabs shows it at once; other tabs draw their cells and charts again. Each tab kept uses memory, tens of MB for one full of charts."
 msgstr "Passer à l'un de vos onglets les plus récemment utilisés l'affiche aussitôt ; les autres onglets redessinent leurs cellules et leurs graphiques. Chaque onglet conservé occupe de la mémoire, des dizaines de Mo pour un onglet plein de graphiques."
@@ -2515,6 +2554,7 @@ msgid "Symbols"
 msgstr "Symboles"
 
 #. Settings: the label of the menu that chooses how many recently used notebook tabs stay drawn, so switching back to one is instant
+#. screen: dialogs--settings-notebook
 #: src/components/settings/NotebookSection.tsx
 msgid "Tabs kept ready"
 msgstr "Onglets gardés prêts"
@@ -2606,6 +2646,13 @@ msgstr "Thème"
 #: src/components/docs/DocsLanguageNotes.tsx
 msgid "This function isn't documented in {helpName}. Its documentation is in {english}."
 msgstr "Cette fonction n'est pas documentée en {helpName}. Sa documentation est en {english}."
+
+#. Shown in place of the address when a link in a Markdown cell has none, or one Aximar removed as unsafe
+#: src/components/MarkdownLink.tsx
+#, fuzzy
+#| msgid "Listening on {address}."
+msgid "This link has no address."
+msgstr "Écoute sur {address}."
 
 #. Trust banner above the notebook, shown when an untrusted notebook tries to run a cell that calls functions such as system or batch. functions is a comma-separated list of those Maxima function names
 #. screen: cells--trust-banner-shown
