@@ -104,13 +104,16 @@ export function toggleLines(value: string, start: number, end: number, kind: Lin
   return { from, to, insert, selStart: from, selEnd: from + insert.length };
 }
 
-/** Turn the selection into [text](url), with url selected; with no selection, [](url) with the cursor in the brackets */
+/** Turn the selection into [text](https://), with the cursor after https:// to type the rest; with no selection, [](https://) with the cursor in the brackets */
 export function insertLink(value: string, start: number, end: number): Edit {
   const sel = value.slice(start, end);
-  const url = "url";
+  // The address starts with its scheme, so the link opens once the rest is
+  // typed: without one it would be a relative address, which a Markdown
+  // cell's link can't open (MarkdownLink.tsx)
+  const url = "https://";
   if (sel === "") {
     return { from: start, to: end, insert: `[](${url})`, selStart: start + 1, selEnd: start + 1 };
   }
-  const urlStart = start + sel.length + 3;
-  return { from: start, to: end, insert: `[${sel}](${url})`, selStart: urlStart, selEnd: urlStart + url.length };
+  const urlEnd = start + sel.length + 3 + url.length;
+  return { from: start, to: end, insert: `[${sel}](${url})`, selStart: urlEnd, selEnd: urlEnd };
 }

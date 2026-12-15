@@ -8,7 +8,7 @@ A row of buttons under the toolbar that formats the text of the Markdown cell be
 - The buttons keep the focus in the cell's text, so a click never closes the editing.
 - With a selection, an inline format wraps it, and a second click on the same format removes it. Without one, the format opens at the cursor, ready to type in.
 - Heading, list and quote formats act on the line at the cursor, or on every selected line.
-- Link turns the selected text into a Markdown link and selects the address, to type over it.
+- Link turns the selected text into a Markdown link whose address starts `https://`, with the cursor after it to type the rest. Without a scheme the address would be relative, and the cell's link couldn't open it.
 - Ctrl+B (Cmd+B on macOS) and Ctrl+I (Cmd+I) do the same as Bold and Italic. They are the cell's own keys, so the menu bar never binds them.
 - The formula format writes LaTeX between dollar signs, which the cell's view renders with KaTeX.
 

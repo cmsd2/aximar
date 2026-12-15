@@ -97,15 +97,16 @@ describe("toggleLines", () => {
 });
 
 describe("insertLink", () => {
-  it("selects_the_url_after_the_text", () => {
+  it("puts_the_cursor_after_https_to_type_the_address", () => {
     const r = run("mot", insertLink("mot", 0, 3));
-    expect(r.text).toBe("[mot](url)");
-    expect(r.selected).toBe("url");
+    expect(r.text).toBe("[mot](https://)");
+    expect(r.selected).toBe("");
+    expect(r.cursor).toBe("[mot](https://".length);
   });
 
   it("puts_the_cursor_in_the_brackets_with_no_selection", () => {
     const r = run("x", insertLink("x", 1, 1));
-    expect(r.text).toBe("x[](url)");
+    expect(r.text).toBe("x[](https://)");
     expect(r.cursor).toBe(2);
   });
 });
