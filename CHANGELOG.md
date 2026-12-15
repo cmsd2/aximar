@@ -14,10 +14,10 @@ see the `v*` releases on GitHub.
   before answering, and to check results it worked out by hand. They add
   guidance on presenting results, such as preferring Ci over
   `gamma_incomplete` once Maxima confirms the two agree. For simplifying
-  and testing equality they point to the fullsimp package when
-  `file_search` finds it, and otherwise to a short list of routines, with
+  and testing equality they give a ladder: cheap routines first, such as
   `ratsimp(exponentialize(d))` for trig identities that `trigsimp` leaves
-  unsolved. Notebook mechanics moved into
+  unsolved, then the fullsimp package when `file_search` finds it, then a
+  numeric check reported as numeric. Notebook mechanics moved into
   the tool descriptions, so the notebook server's instructions are about half as long.
   `evaluate_expression`'s description opens with the kinds of computation
   it does, so a client's tool search for "integral" finds it.
