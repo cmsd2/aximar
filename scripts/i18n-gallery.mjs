@@ -21,7 +21,7 @@ import { chromium } from "playwright";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const site = join(root, "storybook-static");
 const gallery = join(site, "gallery");
-const LANGUAGES = ["en", "es", "pseudo"];
+const LANGUAGES = ["en", "es", "fr", "pseudo"];
 const THEMES = ["light", "dark"];
 
 /** The languages and themes to shoot a story in */
