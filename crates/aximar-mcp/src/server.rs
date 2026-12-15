@@ -1169,7 +1169,9 @@ Best practice: run each cell immediately after updating it (using run_cell) to v
 
 Output works like normal Maxima: statements ending with `;` display their result, statements ending with `$` are silent. The last statement's result is rendered as LaTeX when it ends with `;`. End the last statement with `$` to suppress all output.
 
-Plots: plot2d and plot3d produce inline SVG returned in the result. Prefer these over the draw package, which outputs to gnuplot directly and won't be captured.
+Plots: plot2d and plot3d produce inline SVG returned in the result. Prefer these over the draw package, which outputs to gnuplot directly and won't be captured. plot2d draws implicit equations too, e.g. `plot2d(x^2+y^2=1, [x,-2,2], [y,-2,2])`.
+
+Use `print(expr)` for plain text and `tex(expr)` for rendered LaTeX at any point in a cell. Each `tex()` call appears as its own LaTeX block in the text output, which labels results in a loop: `for n:1 thru 3 do (print(\"n =\", n, \":\"), tex(f(n)))`.
 
 Best practice: run each cell immediately after creating it before moving on to the next. This ensures earlier definitions are available to later cells and lets you catch errors early."
     )]
@@ -1280,7 +1282,7 @@ Each entry in `results` has a `status`: \"ok\" (ran cleanly), \"empty\" (nothing
     }
 
     #[tool(
-        description = "Evaluate a Maxima expression without creating a notebook cell. Good for quick calculations and checks. Auto-starts the session if needed. The expression is ephemeral (no cell is created), but session state persists — variables and definitions set here are available to subsequent cells and expressions.
+        description = "Compute with Maxima: integrals, derivatives, limits, series, solving equations, simplification, exact arithmetic. Evaluates a Maxima expression without creating a notebook cell. Good for quick calculations and for checking a result worked out by hand. Auto-starts the session if needed. The expression is ephemeral (no cell is created), but session state persists — variables and definitions set here are available to subsequent cells and expressions.
 
 Unicode Greek letters (α, β, γ, θ, π, etc.) are translated to Maxima symbols automatically. Statements ending with `;` display their result, statements ending with `$` are silent. The last statement's result is rendered as LaTeX when it ends with `;`. End the last statement with `$` to suppress all output."
     )]
@@ -1528,70 +1530,7 @@ impl rmcp::handler::server::ServerHandler for AximarMcpServer {
                     .with_title("Aximar MCP Server")
                     .with_description("MCP server for the Maxima computer algebra system"),
             )
-            .with_instructions(
-                "Aximar provides access to the Maxima computer algebra system. \
-                 You can search function documentation, create and run notebook cells \
-                 with Maxima expressions, inspect variables, and manage the session.\n\n\
-                 Prefer Unicode Greek letters (α, β, γ, δ, θ, λ, μ, π, σ, φ, ω, etc.) \
-                 everywhere — in Maxima code, markdown cells, comments, and when presenting \
-                 results. Write π rather than %pi, ∞ rather than inf, etc. The Aximar \
-                 protocol translates Unicode Greek to the corresponding Maxima symbols \
-                 automatically, so % forms are not required. Notation that isn't Maxima syntax, such as ∑, ∫, ∂, ≈, ° or 2π, is \
-                 rejected with a hint: write sum(...), integrate(...), diff(...), 2*π.\n\n\
-                 When building a notebook, run each code cell immediately after creating it \
-                 before moving on to the next cell. This ensures earlier definitions are \
-                 available to later cells and lets you catch errors early.\n\n\
-                 To clear a variable binding, add a code cell with `kill(varname)$` and run it. \
-                 This keeps the operation visible in the notebook so it works when re-run from \
-                 scratch. The kill_variable tool is fine for ad-hoc cleanup, but when building a \
-                 notebook that should work start to finish, prefer a code cell.\n\n\
-                 Markdown cell escaping: cell input strings are stored verbatim, not \
-                 interpreted as JSON escape sequences. Use real newlines (not \\n literals) \
-                 for line breaks. For LaTeX in markdown, use single backslashes \
-                 (e.g. `\\sin`, `\\circ`, `\\varphi`) — do not double-escape them.\n\n\
-                 For plotting, prefer `plot2d` and `plot3d` over the `draw` package \
-                 (`draw2d`, `draw3d`). The plot functions produce inline SVG that Aximar \
-                 can capture and display in the notebook, while draw outputs to gnuplot \
-                 directly and the resulting plot will not be visible. `plot2d` supports \
-                 implicit equations natively (e.g. `plot2d(x^2+y^2=1, [x,-2,2], [y,-2,2])`).\n\n\
-                 At the start of a session, consider calling `list_deprecated` to check \
-                 whether any functions you plan to use are deprecated or obsolete. The tool \
-                 returns suggested replacements where available.\n\n\
-                 Many Maxima functions live in loadable packages (e.g. `distrib`, \
-                 `linearalgebra`, `draw`). Use `search_packages` or `list_packages` to \
-                 discover available packages and `get_package` to see what functions a \
-                 package provides. Load a package with a code cell containing \
-                 `load(\"name\")$`.\n\n\
-                 Cell output works like normal Maxima: statements ending with `;` \
-                 display their result, statements ending with `$` are silent. The \
-                 last statement's result is rendered as LaTeX when it ends with `;`. \
-                 End the last statement with `$` to suppress all output. Use \
-                 `print(expr)` for explicit plain text or `tex(expr)` for rendered \
-                 LaTeX at any point. User `tex()` calls appear as rendered LaTeX \
-                 blocks in the text output — useful in loops, e.g. \
-                 `for n:1 thru 3 do (print(\"n =\", n, \":\"), tex(f(n)))` produces \
-                 labelled rendered math for each iteration.\n\n\
-                 Symbolic vs numeric gotcha: Maxima keeps expressions like \
-                 `cos(2*%pi*0.73)` symbolic because `%pi` is a symbolic constant — \
-                 the result is an unevaluated `cos(1.46*%pi)`, not a float. This \
-                 causes severe performance problems when building large numeric lists \
-                 (e.g. random sampling). Always wrap such expressions in `float()` to \
-                 force numeric evaluation: \
-                 `float(sqrt(-2*log(u1)) * cos(2*%pi*u2))`. The same applies to any \
-                 expression involving symbolic constants (%pi, %e, %phi, etc.) when \
-                 you need a numeric result.\n\n\
-                 IMPORTANT: The comma operator in Maxima is NOT a statement separator — \
-                 `a, b` means `ev(a, b)` (re-evaluate a with b as an ev-flag). Writing \
-                 `print(\"hello\"), print(x)` will fail because `print(x)` evaluates to a \
-                 value which is not a valid ev-flag. To sequence expressions, use separate \
-                 statements (`print(\"hello\")$ print(x);`), a `block()`, or a single \
-                 `print(\"hello\", x)` call.\n\n\
-                 When working with multiple notebooks, use `list_notebooks` to see all open \
-                 notebooks, `create_notebook` to open a new one, `close_notebook` to remove \
-                 one, and `switch_notebook` to change the active default. Most tools accept \
-                 an optional `notebook_id` parameter — when omitted, they target the active \
-                 notebook.",
-            )
+            .with_instructions(crate::instructions::notebook())
     }
 }
 

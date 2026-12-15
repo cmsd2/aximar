@@ -73,7 +73,7 @@ impl SimpleMcpServer {
     // ── Evaluation ────────────────────────────────────────────────
 
     #[tool(
-        description = "Evaluate a Maxima expression. Auto-starts the session if needed. Session state persists — variables and definitions set here are available to subsequent expressions.
+        description = "Compute with Maxima: integrals, derivatives, limits, series, solving equations, simplification, exact arithmetic. Evaluates a Maxima expression, or checks a result worked out by hand. Auto-starts the session if needed. Session state persists — variables and definitions set here are available to subsequent expressions.
 
 Unicode Greek letters (α, β, γ, θ, π, etc.) are translated to Maxima symbols automatically. Statements ending with `;` display their result; statements ending with `$` are silent. The last statement's result is rendered as LaTeX when it ends with `;`. End the last statement with `$` to suppress all output, just like in normal Maxima.",
         annotations(read_only_hint = false, destructive_hint = false)
@@ -290,37 +290,7 @@ impl rmcp::handler::server::ServerHandler for SimpleMcpServer {
                         "MCP server for the Maxima computer algebra system — session mode",
                     ),
             )
-            .with_instructions(
-                "Aximar provides access to the Maxima computer algebra system. \
-                 You can evaluate expressions, search function documentation, \
-                 inspect variables, and manage sessions.\n\n\
-                 Prefer Unicode Greek letters (α, β, γ, δ, θ, λ, μ, π, σ, φ, ω, etc.) \
-                 in Maxima code. Write π rather than %pi, ∞ rather than inf, etc. The \
-                 protocol translates Unicode Greek to the corresponding Maxima symbols \
-                 automatically. Notation that isn't Maxima syntax, such as ∑, ∫, ∂, ≈, ° or 2π, is \
-                 rejected with a hint: write sum(...), integrate(...), diff(...), 2*π.\n\n\
-                 Use `evaluate_expression` to run Maxima code. Session state persists \
-                 between calls — variables, function definitions, and loaded packages \
-                 carry over. Use `restart_session` to start fresh. To rebuild a \
-                 notebook's state from its cells in one call, use `evaluate_cells`, \
-                 which runs them in a fresh session of their own.\n\n\
-                 Many Maxima functions live in loadable packages (e.g. `distrib`, \
-                 `linearalgebra`). Use `search_packages` or `list_packages` to discover \
-                 available packages and `get_package` to see what functions a package \
-                 provides. Load a package with `load(\"name\")$`.\n\n\
-                 Output works like normal Maxima: statements ending with `;` display \
-                 their result, statements ending with `$` are silent. The last \
-                 statement's result is rendered as LaTeX when it ends with `;`. End \
-                 the last statement with `$` to suppress all output.\n\n\
-                 Symbolic vs numeric gotcha: Maxima keeps expressions like \
-                 `cos(2*%pi*0.73)` symbolic because `%pi` is a symbolic constant. \
-                 Wrap in `float()` to force numeric evaluation when building numeric \
-                 lists or doing statistical computations.\n\n\
-                 Multiple sessions are supported. Use `create_session` to create an \
-                 isolated session, `list_sessions` to see all open sessions, and pass \
-                 `session_id` to target a specific session. When omitted, tools target \
-                 the default session.",
-            )
+            .with_instructions(crate::instructions::session())
     }
 }
 

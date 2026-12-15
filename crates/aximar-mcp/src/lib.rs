@@ -9,6 +9,7 @@ pub mod batch;
 pub mod cell_list;
 pub mod config;
 pub mod http;
+mod instructions;
 mod params;
 pub mod server;
 mod simple_params;
