@@ -22,6 +22,15 @@ see the `v*` releases on GitHub.
   `evaluate_expression`'s description opens with the kinds of computation
   it does, so a client's tool search for "integral" finds it.
 
+### aximar-core
+
+- **Bundled ax-plots re-synced to 0.3.4.** `implicit` curves are traced
+  by ax-plots and drawn as a line, where Plotly drew them as a contour of
+  the grid: they stay smooth near poles and through turns tighter than a
+  grid cell, a pole no longer draws a line down the plot, and the curve
+  takes `line_width`, `dash` and the colour cycle like `explicit`. See the
+  [ax-plots changelog](https://github.com/cmsd2/ax-plots/blob/master/CHANGELOG.md).
+
 ## [0.9.0] — 2026-12-10
 
 ### aximar-mcp

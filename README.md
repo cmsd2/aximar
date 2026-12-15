@@ -11,6 +11,7 @@ The notebook in the screenshot is [assets/a5-cayley.macnb](assets/a5-cayley.macn
 ## Features
 
 - **Notebook interface** — code and Markdown cells, drawn as cards or with brackets in the margin; a cell shows when it's running (In [\*]) or waiting in a Run All (In [·])
+- **Markdown cells** — a format bar for bold, italic, code, formulas, headings, lists, quotes and links; Enter continues a list. A link shows its address, and opens in your browser or mail app only when you choose to
 - **LaTeX math rendering** — Maxima output rendered with KaTeX
 - **Interactive plots** — Plotly.js charts via `ax_draw2d`, `ax_draw3d`, `ax_plot2d`, and `ax_polar`, with pan, zoom, and hover. Includes contour plots, heatmaps, bar charts, histograms, vector fields, and phase portraits
 - **Classic plots** — Maxima's built-in `plot2d` and `plot3d` rendered as inline SVGs; point at any plot to save it as SVG, PNG or JSON
@@ -20,7 +21,7 @@ The notebook in the screenshot is [assets/a5-cayley.macnb](assets/a5-cayley.macn
 - **Find & replace** — search across cells with regex support
 - **Explained errors and notes** — an explanation for each error Maxima gives, with "did you mean?" suggestions and correct signatures; notes on what Maxima printed (`rat: replaced 0.5 by 1/2`) in place of its raw lines, with Maxima's own text a click away
 - **Next steps** — the + between cells offers a code cell, a Markdown cell, or a next step for the result above, such as Simplify, Integrate or Plot; a setting turns these off for a class
-- **Languages** — Maxima's own messages in the language you choose, help in Spanish, German, Japanese or Portuguese once its documentation pack is installed (`mxpm install maxima-core-docs-es`), and the window and menus ready for translators (see [docs/i18n.md](docs/i18n.md))
+- **Languages** — Maxima's own messages in the language you choose, help in Spanish, German, Japanese or Portuguese once its documentation pack is installed (`mxpm install maxima-core-docs-es`), and the window and menus in English or French, ready for more translations (see [docs/i18n.md](docs/i18n.md))
 - **Variables panel** — inspect and manage bound variables
 - **Templates** — starter notebooks for calculus, linear algebra, plotting, and more
 - **Light, paper, dark, night or auto theme** — follows your system preference or set manually; paper is warm off-white with ink text, dark is neutral grey, and night is dark tinted violet

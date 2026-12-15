@@ -1,4 +1,6 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
+import { configDefaults } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { lingui } from "@lingui/vite-plugin";
 import license from "rollup-plugin-license";
@@ -21,6 +23,12 @@ export default defineConfig(async () => ({
     rollupOptions: {
       plugins: storybook ? [] : [license({ thirdParty: thirdPartyNotices("dist/licenses/third-party-npm.html") })],
     },
+  },
+
+  // Claude Code keeps other checkouts of this repository in .claude/worktrees,
+  // whose tests would run here against this checkout's catalogs and fail
+  test: {
+    exclude: [...configDefaults.exclude, ".claude/**"],
   },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`

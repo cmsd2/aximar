@@ -156,29 +156,56 @@ fn test_ax_draw2d_points() {
 #[test]
 #[ignore]
 fn test_ax_draw2d_implicit() {
+    // ax-plots 0.3.4 traces the curve itself and draws it as a line, where
+    // it was a Plotly contour at level 0
     let (stdout, _) = run_maxima("ax_draw2d(implicit(x^2 + y^2 = 4, x, -3, 3, y, -3, 3));");
     let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
     let spec = parse_plotly(&json);
 
     let data = spec["data"].as_array().unwrap();
     assert_eq!(data.len(), 1);
-    assert_eq!(data[0]["type"], "contour");
+    assert_eq!(data[0]["type"], "scatter");
+    assert_eq!(data[0]["mode"], "lines");
+    let points = implicit_points(&data[0]);
+    assert!(points.len() > 100, "{} points", points.len());
+    for (x, y) in points {
+        assert!(
+            (x * x + y * y - 4.0).abs() < 1e-6,
+            "({x}, {y}) is off the circle"
+        );
+    }
 }
 
 #[test]
 #[ignore]
-fn test_ax_draw2d_implicit_grid_orientation() {
-    // Plotly reads z[row][col] as the value at (x[col], y[row]), so for
-    // x = 1 every row must change sign along x.
+fn test_ax_draw2d_implicit_vertical_line() {
+    // x = 1 is a vertical line across the whole y range: every point has
+    // x = 1, whichever way the grid is stored
     let (stdout, _) = run_maxima("ax_draw2d(nticks=3, implicit(x = 1, x, 0, 2, y, 0, 5));");
     let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
     let spec = parse_plotly(&json);
 
-    let z = &spec["data"][0]["z"];
-    assert_eq!(
-        *z,
-        serde_json::json!([[-1.0, 0.0, 1.0], [-1.0, 0.0, 1.0], [-1.0, 0.0, 1.0]])
-    );
+    let points = implicit_points(&spec["data"][0]);
+    assert!(!points.is_empty());
+    for &(x, _) in &points {
+        assert!((x - 1.0).abs() < 1e-9, "x = {x}");
+    }
+    let ys: Vec<f64> = points.iter().map(|p| p.1).collect();
+    let lo = ys.iter().cloned().fold(f64::INFINITY, f64::min);
+    let hi = ys.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+    assert!(lo < 0.01 && hi > 4.99, "y runs from {lo} to {hi}");
+}
+
+/// The points of an implicit curve's line trace, leaving out the nulls that
+/// separate its pieces
+fn implicit_points(trace: &serde_json::Value) -> Vec<(f64, f64)> {
+    let xs = trace["x"].as_array().expect("x");
+    let ys = trace["y"].as_array().expect("y");
+    assert_eq!(xs.len(), ys.len());
+    xs.iter()
+        .zip(ys)
+        .filter_map(|(x, y)| Some((x.as_f64()?, y.as_f64()?)))
+        .collect()
 }
 
 #[test]
