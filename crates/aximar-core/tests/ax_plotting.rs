@@ -766,6 +766,112 @@ fn test_ax_draw3d_vector_field() {
 
 #[test]
 #[ignore]
+fn test_ax_draw3d_label_vector_polygon() {
+    // ax-plots 0.4.0 draws these in 3D: a label is a scene annotation, an
+    // arrow is a line with a cone of triangles, a polygon is triangles and
+    // an outline
+    let (stdout, _) = run_maxima(
+        "ax_draw3d(label([\"n\", 0, 0, 2]), vector([0,0,0], [0,0,1]), \
+         polygon([[0,0,0],[2,0,0],[2,1,0],[0,1,0]]), aspect_ratio=true);",
+    );
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    let scene = &spec["layout"]["scene"];
+    let annotations = scene["annotations"].as_array().unwrap();
+    assert_eq!(annotations.len(), 1);
+    assert_eq!(annotations[0]["text"], "n");
+    assert_eq!(annotations[0]["z"], 2.0);
+
+    let data = spec["data"].as_array().unwrap();
+    let named = |name: &str, kind: &str| {
+        data.iter()
+            .find(|t| t["name"] == name && t["type"] == kind)
+            .unwrap_or_else(|| panic!("no {kind} trace named {name}"))
+    };
+    named("vector", "scatter3d");
+    // The tip of the arrowhead is the first vertex
+    let head = named("vector", "mesh3d");
+    assert_eq!(head["z"][0], 1.0);
+    // A quadrilateral is two triangles
+    assert_eq!(named("polygon", "mesh3d")["i"].as_array().unwrap().len(), 2);
+    named("polygon", "scatter3d");
+}
+
+#[test]
+#[ignore]
+fn test_ax_draw3d_color_makes_a_surface_one_color() {
+    let (stdout, _) =
+        run_maxima("ax_draw3d(explicit(x + y, x, 0, 1, y, 0, 1, color=\"red\", nticks=3));");
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    let surface = &spec["data"][0];
+    assert_eq!(surface["type"], "surface");
+    assert_eq!(
+        surface["colorscale"],
+        serde_json::json!([[0, "red"], [1, "red"]])
+    );
+    assert_eq!(surface["showscale"], false);
+}
+
+#[test]
+#[ignore]
+fn test_ax_draw2d_transform() {
+    // A quarter turn, (x, y) -> (-y, x), for the objects after it until none
+    let (stdout, _) = run_maxima(
+        "ax_draw2d(transform=matrix([0,-1],[1,0]), lines([[1,0],[2,0]]), \
+         lines([[5,6],[7,8]], transform=none));",
+    );
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    let data = spec["data"].as_array().unwrap();
+    assert_eq!(data.len(), 2);
+    assert_eq!(data[0]["x"], serde_json::json!([0.0, 0.0]));
+    assert_eq!(data[0]["y"], serde_json::json!([1.0, 2.0]));
+    assert_eq!(data[1]["x"], serde_json::json!([5.0, 7.0]));
+    assert_eq!(data[1]["y"], serde_json::json!([6.0, 8.0]));
+}
+
+#[test]
+#[ignore]
+fn test_ax_draw3d_transform_in_animation() {
+    // The transform uses the animation's parameter, so every frame moves
+    let (stdout, _) = run_maxima(
+        "ax_draw3d(transform=[x, y, z + t, x, y, z], \
+         animate(points([[1, 2, 3]]), [t, 0, 2, 3]));",
+    );
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    let zs: Vec<f64> = spec["frames"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["data"][0]["z"][0].as_f64().unwrap())
+        .collect();
+    assert_eq!(zs, [3.0, 4.0, 5.0]);
+}
+
+#[test]
+#[ignore]
+fn test_layout_raw_is_merged() {
+    // A key in layout_raw changes that key alone: the x title stays
+    let (stdout, _) = run_maxima(
+        "ax_draw3d(points([[1,1,1]]), xlabel=\"ex\", \
+         layout_raw=\"{\\\"scene\\\":{\\\"xaxis\\\":{\\\"nticks\\\":4}}}\");",
+    );
+    let json = extract_plotly_json(&stdout).expect("should produce plotly JSON");
+    let spec = parse_plotly(&json);
+
+    let xaxis = &spec["layout"]["scene"]["xaxis"];
+    assert_eq!(xaxis["nticks"], 4);
+    assert_eq!(xaxis["title"]["text"], "ex");
+}
+
+#[test]
+#[ignore]
 fn test_ax_draw2d_box() {
     let (stdout, _) = run_maxima(
         "ax_draw2d(boxpoints=\"all\", boxmean=\"sd\", ax_box(makelist(random(100)/10.0, i, 1, 30)));",

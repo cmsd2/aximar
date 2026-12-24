@@ -384,3 +384,241 @@ Returns [xs, ys] with false between polylines."
           (push (car pt) out-x)
           (push (cdr pt) out-y)))
       `((mlist simp) ((mlist simp) ,@(nreverse out-x)) ((mlist simp) ,@(nreverse out-y))))))
+
+;;; Merging JSON objects.
+;;;
+;;; layout_raw used to be appended to the layout as text.  A JSON parser
+;;; keeps the last of two equal keys, so "scene":{"aspectmode":"data"} in
+;;; layout_raw replaced the whole scene and lost the axis titles and the
+;;; background ax-plots had put there.  This merges the two objects: where
+;;; both have an object under a key, the two are merged in turn, and
+;;; otherwise the second one's value wins.  Values stay as text, so nothing
+;;; is reformatted.
+
+(defun ax--json-bad (s i)
+  (merror "layout_raw: not valid JSON near: ~M"
+          (subseq s (min i (length s)) (min (+ i 30) (length s)))))
+
+(defun ax--json-skip-ws (s i)
+  "Index of the first character of S at or after I that isn't whitespace."
+  (or (position-if-not (lambda (c) (member (char-code c) '(9 10 13 32))) s :start i)
+      (length s)))
+
+(defun ax--json-string-end (s i)
+  "Index just past the JSON string that starts at I."
+  (loop with j = (1+ i)
+        do (cond ((>= j (length s)) (ax--json-bad s i))
+                 ((char= (char s j) #\\) (incf j 2))
+                 ((char= (char s j) #\") (return (1+ j)))
+                 (t (incf j)))))
+
+(defun ax--json-value-end (s i)
+  "Index just past the JSON value that starts at I."
+  (when (>= i (length s)) (ax--json-bad s i))
+  (case (char s i)
+    (#\" (ax--json-string-end s i))
+    ((#\{ #\[)
+     (loop with j = i and depth = 0
+           do (when (>= j (length s)) (ax--json-bad s i))
+              (case (char s j)
+                (#\" (setf j (ax--json-string-end s j)))
+                ((#\{ #\[) (incf depth) (incf j))
+                ((#\} #\]) (decf depth) (incf j)
+                 (when (zerop depth) (return j)))
+                (t (incf j)))))
+    (t (let ((j (or (position-if
+                     (lambda (c) (or (find c ",]}") (member (char-code c) '(9 10 13 32))))
+                     s :start i)
+                    (length s))))
+         (when (= i j) (ax--json-bad s i))
+         j))))
+
+(defun ax--json-set-field (fields key value)
+  "FIELDS with VALUE under KEY: merged into an object already there,
+   replacing anything else, or added at the end."
+  (let ((old (assoc key fields :test #'string=)))
+    (cond ((null old) (append fields (list (cons key value))))
+          (t (setf (cdr old)
+                   (if (and (char= (char (cdr old) 0) #\{) (char= (char value 0) #\{))
+                       (ax--json-merge (cdr old) value)
+                       value))
+             fields))))
+
+(defun ax--json-add-fields (fields s)
+  "FIELDS, a list of (key . value) texts, with those of the object S set."
+  (let ((i (ax--json-skip-ws s 1)))
+    (if (and (< i (length s)) (char= (char s i) #\}))
+        fields
+        (loop
+          (unless (and (< i (length s)) (char= (char s i) #\")) (ax--json-bad s i))
+          (let* ((key-end (ax--json-string-end s i))
+                 (key (subseq s i key-end))
+                 (colon (ax--json-skip-ws s key-end)))
+            (unless (and (< colon (length s)) (char= (char s colon) #\:)) (ax--json-bad s i))
+            (let* ((start (ax--json-skip-ws s (1+ colon)))
+                   (end (ax--json-value-end s start)))
+              (setf fields (ax--json-set-field fields key (subseq s start end))
+                    i (ax--json-skip-ws s end))))
+          (cond ((>= i (length s)) (ax--json-bad s i))
+                ((char= (char s i) #\}) (return fields))
+                ((char= (char s i) #\,) (setf i (ax--json-skip-ws s (1+ i))))
+                (t (ax--json-bad s i)))))))
+
+(defun ax--json-merge (a b)
+  (format nil "{~{~A~^,~}}"
+          (mapcar (lambda (f) (concatenate 'string (car f) ":" (cdr f)))
+                  (ax--json-add-fields (ax--json-add-fields nil a) b))))
+
+(defun $ax__json_merge (a b)
+  "The JSON object text A with the fields of the object text B merged in."
+  (ax--json-merge a b))
+
+;;; Triangles for a filled polygon in space.
+;;;
+;;; Plotly's mesh3d needs its triangles given: left to itself it fills the
+;;; convex hull, so an L shape or an arrow comes out wrong.  This clips
+;;; ears off the polygon seen along its normal: a corner is an ear when the
+;;; polygon turns left there and no other vertex lies in its triangle.
+
+(defun ax--cross2 (a b c)
+  "Twice the signed area of the triangle A, B, C, points (x . y)."
+  (- (* (- (car b) (car a)) (- (cdr c) (cdr a)))
+     (* (- (cdr b) (cdr a)) (- (car c) (car a)))))
+
+(defun ax--newell-normal (pts)
+  "The normal of the closed polygon PTS, a list of (x y z), as long as
+   twice the polygon's area."
+  (let ((nx 0d0) (ny 0d0) (nz 0d0))
+    (loop for ((x1 y1 z1) next) on pts
+          for (x2 y2 z2) = (or next (first pts))
+          do (incf nx (* (- y1 y2) (+ z1 z2)))
+             (incf ny (* (- z1 z2) (+ x1 x2)))
+             (incf nz (* (- x1 x2) (+ y1 y2))))
+    (list nx ny nz)))
+
+(defun ax--polygon-size (pts)
+  "The longest side of the box around PTS."
+  (loop for k below 3
+        for vals = (mapcar (lambda (p) (nth k p)) pts)
+        maximize (- (reduce #'max vals) (reduce #'min vals))))
+
+(defun ax--ear-p (ring prev cur next flat eps)
+  "Whether CUR is an ear of RING, vertex numbers into the vector FLAT."
+  (let ((a (aref flat prev)) (b (aref flat cur)) (c (aref flat next)))
+    (and (> (ax--cross2 a b c) eps)
+         (notany (lambda (v)
+                   (let ((p (aref flat v)))
+                     (and (not (member v (list prev cur next)))
+                          (not (equalp p a)) (not (equalp p b)) (not (equalp p c))
+                          (>= (ax--cross2 a b p) 0)
+                          (>= (ax--cross2 b c p) 0)
+                          (>= (ax--cross2 c a p) 0))))
+                 ring))))
+
+(defun ax--clip-ears (flat eps)
+  "Triangles (i j k) covering the polygon FLAT, a vector of (x . y) in
+   counterclockwise order.  A polygon that crosses itself may have no ear
+   left; the next corner is then cut off anyway, so this always ends."
+  (let ((ring (loop for i below (length flat) collect i)) (tris nil))
+    (loop while (> (length ring) 3)
+          do (let* ((rv (coerce ring 'vector))
+                    (n (length rv))
+                    (corners (loop for m below n
+                                   collect (list (aref rv (mod (1- m) n)) (aref rv m)
+                                                 (aref rv (mod (1+ m) n)))))
+                    (ear (find-if (lambda (q)
+                                    (ax--ear-p ring (first q) (second q) (third q) flat eps))
+                                  corners)))
+               (if ear
+                   (push ear tris)
+                   ;; a corner on a straight side needs no triangle
+                   (setf ear (find-if (lambda (q)
+                                        (<= (abs (ax--cross2 (aref flat (first q)) (aref flat (second q))
+                                                             (aref flat (third q))))
+                                            eps))
+                                      corners)))
+               (unless ear
+                 (setf ear (first corners))
+                 (push ear tris))
+               (setf ring (remove (second ear) ring))))
+    (nreverse (cons ring tris))))
+
+(defun $ax__triangulate (pts)
+  "Triangles [i, j, k], vertices numbered from 0, that fill the polygon PTS,
+   a list of [x, y, z] floats without a repeated last point; false when it
+   encloses no area."
+  (let* ((ps (mapcar #'cdr (cdr pts)))
+         (normal (ax--newell-normal ps))
+         (size (ax--polygon-size ps))
+         (eps (* 1d-12 size size))
+         (drop (loop with best = 0
+                     for k from 1 below 3
+                     do (when (> (abs (nth k normal)) (abs (nth best normal))) (setf best k))
+                     finally (return best))))
+    (if (<= (abs (nth drop normal)) eps)
+        nil
+        (let* ((axes (remove drop '(0 1 2)))
+               ;; seen along y, the axes x, z are left-handed
+               (sign (if (eq (plusp (nth drop normal)) (/= drop 1)) 1 -1))
+               (flat (map 'vector
+                          (lambda (p) (cons (* sign (nth (first axes) p)) (nth (second axes) p)))
+                          ps)))
+          `((mlist simp)
+            ,@(mapcar (lambda (tri) `((mlist simp) ,@tri)) (ax--clip-ears flat eps)))))))
+
+;;; How far the traces of a 3D plot reach along each axis.
+;;;
+;;; Plotly's aspectmode "data" sizes the box by the data, whatever the axis
+;;; ranges are, so its units are equal only while the axes fit the data.  A
+;;; plot with a zrange of its own, or an animation (Aximar keeps its axes the
+;;; same in every frame), needs a box sized by the ranges instead, and so the
+;;; reach of the data on each axis without one.
+
+(defun ax--json-elements (s)
+  "The elements of the JSON array text S, as texts."
+  (let ((i (ax--json-skip-ws s 1)) (out nil))
+    (loop while (and (< i (length s)) (char/= (char s i) #\]))
+          do (let ((end (ax--json-value-end s i)))
+               (push (subseq s i end) out)
+               (setf i (ax--json-skip-ws s end))
+               (when (and (< i (length s)) (char= (char s i) #\,))
+                 (setf i (ax--json-skip-ws s (1+ i))))))
+    (nreverse out)))
+
+(defun ax--json-reach (s lo hi)
+  "LO and HI, or NIL for none yet, widened to the numbers in the JSON text
+   of an array, nested or not."
+  (when (char= (char s 0) #\[)
+    (let ((i 0) (n (length s)) (*read-default-float-format* 'double-float) (*read-eval* nil))
+      (loop while (< i n)
+            do (let ((c (char s i)))
+                 (cond ((char= c #\") (setf i (ax--json-string-end s i)))
+                       ((or (digit-char-p c) (char= c #\-))
+                        (let* ((end (or (position-if-not (lambda (d) (or (digit-char-p d) (find d "+-.eE")))
+                                                         s :start i)
+                                        n))
+                               (v (float (read-from-string s t nil :start i :end end) 1d0)))
+                          (setf lo (if lo (min lo v) v) hi (if hi (max hi v) v) i end)))
+                       (t (incf i)))))))
+  (values lo hi))
+
+(defun $ax__trace_reach (traces frames)
+  "[[xlo, xhi], [ylo, yhi], [zlo, zhi]] over the JSON texts TRACES and the
+   data of FRAMES, false for an axis without numbers."
+  (let ((reach (list nil nil nil nil nil nil)))
+    (flet ((add (trace)
+             (let ((fields (ax--json-add-fields nil trace)))
+               (loop for key in '("\"x\"" "\"y\"" "\"z\"")
+                     for k from 0 by 2
+                     for value = (cdr (assoc key fields :test #'string=))
+                     do (when value
+                          (multiple-value-bind (lo hi)
+                              (ax--json-reach value (nth k reach) (nth (1+ k) reach))
+                            (setf (nth k reach) lo (nth (1+ k) reach) hi)))))))
+      (mapc #'add (cdr traces))
+      (dolist (frame (cdr frames))
+        (mapc #'add (ax--json-elements
+                     (cdr (assoc "\"data\"" (ax--json-add-fields nil frame) :test #'string=))))))
+    `((mlist simp)
+      ,@(loop for (lo hi) on reach by #'cddr
+              collect (and lo `((mlist simp) ,lo ,hi))))))
