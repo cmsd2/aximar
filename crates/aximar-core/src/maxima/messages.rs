@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn the_lisp_is_one_line() {
         let line = messages_lisp_stdin();
-        assert!(line.starts_with(":lisp (progn "));
+        assert!(line.starts_with(":lisp ("));
         assert_eq!(line.matches('\n').count(), 1);
         assert!(line.contains("__AXIMAR_MSG__"));
     }

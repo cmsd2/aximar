@@ -33,8 +33,8 @@
 ;; or $file_search itself in a Maxima without one.
 ;;
 ;; Loaded as one :lisp line when each Maxima process starts, before
-;; anything loads a package.  No semicolons, even in strings, and comments
-;; must take whole lines: see plotting::lisp_stdin_line.
+;; anything loads a package.  No #| |# comments: see
+;; plotting::lisp_stdin_line.
 
 (defvar *ax-file-search-function*
   (let ((impl (find-symbol "FILE_SEARCH-IMPL" :maxima)))
