@@ -7,23 +7,23 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-const AX_PLOTTING_LISP: &str = include_str!("../src/maxima/ax_plotting.lisp");
+use aximar_core::maxima::plotting::plotting_lisp_stdin;
+
 const AX_PLOTTING_MAC: &str = include_str!("../src/maxima/ax_plotting.mac");
 
-/// Write the .lisp and .mac files to a temp location and run a Maxima expression.
+/// Send the Lisp helpers as the one line a session sends, load the .mac file
+/// from a temp location and run a Maxima expression.
 /// Returns (stdout, stderr).
 fn run_maxima(expr: &str) -> (String, String) {
     let dir = tempfile::tempdir().expect("create temp dir");
 
-    let lisp_path = dir.path().join("ax_plotting.lisp");
-    std::fs::write(&lisp_path, AX_PLOTTING_LISP).expect("write .lisp file");
     let mac_path = dir.path().join("ax_plotting.mac");
     std::fs::write(&mac_path, AX_PLOTTING_MAC).expect("write .mac file");
 
     // Use stdin to pipe: Lisp init → Maxima load → expression
     let input = format!(
-        ":lisp (load \"{}\")\nload(\"{}\")$ {}\n",
-        lisp_path.display(),
+        "{}load(\"{}\")$ {}\n",
+        plotting_lisp_stdin(),
         mac_path.display(),
         expr,
     );
@@ -78,6 +78,17 @@ fn test_mac_file_loads() {
         !stdout.contains("incorrect syntax") && !stderr.contains("incorrect syntax"),
         "ax_plotting.mac should load without syntax errors.\nstdout: {stdout}\nstderr: {stderr}"
     );
+}
+
+#[test]
+#[ignore]
+fn test_lisp_helpers_load_quietly() {
+    // Session setup writes the .mac file, larger than a pipe holds, right
+    // after the helpers, and reads nothing until it is written.  Compiler
+    // warnings that fill the other pipe would leave both sides waiting.
+    let (stdout, stderr) = run_maxima("1 + 1;");
+    let printed = stdout.len() + stderr.len();
+    assert!(printed < 4096, "{printed} bytes: {stdout}{stderr}");
 }
 
 #[test]

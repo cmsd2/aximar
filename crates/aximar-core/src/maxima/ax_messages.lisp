@@ -15,8 +15,8 @@
 ;;; comes out at error time, before any prompt, so it needs no query
 ;;; afterwards and works in the debugger too.
 ;;;
-;;; Loaded during session init, sent as one :lisp line, so this file has
-;;; no semicolons except in comments.
+;;; Loaded during session init, sent as one :lisp line: see
+;;; plotting::lisp_stdin_line.
 
 (defvar $ax__language "")
 
