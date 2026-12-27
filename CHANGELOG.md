@@ -39,12 +39,23 @@ see the `v*` releases on GitHub.
   `ｓｙｓｔｅｍ("id")` passed the check and ran as `system("id")`.
   Translation now comes first, then the quoting of package loads, and the
   check reads the result.
-- **Bundled ax-plots re-synced to 0.3.4.** `implicit` curves are traced
-  by ax-plots and drawn as a line, where Plotly drew them as a contour of
-  the grid: they stay smooth near poles and through turns tighter than a
-  grid cell, a pole no longer draws a line down the plot, and the curve
-  takes `line_width`, `dash` and the colour cycle like `explicit`. See the
-  [ax-plots changelog](https://github.com/cmsd2/ax-plots/blob/master/CHANGELOG.md).
+- **Bundled ax-plots re-synced to 0.4.0.**
+  - `ax_draw3d` takes `label`, `vector` and `polygon`, and
+    `aspect_ratio=true` gives its three axes equal units.
+  - `transform` applies a map of the plane or of space to objects, and can
+    use the parameter of `animate`.
+  - `color` applies to 3D surfaces, which ignored it. One set at the top
+    level for an earlier line now reaches a later surface too, so put it
+    inside the line to keep the surface as it was.
+  - `layout_raw` is merged key by key, where an object in it, such as
+    `scene`, used to replace ax-plots' own whole.
+  - `implicit` curves are traced by ax-plots and drawn as a line, where
+    Plotly drew them as a contour of the grid: they stay smooth near poles
+    and through turns tighter than a grid cell, a pole no longer draws a
+    line down the plot, and the curve takes `line_width`, `dash` and the
+    colour cycle like `explicit`.
+
+  See the [ax-plots changelog](https://github.com/cmsd2/ax-plots/blob/master/CHANGELOG.md).
 
 ## [0.9.0] — 2026-12-10
 

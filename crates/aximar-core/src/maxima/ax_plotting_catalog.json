@@ -5,7 +5,7 @@
       "animate(object, [param, lo, hi])",
       "animate(object, [param, lo, hi, n])"
     ],
-    "description": "Animates a draw object over a parameter. Use it inside ax_draw2d or ax_draw3d in place of the object: it is drawn at n values of param from lo to hi (60 by default), and the plot gets a play button and a slider. Playback options: fps, transition_duration, slider_label.",
+    "description": "Animates a draw object over a parameter. Use it inside ax_draw2d or ax_draw3d in place of the object: it is drawn at n values of param from lo to hi (60 by default), and the plot gets a play button and a slider. It animates labels, arrows and a transform that uses the parameter too. Playback options: fps, transition_duration, slider_label.",
     "category": "Plotting",
     "examples": [
       {
@@ -133,7 +133,7 @@
     "signatures": [
       "ax_draw2d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, lines, implicit, label, vector, polygon, rectangle, ellipse, hline, vline) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_box, ax_violin, ax_pie, ax_error_bar, ax_vector_field, ax_streamline, ax_graph), and animate(...) for animations. Renders as interactive charts with pan, zoom, and hover. Default size is 700x450 pixels; use width=auto, height=auto or autosize=true for responsive sizing, and theme=\"dark\" or diagram=true to restyle.",
+    "description": "Draw 2D interactive plots using Plotly.js. Accepts draw package objects (explicit, parametric, points, lines, implicit, label, vector, polygon, rectangle, ellipse, hline, vline) and Aximar objects (ax_contour, ax_heatmap, ax_bar, ax_histogram, ax_box, ax_violin, ax_pie, ax_error_bar, ax_vector_field, ax_streamline, ax_graph), and animate(...) for animations. Renders as interactive charts with pan, zoom, and hover. Default size is 700x450 pixels; use width=auto, height=auto or autosize=true for responsive sizing, theme=\"dark\" or diagram=true to restyle, and transform=... to apply a map of the plane to objects.",
     "category": "Plotting",
     "examples": [
       {
@@ -187,6 +187,10 @@
       {
         "input": "ax_draw2d(ax_error_bar([1,2,3,4], [2.1,3.9,6.2,7.8], [0.3,0.5,0.2,0.4]))$",
         "description": "Error bars"
+      },
+      {
+        "input": "ax_draw2d(transform=matrix([0, -1], [1, 0]), explicit(x^2, x, -2, 2), aspect_ratio=true)$",
+        "description": "A curve rotated by a linear map"
       }
     ],
     "see_also": [
@@ -195,14 +199,14 @@
       "ax_polar",
       "draw2d"
     ],
-    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram box violin pie error statistics vector streamline label arrow vector polygon rectangle ellipse shape animate graph diagram theme"
+    "search_keywords": "draw plot chart graph 2d canvas interactive plotly contour heatmap bar histogram box violin pie error statistics vector streamline label arrow vector polygon rectangle ellipse shape animate graph diagram theme transform rotate linear map"
   },
   {
     "name": "ax_draw3d",
     "signatures": [
       "ax_draw3d(options, ..., graphic_object, ...)"
     ],
-    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts explicit surfaces, points, lines, parametric curves and surfaces, implicit surfaces, ax_contour3d, ax_vector_field3d, ax_graph and animate(...). Drag to rotate, scroll to zoom. Default size is 700x450 pixels; use width=auto or autosize=true for responsive sizing.",
+    "description": "Draw 3D interactive plots using Plotly.js with WebGL. Accepts explicit surfaces, points, lines, parametric curves and surfaces, implicit surfaces, label, vector, polygon, ax_contour3d, ax_vector_field3d, ax_graph and animate(...). Drag to rotate, scroll to zoom. Default size is 700x450 pixels; use width=auto or autosize=true for responsive sizing, aspect_ratio=true for equal units on the three axes, and transform=... to apply a map of space to objects.",
     "category": "Plotting",
     "examples": [
       {
@@ -232,6 +236,10 @@
       {
         "input": "ax_draw3d(points([[1,1,1],[2,2,4],[3,3,9]]), marker_size=5)$",
         "description": "3D scatter"
+      },
+      {
+        "input": "ax_draw3d(polygon([[-1,-1,0], [1,-1,0], [1,1,0], [-1,1,0]], color=\"green\"), vector([0,0,0], [0,0,1], color=\"red\"), label([\"n\", 0, 0, 1.15]), aspect_ratio=true)$",
+        "description": "A plane and its normal"
       }
     ],
     "see_also": [
@@ -240,7 +248,7 @@
       "ax_polar",
       "draw3d"
     ],
-    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate parametric implicit contour vector cone isosurface helix sphere torus lines animate graph diagram theme"
+    "search_keywords": "draw plot chart graph 3d surface webgl interactive plotly rotate parametric implicit contour vector cone isosurface helix sphere torus lines animate graph diagram theme label arrow polygon plane normal transform aspect ratio"
   },
   {
     "name": "ax_error_bar",
